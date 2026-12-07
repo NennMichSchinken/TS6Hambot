@@ -64,9 +64,12 @@ class SetupPages:
                         f"<span class=lbl>{tr(t)}</span></li>" for i, t in enumerate(STEPS, 1))
         title, text, content, footer = [self.ew_step1, self.ew_step2, self.ew_step3, self.ew_step4,
                                      self.ew_step5][step - 1](session)
+        # Progress never starts at zero (step 1 already fills a fifth) and near the end it counts what is left.
+        where_now = (tr("Last step") if step == 5 else tr("Almost done: {n} steps left", n=6 - step) if step == 4
+                     else tr("Step {n} of 5", n=step))
         toast = f"<p class=ew-notice role=status>{e(notice)}</p>" if notice else ""
         card = (f"<section class='panel ew-card'><div class=ew-top><span class=dim>"
-                 f"{tr('Step {n} of 5', n=step)}</span><h1>{title}</h1><p class=muted>{text}</p></div>{toast}"
+                 f"{where_now}</span><span class='prog ew-prog s{step}'><i></i></span><h1>{title}</h1><p class=muted>{text}</p></div>{toast}"
                  f"<div class=ew-content>{content}</div><div class=ew-footer>{footer}</div></section>")
         page_html = (f"<div class=ew><aside class=ew-page><div class=brand>{icon(logo(self.color()))}"
                       f"<b>{tr('TS Admin')}</b></div><ol class=ew-steps>{items}</ol></aside>{card}</div>")

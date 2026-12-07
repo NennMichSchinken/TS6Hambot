@@ -347,6 +347,8 @@
     "The TS server runs somewhere else. Encrypted only.":
                                                         "",
 
+    "Almost done: {n} steps left":                      "",
+    "Last step":                                        "",
     "Step {n} of 5":                                    "",
     "Setup":                                            "",
     "Language":                                         "",
@@ -3188,6 +3190,8 @@
     "Please write it as IP:port, e.g. 203.0.113.10:15637":
                                                         "",
 
+    "Search":                                           "",
+    "Nothing found":                                    "",
     "Not saved.":                                       "",
     "Discard":                                          "",
     "1 change not saved":                               "",

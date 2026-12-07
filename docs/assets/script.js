@@ -382,21 +382,46 @@ addEventListener('resize',function(){if(gpop)popSituation()});
 
 // ---- Building blocks ----
 // Dropdown: <select class=dd> gets its own button with a list (fixed width, long entries end with …). The real field
-// stays below and is submitted. Arrow keys, Enter and Esc work.
+// stays below and is submitted. Keys like a listbox: arrows, Home/End, Enter, Esc, Tab, a letter jumps to the next entry
+// starting with it. More than 10 entries get a search field. The list opens upwards (or to the left) when there is no
+// room, and gets shorter with a scrollbar when it fits nowhere, so the last entry is never cut off.
 (function(){
 var ARROW='<svg class="i" viewBox="0 0 24 24"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg>',
-    TICK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    TICK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    LOUPE='<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>',
+    SEARCH_FROM=11,typed='',typedAt=0;
 function text(s){var o=s.options[s.selectedIndex];return o?o.textContent:''}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function items(l){return [].slice.call(l.querySelectorAll('button[role=option]')).filter(function(b){return !b.hidden})}
+// Room inside the viewport and inside the nearest box that cuts off its content (drawer, dialog).
+function room(k){var top=0,bottom=innerHeight,left=0,right=innerWidth,p=k.parentElement;
+  for(;p&&p!==document.body;p=p.parentElement){var cs=getComputedStyle(p);
+    if(cs.overflowY!=='visible'||cs.overflowX!=='visible'){var r=p.getBoundingClientRect();
+      top=Math.max(top,r.top);bottom=Math.min(bottom,r.bottom);left=Math.max(left,r.left);right=Math.min(right,r.right);break}}
+  return {top:top,bottom:bottom,left:left,right:right}}
+function place(k,l){var b=k.querySelector('.dd-button').getBoundingClientRect(),a=room(k),edge=8,gap=4;
+  l.classList.remove('up','left');l.style.maxHeight='';
+  var want=Math.min(320,l.scrollHeight),below=a.bottom-edge-(b.bottom+gap),above=b.top-gap-(a.top+edge),up=below<want&&above>below;
+  l.classList.toggle('up',up);l.style.maxHeight=Math.max(120,Math.min(320,up?above:below))+'px';
+  if(l.getBoundingClientRect().right>a.right-edge)l.classList.add('left')}
 function fold(k,focus){if(!k)return;k.classList.remove('opened');var l=k.querySelector('.dd-list');if(l)l.remove();
   var b=k.querySelector('.dd-button');b.setAttribute('aria-expanded','false');if(focus)b.focus()}
+function filter(l,q){q=q.trim().toLowerCase();var n=0;
+  [].forEach.call(l.querySelectorAll('button[role=option]'),function(b){var hit=!q||b.textContent.toLowerCase().indexOf(q)>=0;b.hidden=!hit;if(hit)n++});
+  l.querySelector('.dd-none').hidden=n>0}
 function unfold(k){document.querySelectorAll('.dd-k.opened').forEach(function(x){fold(x)});var s=k.querySelector('select'),
-  l=document.createElement('div');l.className='dd-list';l.setAttribute('role','listbox');
-  [].forEach.call(s.options,function(o,i){if(o.disabled||o.hidden)return;var b=document.createElement('button');b.type='button';
+  l=document.createElement('div'),n=0;l.className='dd-list';
+  var list=document.createElement('div');list.setAttribute('role','listbox');list.className='dd-options';
+  [].forEach.call(s.options,function(o,i){if(o.disabled||o.hidden)return;n++;var b=document.createElement('button');b.type='button';
     b.setAttribute('role','option');b.setAttribute('aria-selected',i===s.selectedIndex?'true':'false');b.dataset.i=i;
-    b.innerHTML=TICK+'<span>'+esc(o.textContent)+'</span>';l.appendChild(b)});
-  k.appendChild(l);k.classList.add('opened');k.querySelector('.dd-button').setAttribute('aria-expanded','true');
-  (l.querySelector('[aria-selected=true]')||l.querySelector('button')).focus()}
+    b.innerHTML=TICK+'<span>'+esc(o.textContent)+'</span>';list.appendChild(b)});
+  if(n>=SEARCH_FROM){var f=document.createElement('label');f.className='search dd-search';
+    f.innerHTML=LOUPE+'<input type="search" autocomplete="off" placeholder="'+esc(TR('Search'))+'" aria-label="'+esc(TR('Search'))+'">';
+    l.appendChild(f);var none=document.createElement('p');none.className='dd-none';none.hidden=true;none.textContent=TR('Nothing found');
+    list.appendChild(none)}
+  l.appendChild(list);k.appendChild(l);k.classList.add('opened');k.querySelector('.dd-button').setAttribute('aria-expanded','true');
+  place(k,l);var c=l.querySelector('[aria-selected=true]')||l.querySelector('button[role=option]');
+  if(c){c.focus();c.scrollIntoView({block:'nearest'})}}
 function choose(k,i){var s=k.querySelector('select');s.selectedIndex=+i;k.querySelector('.dd-button span').textContent=text(s);
   s.dispatchEvent(new Event('change',{bubbles:true}));fold(k,true)}
 function enhance(s){if(s.closest('.dd-k'))return;var k=document.createElement('span');
@@ -407,17 +432,30 @@ function enhance(s){if(s.closest('.dd-k'))return;var k=document.createElement('s
   b.innerHTML='<span>'+esc(text(s))+'</span>'+ARROW;k.appendChild(b);
   s.addEventListener('change',function(){b.querySelector('span').textContent=text(s)})}
 document.querySelectorAll('select.dd').forEach(enhance);
-document.addEventListener('click',function(ev){var b=ev.target.closest('.dd-button'),o=ev.target.closest('.dd-list button');
+document.addEventListener('click',function(ev){var b=ev.target.closest('.dd-button'),o=ev.target.closest('.dd-list button[role=option]');
   if(o){choose(o.closest('.dd-k'),o.dataset.i);return}
+  if(ev.target.closest('.dd-search'))return;
   if(b){var k=b.closest('.dd-k');k.classList.contains('opened')?fold(k,true):unfold(k);return}
   document.querySelectorAll('.dd-k.opened').forEach(function(x){fold(x)})});
+document.addEventListener('input',function(ev){var f=ev.target.closest&&ev.target.closest('.dd-search');if(f)filter(f.closest('.dd-list'),ev.target.value)});
+addEventListener('resize',function(){var k=document.querySelector('.dd-k.opened');if(k)place(k,k.querySelector('.dd-list'))});
 document.addEventListener('keydown',function(ev){var t=ev.target,k=t.closest&&t.closest('.dd-k');if(!k)return;
   if(t.classList.contains('dd-button')&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();unfold(k);return}
-  var l=k.querySelector('.dd-list');if(!l)return;var bs=[].slice.call(l.querySelectorAll('button')),i=bs.indexOf(t);
-  if(ev.key==='ArrowDown'){ev.preventDefault();bs[Math.min(bs.length-1,i+1)].focus()}
-  else if(ev.key==='ArrowUp'){ev.preventDefault();bs[Math.max(0,i-1)].focus()}
+  var l=k.querySelector('.dd-list');if(!l)return;var bs=items(l),i=bs.indexOf(t),inSearch=t.type==='search',q=l.querySelector('.dd-search input');
+  var go=function(j){if(bs.length){ev.preventDefault();bs[Math.max(0,Math.min(bs.length-1,j))].focus()}};
+  if(ev.key==='ArrowDown')go(inSearch?0:i+1);
+  else if(ev.key==='ArrowUp'){if(i===0&&q){ev.preventDefault();q.focus()}else go(i-1)}
+  else if(ev.key==='Home'&&!inSearch)go(0);
+  else if(ev.key==='End'&&!inSearch)go(bs.length-1);
+  else if(ev.key==='Enter'&&inSearch){ev.preventDefault();if(bs[0])choose(k,bs[0].dataset.i)}
   else if(ev.key==='Escape'){ev.preventDefault();fold(k,true)}
-  else if(ev.key==='Tab'){fold(k)}});
+  else if(ev.key==='Tab')fold(k);
+  else if(!inSearch&&ev.key.length===1&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){
+    if(q){q.focus();return}                       // with a search field the letter goes there
+    var now=Date.now();typed=(now-typedAt>600?'':typed)+ev.key.toLowerCase();typedAt=now;
+    var start=typed.length===1?i+1:i,hit=null;
+    for(var n=0;n<bs.length&&!hit;n++){var c=bs[(start+n)%bs.length];if(c.textContent.trim().toLowerCase().indexOf(typed)===0)hit=c}
+    if(hit){ev.preventDefault();hit.focus()}}});
 })();
 
 // Chips as a ladder (data-ladder="up": a group takes all above it along, "down": all below). A click on the outermost
@@ -683,7 +721,7 @@ function drawer(sl,unfold){if(!sl)return;var war=!!openOnes(),previous=measure()
   var now=!!openOnes();if(now!==war){document.body.classList.toggle('with-drawer',now);slide(previous)}put()}
 function shut(sl,instant){if(sl.hidden)return;
   if(instant||few()){sl.hidden=true;return}
-  sl.classList.add('out');setTimeout(function(){if(sl.classList.contains('out')){sl.hidden=true;sl.classList.remove('out')}},330)}
+  sl.classList.add('out');setTimeout(function(){if(sl.classList.contains('out')){sl.hidden=true;sl.classList.remove('out')}},210)}
 window.hbDrawer=drawer;
 document.addEventListener('click',function(ev){var a=ev.target.closest('[data-drawer]');
   if(a){var sl=document.getElementById(a.dataset.drawer);if(!sl)return;ev.preventDefault();
@@ -716,3 +754,28 @@ document.querySelectorAll('dialog[data-instant]').forEach(function(d){if(d.showM
 document.querySelectorAll('select[data-controls]').forEach(function(s){var f=s.form;if(!f)return;
   function show(){f.querySelectorAll('[data-at]').forEach(function(x){x.hidden=x.dataset.at.split(' ').indexOf(s.value)<0})}
   s.addEventListener('change',show);show()});
+
+// Tooltip for buttons that only show an icon: the aria-label, shown after a short pause with the mouse and at once with the
+// keyboard. Above the button, below when there is no room, never outside the window. Screen readers already read the
+// label, so the tooltip is hidden from them. Touch has no hover: there the label must not be the only explanation.
+(function(){
+var tip=null,timer=0,owner=null;
+function iconOnly(el){var t=el.closest&&el.closest('button[aria-label],a[aria-label],summary[aria-label]');
+  return t&&!t.textContent.trim()&&!t.closest('.dd-list')?t:null}
+function hide(){clearTimeout(timer);owner=null;if(tip){tip.remove();tip=null}}
+function show(el){hide();owner=el;var label=el.getAttribute('aria-label');if(!label)return;
+  if(el.title){el.dataset.title=el.title;el.removeAttribute('title')}      // no second tooltip from the browser
+  tip=document.createElement('div');tip.className='tooltip';tip.setAttribute('aria-hidden','true');tip.textContent=label;
+  document.body.appendChild(tip);var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,gap=6,edge=8;
+  var top=r.top-gap-h<edge?r.bottom+gap:r.top-gap-h,left=Math.max(edge,Math.min(innerWidth-w-edge,r.left+r.width/2-w/2));
+  tip.style.top=top+'px';tip.style.left=left+'px'}
+document.addEventListener('pointerover',function(ev){if(ev.pointerType!=='mouse')return;var el=iconOnly(ev.target);
+  if(el===owner)return;hide();if(el){owner=el;timer=setTimeout(function(){if(owner===el)show(el)},400)}});
+document.addEventListener('pointerout',function(ev){if(owner&&!owner.contains(ev.relatedTarget))hide()});
+document.addEventListener('focusin',function(ev){var el=iconOnly(ev.target);if(el&&el.matches(':focus-visible'))show(el);else hide()});
+document.addEventListener('focusout',hide);
+document.addEventListener('pointerdown',hide);
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')hide()});
+addEventListener('scroll',hide,true);
+})();
+

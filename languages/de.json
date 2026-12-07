@@ -345,6 +345,8 @@
     "The TS server runs somewhere else. Encrypted only.":
                                                         "Der TS-Server steht woanders. Geht nur verschlüsselt.",
 
+    "Almost done: {n} steps left":                      "Fast geschafft: noch {n} Schritte",
+    "Last step":                                        "Letzter Schritt",
     "Step {n} of 5":                                    "Schritt {n} von 5",
     "Setup":                                            "Einrichtung",
     "Language":                                         "Sprache",
@@ -3186,6 +3188,8 @@
     "Please write it as IP:port, e.g. 203.0.113.10:15637":
                                                         "Bitte als IP:Port schreiben, z. B. 203.0.113.10:15637",
 
+    "Search":                                           "Suchen",
+    "Nothing found":                                    "Nichts gefunden",
     "Not saved.":                                       "Nicht gespeichert.",
     "Discard":                                          "Verwerfen",
     "1 change not saved":                               "1 Änderung nicht gespeichert",
