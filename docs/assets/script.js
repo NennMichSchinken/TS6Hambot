@@ -123,7 +123,7 @@ function newPanelBox(){var np=w.newPanel,kin=w.host==='kinetic';
   +'<div><button type="button" class="btn primary" data-a="np-connect">'+TR('Connect')+'</button></div></div>'}
 
 function panelChoice(){
-  var items=ownPanels(),html='<div class="wz-part"><label class="field"><span>'+TR('Panel')+'</span><select id="wz-panel">'
+  var items=ownPanels(),html='<div class="wz-part"><label class="field"><span>'+TR('Panel')+'</span><select id="wz-panel" class="dd full">'
   +items.map(function(p){return '<option value="'+esc(p.id)+'"'+(w.panel===p.id?' selected':'')+'>'+esc(p.name)+' · '+esc(p.host)+'</option>'}).join('')
   +'<option value="__new"'+(w.panel==='__new'?' selected':'')+'>'+TR('Connect new panel …')+'</option></select>'
   +'<small>'+TR('Connected panels are under Admin → Connection')+'</small></label>';
@@ -196,10 +196,10 @@ function stepTeamspeak(){
   var opts=function(k){var l=[['new',TR('Create new')],['0',TR('None')]].concat(D.channels);var value=chActive(k)?w.ch[k]:'0';
     return l.map(function(o){return '<option value="'+esc(o[0])+'"'+(value===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')};
   var lines=CH.map(function(c){var a=chActive(c[0]);return '<div class="ch-z'+(a?'':' off')+'"><div><b>'+c[1]+'</b><small>'+(a?c[2]:TR('Only exists with control'))+'</small></div>'
-    +'<select data-ch="'+c[0]+'" aria-label="'+c[1]+'"'+(a?'':' disabled')+'>'+opts(c[0])+'</select></div>'}).join('');
+    +'<select class="dd full" data-ch="'+c[0]+'" aria-label="'+c[1]+'"'+(a?'':' disabled')+'>'+opts(c[0])+'</select></div>'}).join('');
   var parent=(D.spacer?[['spacer',TR('Under the spacer “{name}” (top level)',{name:D.spacer_name})]]:[]).concat([['0',TR('Top level')]],D.channels);
   var left='<div class="wz-part"><h3>'+TR('Channels in TeamSpeak')+'</h3><div class="ch-list">'+lines+'</div>'
-  +'<label class="field"><span>'+TR('Located under')+'</span><select id="wz-parent">'+parent.map(function(o){return '<option value="'+esc(o[0])+'"'+(w.parent===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'
+  +'<label class="field"><span>'+TR('Located under')+'</span><select id="wz-parent" class="dd full">'+parent.map(function(o){return '<option value="'+esc(o[0])+'"'+(w.parent===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'
   +'<small>'+TR('New channels are created there, the bot moves existing ones there')+'</small></label></div>';
   if(withControl())left+='<hr class="wz-separator"><div class="wz-part"><h3>'+TR('Start via TeamSpeak')+'</h3><div class="start-row">'
   +'<div class="field"><span id="gr-l">'+TR('Who may start via TeamSpeak')+'</span><div class="gr-chips" id="gr-chips" role="group" aria-labelledby="gr-l">'+groupsChips()+'</div>'
@@ -399,7 +399,7 @@ function room(k){var top=0,bottom=innerHeight,left=0,right=innerWidth,p=k.parent
     if(cs.overflowY!=='visible'||cs.overflowX!=='visible'){var r=p.getBoundingClientRect();
       top=Math.max(top,r.top);bottom=Math.min(bottom,r.bottom);left=Math.max(left,r.left);right=Math.min(right,r.right);break}}
   return {top:top,bottom:bottom,left:left,right:right}}
-function place(k,l){var b=k.querySelector('.dd-button').getBoundingClientRect(),a=room(k),edge=8,gap=4;
+function place(k,l,trigger){var b=(trigger||k.querySelector('.dd-button')).getBoundingClientRect(),a=room(k),edge=8,gap=4;
   l.classList.remove('up','left');l.style.maxHeight='';
   var want=Math.min(320,l.scrollHeight),below=a.bottom-edge-(b.bottom+gap),above=b.top-gap-(a.top+edge),up=below<want&&above>below;
   l.classList.toggle('up',up);l.style.maxHeight=Math.max(120,Math.min(320,up?above:below))+'px';
@@ -428,10 +428,12 @@ function enhance(s){if(s.closest('.dd-k'))return;var k=document.createElement('s
   k.className='dd-k'+(s.classList.contains('s')?' s':'')+(s.classList.contains('l')?' l':'')+(s.classList.contains('full')?' full':'');
   s.parentNode.insertBefore(k,s);k.appendChild(s);s.tabIndex=-1;s.setAttribute('aria-hidden','true');
   var b=document.createElement('button');b.type='button';b.className='dd-button';b.setAttribute('aria-haspopup','listbox');
-  b.setAttribute('aria-expanded','false');b.setAttribute('aria-label',s.getAttribute('aria-label')||'');
-  b.innerHTML='<span>'+esc(text(s))+'</span>'+ARROW;k.appendChild(b);
+  b.setAttribute('aria-expanded','false');if(s.getAttribute('aria-label'))b.setAttribute('aria-label',s.getAttribute('aria-label'));
+  b.disabled=s.disabled;b.innerHTML='<span>'+esc(text(s))+'</span>'+ARROW;k.appendChild(b);
   s.addEventListener('change',function(){b.querySelector('span').textContent=text(s)})}
 document.querySelectorAll('select.dd').forEach(enhance);
+// Dropdowns that scripts draw later (wizard steps) get the same button.
+new MutationObserver(function(){document.querySelectorAll('select.dd').forEach(enhance)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',function(ev){var b=ev.target.closest('.dd-button'),o=ev.target.closest('.dd-list button[role=option]');
   if(o){choose(o.closest('.dd-k'),o.dataset.i);return}
   if(ev.target.closest('.dd-search'))return;
@@ -456,6 +458,21 @@ document.addEventListener('keydown',function(ev){var t=ev.target,k=t.closest&&t.
     var start=typed.length===1?i+1:i,hit=null;
     for(var n=0;n<bs.length&&!hit;n++){var c=bs[(start+n)%bs.length];if(c.textContent.trim().toLowerCase().indexOf(typed)===0)hit=c}
     if(hit){ev.preventDefault();hit.focus()}}});
+
+// The picker with pictures (<details class=dropdown> with radio buttons, e.g. rank badges) works without script; with it
+// it behaves like the dropdowns above: opens where there is room, a search field from 11 entries, Esc closes.
+document.addEventListener('toggle',function(ev){var d=ev.target;if(!d.matches||!d.matches('details.dropdown'))return;
+  var l=d.querySelector('.items');if(!d.open||!l)return;
+  var labels=l.querySelectorAll('label');
+  if(labels.length>=SEARCH_FROM&&!l.querySelector('.dd-search')){var f=document.createElement('label');f.className='search dd-search';
+    f.innerHTML=LOUPE+'<input type="search" autocomplete="off" placeholder="'+esc(TR('Search'))+'" aria-label="'+esc(TR('Search'))+'">';
+    l.insertBefore(f,l.firstChild);var none=document.createElement('p');none.className='dd-none';none.hidden=true;none.textContent=TR('Nothing found');l.appendChild(none);
+    f.querySelector('input').addEventListener('input',function(){var q=this.value.trim().toLowerCase(),n=0;
+      [].forEach.call(labels,function(x){var hit=!q||x.textContent.toLowerCase().indexOf(q)>=0;x.hidden=!hit;if(hit)n++});none.hidden=n>0})}
+  place(d,l,d.querySelector('summary'));var c=l.querySelector('input:checked')||l.querySelector('label input');
+  if(c)c.closest('label').scrollIntoView({block:'nearest'})},true);
+document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var d=ev.target.closest&&ev.target.closest('details.dropdown[open]');
+  if(d){ev.preventDefault();d.open=false;d.querySelector('summary').focus()}});
 })();
 
 // Chips as a ladder (data-ladder="up": a group takes all above it along, "down": all below). A click on the outermost

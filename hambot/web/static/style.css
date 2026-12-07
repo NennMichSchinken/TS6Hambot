@@ -289,7 +289,7 @@ details.menu summary:hover,details.menu[open] summary{background:var(--hover);co
 .pop{position:absolute;right:0;top:40px;z-index:10;width:312px;padding:16px;display:flex;flex-direction:column;gap:16px;background:var(--card-solid);
 border-color:var(--line2);box-shadow:0 16px 40px -12px var(--shadow)}
 .pop label,.pop .lbl2{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:8px}
-.row{display:flex;gap:8px}.row select,.row input{flex:1;min-width:0}
+.row{display:flex;gap:8px}.row select,.row input{flex:1;min-width:0}.row .dd-k{flex:1;width:auto;min-width:0}
 .pop .buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 4px 0 12px;border-radius:var(--r-sm);background:var(--inset);
@@ -559,11 +559,13 @@ background:var(--inset);border:1px solid var(--line);border-radius:var(--r-md)}
 .wizard .default{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .wizard .role-head{margin:8px 0 16px}
 .dropdown{position:relative;min-width:260px}
-.dropdown summary{display:flex;align-items:center;gap:12px;min-height:38px;padding:4px 12px;cursor:pointer;list-style:none;background:var(--inset);
+.dropdown summary{display:flex;align-items:center;gap:12px;min-height:36px;padding:4px 12px;cursor:pointer;list-style:none;background:var(--inset);
 border:1px solid var(--line2);border-radius:var(--r-sm)}
-.dropdown summary::-webkit-details-marker{display:none}.dropdown summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+.dropdown summary::-webkit-details-marker{display:none}.dropdown summary>svg.i{width:16px;height:16px;margin-left:auto;color:var(--dim);transition:transform .15s var(--ease)}
+.dropdown[open] summary>svg.i{transform:rotate(180deg)}.dropdown summary:hover{background:var(--hover)}
+.dropdown .items.up{top:auto;bottom:calc(100% + 4px)}.dropdown .items.left{left:auto;right:0}.dropdown label[hidden]{display:none}
 .dropdown[open] summary{border-color:rgba(var(--a),.55)}
-.dropdown .ic,.dropdown .blank{width:28px;height:28px;flex:none;display:grid;place-items:center;color:var(--dim)}
+.dropdown .ic,.dropdown .blank{width:24px;height:24px;flex:none;display:grid;place-items:center;color:var(--dim)}
 .dropdown .items{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:100%;max-height:340px;overflow:auto;padding:4px;background:var(--card-solid);
 border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:0 12px 30px var(--shadow-soft)}
 .dropdown label{display:flex;align-items:center;gap:12px;padding:4px 12px;cursor:pointer;white-space:nowrap;border-radius:var(--r-sm)}
@@ -869,7 +871,7 @@ select.dd{width:200px}select.dd.s{width:140px}select.dd.l{width:280px}select.dd.
 .dd-k>select{position:absolute;inset:0;width:100%;opacity:0;pointer-events:none}
 .dd-button{height:36px;width:100%;display:flex;align-items:center;gap:8px;padding:0 12px 0 12px;background:var(--inset);
 border:1px solid var(--line2);border-radius:var(--r-sm);cursor:pointer;text-align:left;font-weight:500;font-size:13px;color:var(--text)}
-.dd-button:hover{background:var(--hover)}
+.dd-button:hover{background:var(--hover)}.dd-button:disabled{opacity:.5;cursor:not-allowed}.dd-button:disabled:hover{background:var(--inset)}
 .dd-button>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd-button svg.i{width:16px;height:16px;color:var(--dim);transition:transform .15s var(--ease)}
 .dd-k.opened .dd-button{border-color:rgba(var(--a),.55)}.dd-k.opened .dd-button svg.i{transform:rotate(180deg)}
@@ -886,7 +888,7 @@ border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;color:var(--text);fo
 .dd-list button[aria-selected=true]:hover,.dd-list button[aria-selected=true]:focus-visible{background:rgba(var(--a),.16)}
 /* Opens upwards or to the left when there is no room (script.js place()); search field from 11 entries stays on top */
 .dd-list.up{top:auto;bottom:calc(100% + 4px)}.dd-list.left{left:auto;right:0}
-.dd-options{display:flex;flex-direction:column;gap:1px}
+.dd-options{display:flex;flex-direction:column;gap:1px}.dd-list button[hidden]{display:none}
 .dd-search{position:sticky;top:-4px;z-index:1;margin:-4px -4px 4px;padding:8px;background:var(--menu-bg);border-bottom:1px solid var(--line)}
 .dd-search svg.i{left:20px}.dd-search input{height:36px;background:var(--inset)}
 .dd-none{margin:0;padding:12px 8px;color:var(--dim);font-size:13px}

@@ -79,7 +79,7 @@ class ChannelPages:
             if self.may("crowd"):
                 # With “Message” the pressed button decides whether to poke or to write.
                 parts.append(f"""<form method=post action=/action>{hidden(op='move', clid=c['clid'], name=name)}<label>{tr('Move to')}</label>
-<div class=row><select name=cid>{channel_options}</select><button class="btn primary">{tr('Move')}</button></div></form>
+<div class=row><select class=dd name=cid aria-label='{tr('Move to')}'>{channel_options}</select><button class="btn primary">{tr('Move')}</button></div></form>
 <form method=post action=/action>{hidden(clid=c['clid'], name=name)}<label>{tr('Message')}</label>
 <input type=text name=text maxlength=1000 placeholder='Text' aria-label='{tr('Message to {name}', name=e(name))}' class='u-w-full'>
 <div class=buttons><button class=btn name=op value=poke title='{tr('Shows up as a pop-up, at most 100 characters')}'>{tr('Poke')}</button>
@@ -88,7 +88,7 @@ class ChannelPages:
                 in_groups = (f"<div><span class=lbl2>{tr('In these groups')}</span><div class=chips>{remove}</div></div>"
                               if remove else "")
                 parts.append(f"""<form method=post action=/action>{hidden(op='give_group', cldbid=cldbid, name=name)}<label>{tr('Give group')}</label>
-<div class=row><select name=sgid>{groups_options}</select><button class="btn primary">{tr('Give')}</button></div></form>
+<div class=row><select class=dd name=sgid aria-label='{tr('Give group')}'>{groups_options}</select><button class="btn primary">{tr('Give')}</button></div></form>
 {in_groups}
 <form method=post action=/action>{hidden(clid=c['clid'], name=name)}<span class=lbl2>{tr('Kick')}</span>
 <div class=buttons><button class='btn danger' name=op value=kick_channel>{tr('From the channel')}</button>

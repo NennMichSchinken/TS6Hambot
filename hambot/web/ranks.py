@@ -293,7 +293,7 @@ class RanksPages:
                             for value, t, b in options)
             lines.append(f"<div class=entry><b>{e(st['name'])}</b><small class=muted>{minutes(st['hours']):g} h</small>"
                           f"<details class=dropdown><summary aria-label='{tr('Badge for {name}', name=e(st['name']))}'>{image}"
-                          f"<span>{e(text)}</span></summary><div class=items>{items}</div></details></div>")
+                          f"<span>{e(text)}</span>{li('down')}</summary><div class=items>{items}</div></details></div>")
         return {"form": f"<p class=hint>{tr('Suggested in upload order. Only change what doesn’t fit.')}</p>"
                         f"<div class=badge-choice>{''.join(lines)}</div>",
                 "buttons": f"<button class='btn primary' name=button value=proceed>{tr('Next')}</button>"}
