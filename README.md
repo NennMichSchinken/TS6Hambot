@@ -2,7 +2,7 @@
 
 Admin bot with a web dashboard for your **TeamSpeak 6** server.
 
-[![Version 1.2.0 beta](docs/badges/version.svg)](https://github.com/NennMichSchinken/TS6Hambot/releases)
+[![Version 1.3.0 beta](docs/badges/version.svg)](https://github.com/NennMichSchinken/TS6Hambot/releases)
 [![License OSL-3.0](docs/badges/license.svg)](LICENSE)
 [![Python 3.10+](docs/badges/python.svg)](https://www.python.org/downloads/)
 [![No dependencies](docs/badges/dependencies.svg)](https://docs.python.org/3/library/)
@@ -35,7 +35,7 @@ Admin bot with a web dashboard for your **TeamSpeak 6** server.
 - **Game servers**: status channel, start, restart and stop from TeamSpeak or the dashboard
   ([Pterodactyl](https://pterodactyl.io), [Pelican](https://pelican.dev), [Kinetic](https://kineticpanel.net) or your own script)
 - **Music bot rules** and **Twitch live announcements**
-- **English and German**, per account ([add a language](#languages))
+- **English, German and Turkish**, per account ([add a language](#languages))
 
 ## Install
 
@@ -107,7 +107,8 @@ Import the Pterodactyl egg once more.
 
 ## Languages
 
-English is built into the code, German is in `languages/de.json`. To add a language:
+English is built into the code, German is in `languages/de.json` and Turkish (by
+[Kaan Baha Sever](https://github.com/KaanBahaSever)) in `languages/tr.json`. To add a language:
 
 ```sh
 python tools/languages.py fr

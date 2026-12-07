@@ -3,6 +3,23 @@
 What changed in each version, newest first. The dashboard shows these entries too: click the version number at the
 bottom of the menu.
 
+## 1.3.0 (Beta) · not released yet
+
+### Thanks
+- TS6Hambot speaks Turkish now: [Kaan Baha Sever](https://github.com/KaanBahaSever) translated all 1831 texts.
+  Thank you, Kaan! Pick `Türkçe` under My account. Kaan also makes [Panda](https://github.com/KaanBahaSever/panda),
+  the music bot for TeamSpeak 6 we recommend.
+
+### Improved
+- All dropdowns look and work the same, also in the channel tree and the game server wizard. They open where there is
+  room, get a search field from 11 entries, and Home, End or a letter jump in the list.
+- Buttons with only an icon show a short tip where the icon alone doesn't say what happens.
+- On touch screens every button and field is at least 44 × 44 px to tap.
+- Setup shows how far along you are, near the end with “Almost done: 2 steps left”.
+- Corners and spacing follow one scale, so all pages line up. Browsers that can draw Apple-style corners do so.
+- The side menu closes faster than it opens.
+- The components page (`/components`, admin only) is in English now.
+
 ## 1.2.0 (Beta) · 2026-12-05
 
 ### New

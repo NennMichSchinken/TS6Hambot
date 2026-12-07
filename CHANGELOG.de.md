@@ -3,6 +3,24 @@
 Was sich in jeder Version geändert hat, das Neueste oben. Das Dashboard zeigt diese Einträge auch: Klick unten im Menü
 auf die Versionsnummer.
 
+## 1.3.0 (Beta) · noch nicht veröffentlicht
+
+### Danke
+- TS6Hambot kann jetzt Türkisch: [Kaan Baha Sever](https://github.com/KaanBahaSever) hat alle 1831 Texte übersetzt.
+  Danke, Kaan! Auswählen unter Mein Konto mit `Türkçe`. Von Kaan ist auch [Panda](https://github.com/KaanBahaSever/panda),
+  der Musikbot für TeamSpeak 6, den wir empfehlen.
+
+### Verbessert
+- Alle Auswahllisten sehen gleich aus und funktionieren gleich, auch im Channel-Baum und im Spieleserver-Assistenten.
+  Sie gehen dort auf, wo Platz ist, haben ab 11 Einträgen ein Suchfeld, und Pos1, Ende oder ein Buchstabe springen in
+  der Liste.
+- Knöpfe nur mit Icon zeigen einen kurzen Hinweis, wo das Icon allein nicht sagt, was passiert.
+- Auf Touch-Geräten ist jeder Knopf und jedes Feld mindestens 44 × 44 px groß zum Antippen.
+- Die Einrichtung zeigt, wie weit man ist, gegen Ende mit „Fast geschafft: noch 2 Schritte“.
+- Ecken und Abstände folgen einer Skala, so passen alle Seiten zusammen. Browser, die Apple-Ecken können, zeigen sie.
+- Das Seitenmenü schließt schneller, als es aufgeht.
+- Die Bausteine-Seite (`/components`, nur Admin) ist jetzt englisch.
+
 ## 1.2.0 (Beta) · 2026-12-05
 
 ### Neu

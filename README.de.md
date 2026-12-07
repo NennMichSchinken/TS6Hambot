@@ -2,7 +2,7 @@
 
 Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
 
-[![Version 1.2.0 beta](docs/badges/version.svg)](https://github.com/NennMichSchinken/TS6Hambot/releases)
+[![Version 1.3.0 beta](docs/badges/version.svg)](https://github.com/NennMichSchinken/TS6Hambot/releases)
 [![Lizenz OSL-3.0](docs/badges/license.svg)](LICENSE)
 [![Python 3.10+](docs/badges/python.svg)](https://www.python.org/downloads/)
 [![Keine Abhängigkeiten](docs/badges/dependencies.svg)](https://docs.python.org/3/library/)
@@ -35,7 +35,7 @@ Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
 - **Spieleserver**: Status-Channel, Starten, Neustarten und Stoppen per TeamSpeak oder Dashboard
   ([Pterodactyl](https://pterodactyl.io), [Pelican](https://pelican.dev), [Kinetic](https://kineticpanel.net) oder eigenes Skript)
 - **Musikbot-Regeln** und **Twitch-Meldungen**
-- **Deutsch und Englisch**, pro Konto wählbar ([Sprache hinzufügen](#sprachen))
+- **Deutsch, Englisch und Türkisch**, pro Konto wählbar ([Sprache hinzufügen](#sprachen))
 
 ## Installieren
 
@@ -107,7 +107,8 @@ bleiben. Das Pterodactyl-Egg einmal neu importieren.
 
 ## Sprachen
 
-Im Code stehen die englischen Texte, Deutsch liegt in `languages/de.json`. Neue Sprache hinzufügen:
+Im Code stehen die englischen Texte, Deutsch liegt in `languages/de.json` und Türkisch (von
+[Kaan Baha Sever](https://github.com/KaanBahaSever)) in `languages/tr.json`. Neue Sprache hinzufügen:
 
 ```sh
 python tools/languages.py fr
