@@ -174,7 +174,7 @@ class GroupsPages:
         return (f"<a class='scrim opened' href=/groups aria-label='{tr('Close')}'></a>"
                 f"<aside class='side_panel opened' id=more aria-labelledby=more-title>"
                 f"<div class=panel-head><div class=top>{pill(e(name), 'accent')}{kind}"
-                f"<a class=ibtn href=/groups aria-label='{tr('Close')}'>{li('x')}</a></div>"
+                f"<a class='ibtn no-tip' href=/groups aria-label='{tr('Close')}'>{li('x')}</a></div>"
                 f"<h2 id=more-title>{tr('Group “{name}”', name=e(name))}</h2><p>{tr('Settings for this one group only.')}</p></div>"
                 f"<div class='panel-list more-list'>{icon_part}{permissions_part}</div></aside>")
 
@@ -346,7 +346,7 @@ class GroupsPages:
         return (f"<a class='scrim opened' href=/groups aria-label='{tr('Close list')}'></a>"
                 f"<aside class='side_panel opened' id=plus aria-labelledby=plus-title>"
                 f"<div class=panel-head><div class=top>{pill(e(name), 'accent')}{pill(tr('{n} inside', n=len(inside)))}"
-                f"<a class=ibtn href=/groups aria-label='{tr('Close')}'>{li('x')}</a></div>"
+                f"<a class='ibtn no-tip' href=/groups aria-label='{tr('Close')}'>{li('x')}</a></div>"
                 f"<h2 id=plus-title>{tr('Who should be in “{name}”?', name=e(name))}</h2>"
                 f"<p>{tr('Everyone who has ever been on the server. Whoever is here right now is on top.')}</p>"
                 f"<form method=get action=/groups class=search>{li('search')}<input type=hidden name=plus value={sgid}>"

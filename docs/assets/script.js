@@ -189,7 +189,7 @@ function groupsHint(){if(!w.groups.length)return TR('No group yet. Then only tho
   if(w.groups.indexOf(ALL)>=0)return TR('Everyone who enters the start channel starts the server');
   return TR('Only these groups start it via the start channel. On the website the account permissions apply')}
 function groupsChips(){return w.groups.map(function(g){return '<span class="gchip'+(g===ALL?' everyone':'')+'">'+esc(gName(g))
-  +'<button type="button" class="gchip-x" data-gr-gone="'+esc(g)+'" aria-label="'+esc(gName(g))+' remove">'+ic('x')+'</button></span>'}).join('')
+  +'<button type="button" class="gchip-x" data-gr-gone="'+esc(g)+'" aria-label="'+esc(TR('Remove {name}',{name:gName(g)}))+'">'+ic('x')+'</button></span>'}).join('')
   +'<button type="button" class="gchip-plus" data-a="gr-plus" aria-haspopup="listbox" aria-expanded="'+(gpop?'true':'false')+'">'+ic('plus')+(w.groups.length?TR('Group'):TR('Add group'))+'</button>'}
 
 function stepTeamspeak(){
@@ -758,10 +758,14 @@ document.querySelectorAll('select[data-controls]').forEach(function(s){var f=s.f
 // Tooltip for buttons that only show an icon: the aria-label, shown after a short pause with the mouse and at once with the
 // keyboard. Above the button, below when there is no room, never outside the window. Screen readers already read the
 // label, so the tooltip is hidden from them. Touch has no hover: there the label must not be the only explanation.
+// Only where the icon leaves open what happens or to what (× on a chip, sign out, light/dark, + between ranks). None
+// where the icon and its place say it all: ⋮ and other buttons that only open a menu, closing a dialog or drawer.
 (function(){
-var tip=null,timer=0,owner=null;
+var tip=null,timer=0,owner=null,
+    NO_TIP='details.menu>summary,[data-level_menu],[data-drawer-close],[data-a=fold],.menu-link,.no-tip';
 function iconOnly(el){var t=el.closest&&el.closest('button[aria-label],a[aria-label],summary[aria-label]');
-  return t&&!t.textContent.trim()&&!t.closest('.dd-list')?t:null}
+  if(!t||t.closest('.dd-list')||t.matches(NO_TIP))return null;
+  var text=t.textContent.trim();return !text||/^[^\p{L}\p{N}]$/u.test(text)?t:null}     // no text, or just a sign like ×
 function hide(){clearTimeout(timer);owner=null;if(tip){tip.remove();tip=null}}
 function show(el){hide();owner=el;var label=el.getAttribute('aria-label');if(!label)return;
   if(el.title){el.dataset.title=el.title;el.removeAttribute('title')}      // no second tooltip from the browser
