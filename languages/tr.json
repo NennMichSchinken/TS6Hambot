@@ -345,6 +345,8 @@
     "The TS server runs somewhere else. Encrypted only.":
                                                         "TS sunucusu başka bir yerde çalışıyor. Yalnızca şifreli çalışır.",
 
+    "Almost done: {n} steps left":                      "",
+    "Last step":                                        "",
     "Step {n} of 5":                                    "Adım {n} / 5",
     "Setup":                                            "Kurulum",
     "Language":                                         "Dil",
@@ -3186,6 +3188,8 @@
     "Please write it as IP:port, e.g. 203.0.113.10:15637":
                                                         "Lütfen IP:port biçiminde yaz, örn. 203.0.113.10:15637",
 
+    "Search":                                           "",
+    "Nothing found":                                    "",
     "Not saved.":                                       "Kaydedilmedi.",
     "Discard":                                          "Vazgeç",
     "1 change not saved":                               "1 kaydedilmemiş değişiklik",
