@@ -258,6 +258,15 @@ def write_json(path: Path, data: dict):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+# TeamSpeak skips a whole package, without any message, as soon as one theme name is
+# longer than this, or when package.json has no "repository" (tested with TeamSpeak 6)
+MAX_THEME_NAME = 30
+
+
+def theme_name(colour: str, level: str) -> str:
+    return f"Hambot {DISPLAY.get(colour, colour)}{SUFFIX[level]}"
+
+
 def write_package(folder: Path, name: str, level: str, own: list, description: str):
     """Colour files, previews and package.json of one package. The packages after the first
     get copies of hambot.css (and full.css for Everywhere), so each folder works on its own."""
@@ -286,7 +295,7 @@ def write_package(folder: Path, name: str, level: str, own: list, description: s
     pkg["description"] = description.format(n=len(VARIANTS))
     pkg["image"] = "package.svg"
     pkg["content"]["themes"] = [
-        {"name": f"Hambot {DISPLAY.get(c, c)}{SUFFIX[level]}", "source": f"{c}.css", "image": f"{c}.svg", "apiVersion": 1}
+        {"name": theme_name(c, level), "source": f"{c}.css", "image": f"{c}.svg", "apiVersion": 1}
         for c in VARIANTS
     ]
     write_json(folder / "package.json", pkg)
@@ -301,6 +310,13 @@ def check_sources():
             raise SystemExit(f"{path} is missing")
     if (HERE / "package.json").read_bytes().startswith(BOM):
         raise SystemExit(f"{HERE / 'package.json'} starts with a BOM: save it as UTF-8 without BOM")
+    if not json.loads((HERE / "package.json").read_text(encoding="utf-8")).get("repository"):
+        raise SystemExit(f"{HERE / 'package.json'} has no \"repository\": TeamSpeak would skip the packages")
+    too_long = [n for _, _, level, _, _ in PACKAGES for c in VARIANTS
+                if len(n := theme_name(c, level)) > MAX_THEME_NAME]
+    if too_long:
+        raise SystemExit(f"Theme names longer than {MAX_THEME_NAME} characters, TeamSpeak would skip "
+                         "the whole package: " + ", ".join(too_long))
 
 
 def main():
