@@ -1,7 +1,7 @@
 {
   "name": "Hambot Aurora Fullscreen",
   "description": "Hambot Aurora with the channel tree and the chat as one surface: the dot grid and the aurora run across both, split by an accent line. 13 colours.",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "identifier": "de.hambot.aurora.full",
   "engines": {
     "teamspeak": 1

@@ -23,7 +23,8 @@ of its own in TeamSpeak's theme picker.
   along its edge.
 - **Channel tree:** channels are calm cards that stand out a little from the background. Spacers such as "Voice" or
   "Public" become quiet labels between two hairlines instead of bars.
-- **Accent colour** only on filled buttons, the selected channel, the talking ring, mentions, focus and switches.
+- **Accent colour** only on filled buttons, the selected channel (a softer, lighter tint), the mark on channels with a
+  password, the talking ring, mentions, focus and switches.
   Links in the chat keep the text colour with a thin accent underline.
 - **Side bar:** plain, with a fading hairline and a slim accent bar on the active entry.
 - No glowing or pulsing buttons, no animations.

@@ -1,7 +1,7 @@
 {
   "name": "Hambot Aurora Everywhere",
   "description": "Hambot Aurora across the whole window: the dot grid and the aurora also behind the side bar and the top bar, the channel tree between two accent lines. 13 colours.",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "identifier": "de.hambot.aurora.everywhere",
   "engines": {
     "teamspeak": 1

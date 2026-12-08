@@ -290,6 +290,22 @@ body:has(.tsv-activity-detail.tsv-activity-primary) .tsv-sidebar .tsv-body-backg
   background: rgba(var(--hb-accent-rgb), 0.08) !important;
 }
 
+/* The outline of a selected or hovered channel or user: a soft, lighter tint of the
+   accent instead of TeamSpeak's grey, so it does not look like the password mark below */
+.ts-server-tree-item-leaf.channel .tsv-item-highlight,
+.ts-server-tree-item-leaf.channel .tsv-item-highlight-extra,
+.ts-server-tree-item-leaf.client .tsv-item-highlight,
+.ts-server-tree-item-leaf.client .tsv-item-highlight-extra {
+  --highlight-outline-color: color-mix(in srgb, var(--hb-accent) 70%, #ffffff) !important;
+}
+
+/* Channels with a password: TeamSpeak marks them with an orange line on the left,
+   here it takes the accent colour (thanks to DonLuxa for the idea) */
+.ts-server-tree-item-leaf.channel:not(.spacer).has-password .tsv-item-highlight,
+.ts-server-tree-item-leaf.channel:not(.spacer).has-password .tsv-item-highlight-extra {
+  --indicator-outline-color: var(--hb-accent) !important;
+}
+
 /* Server header card on top of the tree */
 .ts-server-header .tsv-view-banner.tsv-active .tsv-view-background::after,
 .ts-account-settings-view .tsv-view-banner.tsv-active .tsv-view-background::after {
