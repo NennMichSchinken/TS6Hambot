@@ -220,6 +220,16 @@ def make_bot():
         came = NOW - (11 - i) * 1800 - 600
         bot.today[str(100 + i)] = {"name": name, "came": came, "last_seen": NOW if i < 9 else came + 1800,
                                    "seconds": (NOW - came) * (0.9 if i < 9 else 0.3)}
+    # Day values of the 7 days before, for the comparison in the tiles: a little calmer than today.
+    bot.data["days"] = {}
+    for back in range(7, 0, -1):
+        online, here = [], []
+        for part in range(144):
+            h = part / 6
+            online.append(max(0, round(1 + 2 * math.exp(-((h - 13) / 2.5) ** 2) + 7 * math.exp(-((h - 21) / 2.8) ** 2)
+                                       + random.uniform(-0.6, 0.6))))
+            here.append(round(9 * min(1.0, h / 21.7)))
+        bot.data["days"][time.strftime("%Y-%m-%d", time.localtime(NOW - back * 86400))] = {"online": online, "here": here}
     bot.music = {"name": "Music Bot", "cid": "7", "title": "Lo-fi beats to relax to"}
     bot.games = {
         "Minecraft": {"condition": "online", "online": 6, "max": 20, "host": "mc.example.org", "panel": "running"},

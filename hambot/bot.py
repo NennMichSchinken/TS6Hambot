@@ -22,6 +22,13 @@ from .trap import Bait
 from . import twitch
 from .i18n import all_translations, tr_bot
 
+DAYS_KEPT = 8        # day values in data.json: today and the 7 days before (comparison in the overview)
+DAY_PARTS = 144      # one value per 10 minutes
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
 
 class Bot(Bait):
     def __init__(self, settings):
@@ -774,6 +781,7 @@ class Bot(Bait):
             record = self.today.setdefault(key, {"came": now, "seconds": 0})
             record.update(name=name, last_seen=now)
             record["seconds"] += step
+        self.day_values(now, len(humans))
 
         times = self.data["times"]
         for c in humans:
@@ -795,6 +803,54 @@ class Bot(Bait):
             for clid in self.present.keys() - present.keys():
                 event(tr_bot("{name} left.", name=self.present[clid]), console=False)
         self.present = present
+
+    def day_values(self, now, online):
+        """
+        Per day and per 10 minutes: how many were online at most and how many different people had come by then. Kept in
+        data.json for today and the 7 days before, for the comparison in the tiles of the overview (see average).
+        """
+        days = self.data.get("days")
+        if not isinstance(days, dict):
+            days = self.data["days"] = {}
+        record = days.get(self.tag)
+        if not isinstance(record, dict):
+            # A new day: replace instead of deleting inside, the website may be reading the days right now.
+            days = {t: r for t, r in sorted(days.items())[-(DAYS_KEPT - 1):]}
+            record = days[self.tag] = {}
+            self.data["days"] = days
+        t = time.localtime(now)
+        part = (t.tm_hour * 60 + t.tm_min) // 10
+        for kind, n in (("online", online), ("here", len(self.today))):
+            row = record.get(kind)
+            if not isinstance(row, list) or len(row) != DAY_PARTS:
+                row = record[kind] = [None] * DAY_PARTS
+            before = row[part]
+            row[part] = max(before, n) if is_number(before) else n
+
+    def average(self, kind, now=None):
+        """
+        Average of the days before today (at most 7) at this time of day: (value, number of days), or None without
+        such days. kind "online": how many were online then, "here": how many different people had come by then.
+        """
+        t = time.localtime(now or time.time())
+        part = (t.tm_hour * 60 + t.tm_min) // 10
+        days = self.data.get("days")
+        if not isinstance(days, dict):
+            return None
+        values = []
+        for tag, record in sorted(days.items()):
+            row = record.get(kind) if isinstance(record, dict) and str(tag) < self.tag else None
+            if not isinstance(row, list) or len(row) != DAY_PARTS:
+                continue
+            if kind == "here":     # this count only grows over the day: the last value up to now
+                seen = [v for v in row[:part + 1] if is_number(v)]
+                value = seen[-1] if seen else None
+            else:
+                value = row[part]
+            if is_number(value):
+                values.append(value)
+        values = values[-(DAYS_KEPT - 1):]
+        return (sum(values) / len(values), len(values)) if values else None
 
     # --- 5. Game servers: status, control channels, starting ---
 

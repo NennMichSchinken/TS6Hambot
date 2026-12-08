@@ -94,8 +94,8 @@ def tray(sid, ic, title, content, opened=False, action="/settings", fields=None,
              + (f"<div class=sk-footer>{footer}</div>" if footer else ""))
     if action:
         body = f"<form method=post action='{e(action)}' class=sk-form>{hidden(**(fields or {}))}{body}</form>"
-    return (f"<aside class=tray id='{e(sid)}'{'' if opened else ' hidden'} aria-label='{e(title)}'>"
-            f"<div class=sk-head><span class=fico>{ic}</span><h2>{e(title)}</h2>{closing}</div>{body}</aside>")
+    return (f"<section class=tray id='{e(sid)}'{'' if opened else ' hidden'} aria-label='{e(title)}'>"
+            f"<div class=sk-head><span class=fico>{ic}</span><h2>{e(title)}</h2>{closing}</div>{body}</section>")
 
 
 def page_tabs(path, active, items):

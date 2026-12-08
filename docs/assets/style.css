@@ -6,7 +6,7 @@
    --text (main text, --light is the same), --muted (second line), --dim (side info). Spacing in a 4 grid, one curve
    (--ease) for all motion. */
 :root{color-scheme:dark;--bg:#0a0a0c;--side:#0d0d0f;--card:#141416;--card-solid:#141416;--inset:#1b1b1e;
---hover:#232327;--hover2:#2e2e33;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.12);--line3:rgba(255,255,255,.22);--text:#ededed;--light:var(--text);--muted:#a1a1a6;
+--hover:#232327;--hover2:#2e2e33;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.12);--line3:rgba(255,255,255,.22);--field-line:var(--line3);--text:#ededed;--light:var(--text);--muted:#a1a1a6;
 --dim:#89898f;--ok:#4cc38a;--ok-a:76,195,138;--warn:#e8b04a;--warn-a:232,176,74;--bad:#ec5d62;--bad-a:236,93,98;
 --font:"Inter","Segoe UI Variable","Segoe UI",system-ui,sans-serif;--num:"Inter Tight","Inter","Segoe UI",system-ui,sans-serif;
 /* Corners: one scale (4/8/12/16 + round). Nested corners are concentric: inner = outer - border - padding, and the
@@ -38,7 +38,7 @@
    light-start and light-end into @media (prefers-color-scheme:light) with :root.t-auto. */
 /* light-start */
 :root.t-light{color-scheme:light;--bg:#f4f5f7;--side:#fbfbfc;--card:#fff;--card-solid:#fff;--inset:#f3f4f6;--hover:#e9ebef;
---hover2:#dfe2e8;--line:rgba(15,23,42,.09);--line2:rgba(15,23,42,.15);--line3:rgba(15,23,42,.3);--text:#15171c;--muted:#4f5563;
+--hover2:#dfe2e8;--line:rgba(15,23,42,.09);--line2:rgba(15,23,42,.15);--line3:rgba(15,23,42,.3);--field-line:rgba(15,23,42,.5);--text:#15171c;--muted:#4f5563;
 --dim:#646a77;--ok:#157a39;--ok-a:21,122,57;--warn:#9f5705;--warn-a:159,87,5;--bad:#cc2828;--bad-a:204,40,40;
 --on-text:#fff;--text-hi:#2c3039;--tint:rgba(15,23,42,.06);--tint-soft:rgba(15,23,42,.035);--grid:rgba(15,23,42,.08);
 --bar:rgba(15,23,42,.14);--sheen:transparent;--dots:rgba(15,23,42,.12);--sk1:rgba(15,23,42,.04);--sk2:rgba(15,23,42,.09);
@@ -157,6 +157,12 @@ font-variant-numeric:tabular-nums;text-wrap:balance}
 /* A long value (“30 h 15 min”) wraps on narrow tiles instead of being cut off with “…”. */
 .kpi .val small{font-size:16px;color:var(--muted);font-weight:400;letter-spacing:0}
 .kpi .sub{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+/* Comparison with the last days: arrow and number, then against what. Up in green, down in normal text (fewer is no
+   error). The sign is only for screen readers, the arrow says it on screen. */
+.kpi .trend{display:inline-flex;align-items:center;gap:4px;font-weight:500;white-space:nowrap;color:var(--text)}
+.kpi .trend.up{color:var(--ok)}
+.kpi .trend svg.i{width:12px;height:12px;stroke-width:2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .dotbar{position:relative;height:9px;margin-top:8px}
 .dotbar::before,.dotbar>i{content:"";position:absolute;top:0;bottom:0;left:0;
 -webkit-mask:radial-gradient(circle,#000 1.5px,transparent 2px) 0 50%/6px 9px repeat-x;mask:radial-gradient(circle,#000 1.5px,transparent 2px) 0 50%/6px 9px repeat-x}
@@ -201,7 +207,11 @@ place-items:center;cursor:pointer;padding:0;flex:none}
 .ibtn svg.i{width:16px;height:16px}
 .ibtn.mini{width:20px;height:20px;border-radius:var(--r-xs)}.ibtn.mini svg.i{width:12px;height:12px}
 select,input[type=password],input[type=text],input[type=number],input[type=search],textarea{height:38px;padding:0 12px;border-radius:var(--r-sm);
-border:1px solid var(--line2);background:var(--inset);color:var(--text);outline:none;min-width:0}
+border:1px solid var(--field-line);background:var(--inset);color:var(--text);outline:none;min-width:0}
+/* Field border (--field-line): light mode 3:1 against field and card. Dark mode stays soft (--line3, 2:1) on purpose,
+   3:1 looked too bright there; every field has its name right next to or above it (WCAG 1.4.11 needs no border when
+   name and place identify the field). Hover: the border turns to the accent, focus as before. */
+:is(select,input[type=password],input[type=text],input[type=number],input[type=search],textarea,.dd-button,.dropdown summary):hover:not(:disabled):not(:focus),.stepper:hover:not(:focus-within){border-color:rgba(var(--a),.45)}
 select:focus,input:focus,textarea:focus{border-color:rgba(var(--a),.55);box-shadow:0 0 0 3px rgba(var(--a),.12)}
 textarea{width:100%;height:auto;min-height:80px;padding:8px 12px;resize:vertical;line-height:1.45}
 select option{background:var(--card-solid)}
@@ -565,7 +575,7 @@ background:var(--inset);border:1px solid var(--line);border-radius:var(--r-md)}
 .wizard .role-head{margin:8px 0 16px}
 .dropdown{position:relative;min-width:260px}
 .dropdown summary{display:flex;align-items:center;gap:12px;min-height:36px;padding:4px 12px;cursor:pointer;list-style:none;background:var(--inset);
-border:1px solid var(--line2);border-radius:var(--r-sm)}
+border:1px solid var(--field-line);border-radius:var(--r-sm)}
 .dropdown summary::-webkit-details-marker{display:none}.dropdown summary>svg.i{width:16px;height:16px;margin-left:auto;color:var(--dim);transition:transform .15s var(--ease)}
 .dropdown[open] summary>svg.i{transform:rotate(180deg)}.dropdown summary:hover{background:var(--hover)}
 .dropdown .items.up{top:auto;bottom:calc(100% + 4px)}.dropdown .items.left{left:auto;right:0}.dropdown label[hidden]{display:none}
@@ -875,7 +885,7 @@ select.dd{width:200px}select.dd.s{width:140px}select.dd.l{width:280px}select.dd.
 .dd-k.s{width:140px}.dd-k.l{width:280px}.dd-k.full{display:block;width:100%;max-width:320px}
 .dd-k>select{position:absolute;inset:0;width:100%;opacity:0;pointer-events:none}
 .dd-button{height:36px;width:100%;display:flex;align-items:center;gap:8px;padding:0 12px 0 12px;background:var(--inset);
-border:1px solid var(--line2);border-radius:var(--r-sm);cursor:pointer;text-align:left;font-weight:500;font-size:13px;color:var(--text)}
+border:1px solid var(--field-line);border-radius:var(--r-sm);cursor:pointer;text-align:left;font-weight:500;font-size:13px;color:var(--text)}
 .dd-button:hover{background:var(--hover)}.dd-button:disabled{opacity:.5;cursor:not-allowed}.dd-button:disabled:hover{background:var(--inset)}
 .dd-button>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd-button svg.i{width:16px;height:16px;color:var(--dim);transition:transform .15s var(--ease)}
@@ -925,7 +935,7 @@ display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:13px;us
 .lchip.fixed{cursor:default}.lchip svg.i{width:14px;height:14px}
 
 /* Stepper: only the number, empty means ∞ (no limit) */
-.stepper{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:var(--r-sm);overflow:hidden;height:36px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--field-line);border-radius:var(--r-sm);overflow:hidden;height:36px}
 .stepper button{width:34px;height:100%;border:0;background:var(--inset);cursor:pointer;color:var(--muted);font-size:15px}
 .stepper button:hover{color:var(--text);background:var(--hover)}
 .stepper input{width:56px;height:100%;border:0;border-radius:0;text-align:center;background:transparent;box-shadow:none;padding:0;
@@ -1392,7 +1402,7 @@ a.nav,.grp>summary,.dd-list button,.k-pop button,.k-pop a.k-link,.gp-z,.levels-m
 
 @media (prefers-color-scheme:light){
 :root.t-auto{color-scheme:light;--bg:#f4f5f7;--side:#fbfbfc;--card:#fff;--card-solid:#fff;--inset:#f3f4f6;--hover:#e9ebef;
---hover2:#dfe2e8;--line:rgba(15,23,42,.09);--line2:rgba(15,23,42,.15);--line3:rgba(15,23,42,.3);--text:#15171c;--muted:#4f5563;
+--hover2:#dfe2e8;--line:rgba(15,23,42,.09);--line2:rgba(15,23,42,.15);--line3:rgba(15,23,42,.3);--field-line:rgba(15,23,42,.5);--text:#15171c;--muted:#4f5563;
 --dim:#646a77;--ok:#157a39;--ok-a:21,122,57;--warn:#9f5705;--warn-a:159,87,5;--bad:#cc2828;--bad-a:204,40,40;
 --on-text:#fff;--text-hi:#2c3039;--tint:rgba(15,23,42,.06);--tint-soft:rgba(15,23,42,.035);--grid:rgba(15,23,42,.08);
 --bar:rgba(15,23,42,.14);--sheen:transparent;--dots:rgba(15,23,42,.12);--sk1:rgba(15,23,42,.04);--sk2:rgba(15,23,42,.09);

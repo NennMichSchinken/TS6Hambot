@@ -761,6 +761,19 @@ document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var
 var first=document.querySelector('.tray');if(first){var scrim=document.createElement('div');scrim.className='tray-scrim';
   first.parentNode.insertBefore(scrim,first);
   scrim.addEventListener('click',function(){var s=openOnes(),c=s&&s.querySelector('[data-drawer-close],[data-tray=fold]');if(c)c.click()})}
+// Below 1320 px the drawer covers the page (modal): screen readers hear a dialog, and Tab stays inside it until it is
+// closed. From 1320 px on it sits beside the content (a side region), so Tab may leave it.
+var NARROW=matchMedia('(max-width:1319px)');
+function modal(){[].forEach.call(document.querySelectorAll('.tray'),function(t){
+  t.setAttribute('role',NARROW.matches?'dialog':'complementary');
+  if(NARROW.matches)t.setAttribute('aria-modal','true');else t.removeAttribute('aria-modal')})}
+modal();if(NARROW.addEventListener)NARROW.addEventListener('change',modal);
+function reachable(s){return [].filter.call(s.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])'),
+  function(x){return !x.disabled&&x.getClientRects().length&&!x.closest('[hidden]')})}
+document.addEventListener('keydown',function(ev){if(ev.key!=='Tab'||!NARROW.matches)return;var s=openOnes();if(!s)return;
+  var all=reachable(s);if(!all.length)return;var a=all[0],z=all[all.length-1],here=document.activeElement;
+  if(!s.contains(here)){ev.preventDefault();(ev.shiftKey?z:a).focus();return}
+  if(ev.shiftKey&&here===a){ev.preventDefault();z.focus()}else if(!ev.shiftKey&&here===z){ev.preventDefault();a.focus()}});
 addEventListener('scroll',function(){if(openOnes())put()},{passive:true});
 addEventListener('resize',put);
 // If the page came with the drawer already open (link without script or after an error), it moves aside right away.
@@ -777,19 +790,20 @@ document.querySelectorAll('select[data-controls]').forEach(function(s){var f=s.f
   function show(){f.querySelectorAll('[data-at]').forEach(function(x){x.hidden=x.dataset.at.split(' ').indexOf(s.value)<0})}
   s.addEventListener('change',show);show()});
 
-// Tooltip for buttons that only show an icon: the aria-label, shown after a short pause with the mouse and at once with the
-// keyboard. Above the button, below when there is no room, never outside the window. Screen readers already read the
+// Tooltip for buttons that only show an icon: the aria-label, at once with the keyboard. With the mouse the first one
+// waits 500 ms; while moving on from button to button the next ones come at once, after 300 ms without a tooltip the
+// waiting starts again (warm-up, so passing over does not flicker and searching does not wait every time). Above the button, below when there is no room, never outside the window. Screen readers already read the
 // label, so the tooltip is hidden from them. Touch has no hover: there the label must not be the only explanation.
 // Only where the icon leaves open what happens or to what (× on a chip, sign out, light/dark, + between ranks). None
 // where the icon and its place say it all: ⋮ and other buttons that only open a menu, closing a dialog or drawer.
 // Switches name the thing (aria-label “AFK mover”, read with its state), the tooltip says what a click does (data-tip).
 (function(){
-var tip=null,timer=0,owner=null,
+var tip=null,timer=0,owner=null,gone=0,   // gone: when the last tooltip went away
     NO_TIP='details.menu>summary,[data-level_menu],[data-drawer-close],[data-a=fold],.menu-link,.no-tip';
 function iconOnly(el){var t=el.closest&&el.closest('button[aria-label],a[aria-label],summary[aria-label]');
   if(!t||t.closest('.dd-list')||t.matches(NO_TIP))return null;
   var text=t.textContent.trim();return !text||/^[^\p{L}\p{N}]$/u.test(text)?t:null}     // no text, or just a sign like ×
-function hide(){clearTimeout(timer);owner=null;if(tip){tip.remove();tip=null}}
+function hide(){clearTimeout(timer);owner=null;if(tip){tip.remove();tip=null;gone=Date.now()}}
 function show(el){hide();owner=el;var label=el.getAttribute('data-tip')||el.getAttribute('aria-label');if(!label)return;
   if(el.title){el.dataset.title=el.title;el.removeAttribute('title')}      // no second tooltip from the browser
   tip=document.createElement('div');tip.className='tooltip';tip.setAttribute('aria-hidden','true');tip.textContent=label;
@@ -797,7 +811,8 @@ function show(el){hide();owner=el;var label=el.getAttribute('data-tip')||el.getA
   var top=r.top-gap-h<edge?r.bottom+gap:r.top-gap-h,left=Math.max(edge,Math.min(innerWidth-w-edge,r.left+r.width/2-w/2));
   tip.style.top=top+'px';tip.style.left=left+'px'}
 document.addEventListener('pointerover',function(ev){if(ev.pointerType!=='mouse')return;var el=iconOnly(ev.target);
-  if(el===owner)return;hide();if(el){owner=el;timer=setTimeout(function(){if(owner===el)show(el)},400)}});
+  if(el===owner)return;hide();if(!el)return;if(Date.now()-gone<300){show(el);return}
+  owner=el;timer=setTimeout(function(){if(owner===el)show(el)},500)});
 document.addEventListener('pointerout',function(ev){if(owner&&!owner.contains(ev.relatedTarget))hide()});
 document.addEventListener('focusin',function(ev){var el=iconOnly(ev.target);if(el&&el.matches(':focus-visible'))show(el);else hide()});
 document.addEventListener('focusout',hide);

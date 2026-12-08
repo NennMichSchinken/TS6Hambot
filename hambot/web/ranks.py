@@ -163,7 +163,7 @@ class RanksPages:
                     + toggle_switch("announce", rg.get("announce"), tr("Celebrate promotions in the chat"),
                                tr("Goes to the chat of the channel the person is in right now."), celebrate)
                     + "</div></section>")
-        tray = (f"<aside class=tray id=rank-tray hidden aria-label='{tr('Edit rank')}'>"
+        tray = (f"<section class=tray id=rank-tray hidden aria-label='{tr('Edit rank')}'>"
                      f"<div class=sk-head><span class=abz-large></span><h2>{tr('Rank')}</h2><button type=button class='ibtn without' "
                      f"data-tray=fold aria-label='{tr('Close')}'>{li('x')}</button></div><div class=sk-content>"
                      f"<div class='fields u-grid-110'>"
@@ -177,7 +177,7 @@ class RanksPages:
                      f"<button type=submit form=rank-gone class='btn quiet danger u-as-start'>"
                      f"{li('x')}{tr('Delete, also in TeamSpeak')}</button></div>"
                      f"<div class=sk-footer><button type=button class='btn quiet' data-tray=fold>{tr('Cancel')}</button>"
-                     f"<button type=button class='btn primary' data-tray=ok>{tr('Apply')}</button></div></aside>")
+                     f"<button type=button class='btn primary' data-tray=ok>{tr('Apply')}</button></div></section>")
         forms = (f"<form id=rank-new method=post action=/settings>{hidden(part='rank_start', mode='new')}</form>"
                      f"<form id=rank-icon method=post action=/settings data-rank-index>"
                      f"{hidden(part='rank_start', mode='icon')}<input type=hidden name=index value=0></form>"

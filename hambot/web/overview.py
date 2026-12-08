@@ -73,7 +73,6 @@ class OverviewPages:
         games = [bot.games.get(str(s.get("name") or "Server")) for s in bot.s["game_servers"]]
         run = sum(1 for i in games if i and i.get("condition") == "online")
         players = sum(i["online"] for i in games if i and i.get("online"))
-        peak = self.peak()
 
         if not bot.s["afk"].get("active"):
             afk_sub = tr("AFK mover is off")
@@ -82,18 +81,32 @@ class OverviewPages:
         else:
             afk_sub = tr("only when away or sound off")
         online = f"{len(humans)}<small> / {tr('{n} slots', n=slots)}</small>" if slots else str(len(humans))
-        # The bar only shows how full the server is. The peak is the text below, a label on the bar would cover its
-        # filled part.
+        # The bar only shows how full the server is. Below it the comparison with the last days (the peak of today is
+        # above the chart “Online today”).
         drawer = dots_drawer(share)
-        nested = tr("without bots · peak {peak}", peak=peak[1]) if peak else tr("People on the server, without bots")
         return "<div class='kpis u-n5'>" + "".join([
-            tile(tr("Online"), online, nested, drawer, light=True),
+            tile(tr("Online"), online, self.compare("online", len(humans)), drawer, light=True),
             tile(tr("In AFK"), str(in_afk), e(afk_sub)),
             tile(tr("Music bot"), e(music_big), e(music_sub), link="/music-bot"),
             tile(tr("Game servers"), f"{run}<small> / {tr('{n} running', n=len(games))}</small>" if games else "–",
                    tr("{n} players right now", n=players) if games else tr("none added yet"), link="/game-servers"),
-            tile(tr("Here today"), str(len(bot.today)), tr("different people since midnight"), link="/statistics"),
+            tile(tr("Here today"), str(len(bot.today)), self.compare("here", len(bot.today)), link="/statistics"),
         ]) + "</div>"
+
+    def compare(self, kind, value):
+        """
+        A number alone does not say whether it is a lot: the value against the average of the last days at this time of
+        day. Arrow and sign, never colour alone. Fewer is no error, so no red.
+        """
+        average = self.bot.average(kind)
+        if not average:
+            return f"<span class=vs>{tr('Comparison from tomorrow on')}</span>"
+        mean, days = average
+        diff = round(value - mean)
+        what = tr("vs. yesterday") if days == 1 else tr("vs. {n}-day average", n=days)
+        css_class, ic, sign = ("up", "rise", "+") if diff > 0 else ("down", "fall", "−") if diff < 0 else ("same", "level", "±")
+        return (f"<span class='trend {css_class}'>{li(ic)}<span class=sr>{sign}</span>{abs(diff)}</span>"
+                f"<span class=vs>{what}</span>")
 
     def who_is_here(self, d):
         """Only the channels where someone is right now, with path and name."""
