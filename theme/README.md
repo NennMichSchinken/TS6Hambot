@@ -51,6 +51,14 @@ The pictures in the picker show the name of the version: in white on the package
   and the aurora also reach the side bar on the left (servers and contacts), the bar at the top (mute, away) and the
   bar at the bottom. The channel tree stands between two of those accent lines, one on each side.
 
+The pictures are drawings of the three versions in Pink, not screenshots:
+
+<p>
+<img src="images/version-default.png" width="32%" alt="Default: dots and aurora behind the chat, the channel tree stays plain">
+<img src="images/version-fullscreen.png" width="32%" alt="Fullscreen: the channel tree and the chat look like one surface">
+<img src="images/version-everywhere.png" width="32%" alt="Everywhere: dots and aurora across the whole window">
+</p>
+
 In a narrow window, where TeamSpeak shows only the channel tree or only the chat, Default and Fullscreen look nearly
 the same; Everywhere keeps the dots in the side bar and the top bar there too.
 
