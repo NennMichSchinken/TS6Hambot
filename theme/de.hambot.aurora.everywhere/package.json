@@ -1,0 +1,100 @@
+{
+  "name": "Hambot Aurora Everywhere",
+  "description": "Hambot Aurora across the whole window: the dot grid and the aurora also behind the side bar and the top bar, the channel tree between two accent lines. 13 colours.",
+  "version": "1.9.0",
+  "identifier": "de.hambot.aurora.everywhere",
+  "engines": {
+    "teamspeak": 1
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NennMichSchinken/TS6Hambot"
+  },
+  "image": "package.svg",
+  "license": "OSL-3.0",
+  "author": {
+    "name": "NennMichSchinken"
+  },
+  "content": {
+    "themes": [
+      {
+        "name": "Hambot Mint Everywhere",
+        "source": "Mint.css",
+        "image": "Mint.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Pink Everywhere",
+        "source": "Pink.css",
+        "image": "Pink.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Violet Everywhere",
+        "source": "Violet.css",
+        "image": "Violet.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Blue Everywhere",
+        "source": "Blue.css",
+        "image": "Blue.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Orange Everywhere",
+        "source": "Orange.css",
+        "image": "Orange.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Green Everywhere",
+        "source": "Green.css",
+        "image": "Green.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Red Everywhere",
+        "source": "Red.css",
+        "image": "Red.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Dark Green Everywhere",
+        "source": "DarkGreen.css",
+        "image": "DarkGreen.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Yellow Everywhere",
+        "source": "Yellow.css",
+        "image": "Yellow.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot White Everywhere",
+        "source": "White.css",
+        "image": "White.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Gold Everywhere",
+        "source": "Gold.css",
+        "image": "Gold.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Grey Everywhere",
+        "source": "Grey.css",
+        "image": "Grey.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Turquoise Everywhere",
+        "source": "Turquoise.css",
+        "image": "Turquoise.svg",
+        "apiVersion": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "name": "Hambot Aurora Fullscreen",
+  "description": "Hambot Aurora with the channel tree and the chat as one surface: the dot grid and the aurora run across both, split by an accent line. 13 colours.",
+  "version": "1.9.0",
+  "identifier": "de.hambot.aurora.full",
+  "engines": {
+    "teamspeak": 1
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NennMichSchinken/TS6Hambot"
+  },
+  "image": "package.svg",
+  "license": "OSL-3.0",
+  "author": {
+    "name": "NennMichSchinken"
+  },
+  "content": {
+    "themes": [
+      {
+        "name": "Hambot Mint Fullscreen",
+        "source": "Mint.css",
+        "image": "Mint.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Pink Fullscreen",
+        "source": "Pink.css",
+        "image": "Pink.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Violet Fullscreen",
+        "source": "Violet.css",
+        "image": "Violet.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Blue Fullscreen",
+        "source": "Blue.css",
+        "image": "Blue.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Orange Fullscreen",
+        "source": "Orange.css",
+        "image": "Orange.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Green Fullscreen",
+        "source": "Green.css",
+        "image": "Green.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Red Fullscreen",
+        "source": "Red.css",
+        "image": "Red.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Dark Green Fullscreen",
+        "source": "DarkGreen.css",
+        "image": "DarkGreen.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Yellow Fullscreen",
+        "source": "Yellow.css",
+        "image": "Yellow.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot White Fullscreen",
+        "source": "White.css",
+        "image": "White.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Gold Fullscreen",
+        "source": "Gold.css",
+        "image": "Gold.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Grey Fullscreen",
+        "source": "Grey.css",
+        "image": "Grey.svg",
+        "apiVersion": 1
+      },
+      {
+        "name": "Hambot Turquoise Fullscreen",
+        "source": "Turquoise.css",
+        "image": "Turquoise.svg",
+        "apiVersion": 1
+      }
+    ]
+  }
+}

@@ -1,4 +1,6 @@
-# Installs or updates the Hambot Aurora theme in the TeamSpeak 6 client (Windows).
+# Installs or updates the Hambot Aurora theme in the TeamSpeak 6 client (Windows):
+# all three packages: Default (de.hambot.aurora), Fullscreen (de.hambot.aurora.full)
+# and Everywhere (de.hambot.aurora.everywhere).
 #
 # TeamSpeak keeps using an older copy of a theme until it is restarted, so this
 # replaces the installed folder completely. Afterwards close TeamSpeak completely
@@ -8,13 +10,6 @@
 # once it is complete, so a failed copy never leaves you without the theme.
 
 $ErrorActionPreference = 'Stop'
-
-$name = 'de.hambot.aurora'
-$source = Join-Path $PSScriptRoot $name
-
-if (-not (Test-Path -LiteralPath (Join-Path $source 'package.json'))) {
-    throw "Theme folder not found next to this script: $source"
-}
 
 if ([string]::IsNullOrWhiteSpace($env:APPDATA)) {
     throw 'The APPDATA environment variable is empty, so the TeamSpeak folder cannot be found.'
@@ -30,37 +25,62 @@ if (-not (Test-Path -LiteralPath $extensions)) {
     New-Item -ItemType Directory -Path $extensions | Out-Null
 }
 
-$target = Join-Path $extensions $name
-$sourceFull = (Resolve-Path -LiteralPath $source).ProviderPath.TrimEnd('\')
-if (Test-Path -LiteralPath $target) {
-    $targetFull = (Resolve-Path -LiteralPath $target).ProviderPath.TrimEnd('\')
-    if ($sourceFull -ieq $targetFull) {
-        throw "The theme is already in the extensions folder ($target). Nothing to do: just restart TeamSpeak."
+$names = @('de.hambot.aurora', 'de.hambot.aurora.full', 'de.hambot.aurora.everywhere')
+
+# Check all packages first, so a problem stops the script before anything is replaced
+foreach ($name in $names) {
+    $source = Join-Path $PSScriptRoot $name
+    if (-not (Test-Path -LiteralPath (Join-Path $source 'package.json'))) {
+        throw "Theme folder not found next to this script: $source"
+    }
+    $target = Join-Path $extensions $name
+    $sourceFull = (Resolve-Path -LiteralPath $source).ProviderPath.TrimEnd('\')
+    if (Test-Path -LiteralPath $target) {
+        $targetFull = (Resolve-Path -LiteralPath $target).ProviderPath.TrimEnd('\')
+        if ($sourceFull -ieq $targetFull) {
+            throw "The theme is already in the extensions folder ($target). Nothing to do: just restart TeamSpeak."
+        }
     }
 }
 
-# Prepare the new copy next to the target, then swap it in
-$staging = Join-Path $extensions ".$name.new"
-$backup = Join-Path $extensions ".$name.old"
-foreach ($leftover in @($staging, $backup)) {
-    if (Test-Path -LiteralPath $leftover) { Remove-Item -LiteralPath $leftover -Recurse -Force }
-}
-
-Copy-Item -LiteralPath $source -Destination $staging -Recurse
-
-if (Test-Path -LiteralPath $target) {
-    Rename-Item -LiteralPath $target -NewName ".$name.old"
-}
+# Prepare all new copies next to their targets first. If one copy fails (disk full, a
+# locked file), nothing is replaced yet and the half copies are removed again.
 try {
-    Rename-Item -LiteralPath $staging -NewName $name
+    foreach ($name in $names) {
+        foreach ($leftover in @(".$name.new", ".$name.old")) {
+            $path = Join-Path $extensions $leftover
+            if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+        }
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $extensions ".$name.new") -Recurse
+    }
 } catch {
-    if (Test-Path -LiteralPath $backup) { Rename-Item -LiteralPath $backup -NewName $name }
+    foreach ($name in $names) {
+        $path = Join-Path $extensions ".$name.new"
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+    }
     throw
 }
-if (Test-Path -LiteralPath $backup) {
-    Remove-Item -LiteralPath $backup -Recurse -Force
-}
 
-$version = (Get-Content -LiteralPath (Join-Path $target 'package.json') -Raw | ConvertFrom-Json).version
-Write-Output "Hambot Aurora $version installed to $target"
+# Then swap each one in
+foreach ($name in $names) {
+    $target = Join-Path $extensions $name
+    $staging = Join-Path $extensions ".$name.new"
+    $backup = Join-Path $extensions ".$name.old"
+
+    if (Test-Path -LiteralPath $target) {
+        Rename-Item -LiteralPath $target -NewName ".$name.old"
+    }
+    try {
+        Rename-Item -LiteralPath $staging -NewName $name
+    } catch {
+        if (Test-Path -LiteralPath $backup) { Rename-Item -LiteralPath $backup -NewName $name }
+        throw
+    }
+    if (Test-Path -LiteralPath $backup) {
+        Remove-Item -LiteralPath $backup -Recurse -Force
+    }
+
+    $package = Get-Content -LiteralPath (Join-Path $target 'package.json') -Raw | ConvertFrom-Json
+    Write-Output "$($package.name) $($package.version) installed to $target"
+}
 Write-Output 'Close TeamSpeak completely and start it again, then pick a "Hambot" theme under Settings > Appearance > User Theme.'
