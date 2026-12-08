@@ -1,0 +1,67 @@
+/* Copy of de.hambot.aurora.full/full.css, written by build_aurora.py.
+   Change the original, then run build_aurora.py again. */
+
+/* Hambot Aurora Fullscreen - the channel tree and the chat as one surface
+   https://github.com/NennMichSchinken/TS6Hambot
+   Licensed under the Open Software License version 3.0 (OSL-3.0)
+
+   Loaded after hambot.css (a copy of the standard theme, written by build_aurora.py).
+   Mainly the wide window changes, where the tree and the chat stand side by side:
+   - Both have the same dark surface and the dot grid. The grid is pinned to the
+     window, so it runs straight on from the tree into the chat.
+   - The glow from the bottom left is pinned to the window too: it rises in the tree
+     and fades out softly across the chat, so both read as one surface.
+   - The glow in the top right stays in the chat.
+   - Between them only an accent line that fades out at the top and the bottom.
+   In the small window it looks like the standard theme, only the channel rows are darker. */
+
+:root,
+::after,
+::before {
+  --hb-dots-fixed: radial-gradient(rgba(168, 168, 176, 0.22) 1px, transparent 1.5px) 0 0 / 24px 24px fixed;
+  /* The bottom left glow across the whole window (band and corner glow) */
+  --hb-aurora-wide:
+    var(--hb-aurora-band) 0 100% / 100% 55% no-repeat fixed,
+    radial-gradient(ellipse 45% 30% at 4% 106%, rgba(var(--hb-accent-rgb), 0.06), transparent 70%) fixed;
+  /* The accent rim up the tree's left edge, strongest at the bottom */
+  --hb-rim-left: linear-gradient(to top, rgba(var(--hb-accent-rgb), 0.45) 0, rgba(var(--hb-accent-rgb), 0.2) 18%, transparent 45%) 0 0 / 1px 100% no-repeat;
+  --hb-divider: linear-gradient(to bottom, transparent 0, rgba(var(--hb-accent-rgb), 0.55) 30%, rgba(var(--hb-accent-rgb), 0.55) 70%, transparent 100%);
+}
+
+/* Channel tree beside the chat: the chat's surface, its left rim and the wide glow */
+body:has(.tsv-activity-detail.tsv-activity-secondary) #main-content-slot .tsv-body-background:not(.tsv-body-background .tsv-body-background) {
+  background: var(--hb-rim-left), var(--hb-aurora-wide), var(--hb-calm), var(--hb-dots-fixed), var(--hb-bg) !important;
+  --body-bg: var(--hb-bg);
+  --body-bg-contrast: var(--hb-card);
+}
+
+/* Channel rows on the dark surface, beside the chat and in the small window: about
+   12 % darker than in the standard theme, so they sit quietly on the dots */
+body:has(.tsv-activity-detail.tsv-activity-secondary) #main-content-slot .ts-server-tree-item-leaf:not(.spacer) .ts-server-tree-item-background-no-image,
+body:not(:has(.tsv-activity-detail)) #main-content-slot .ts-server-tree-item-leaf:not(.spacer) .ts-server-tree-item-background-no-image {
+  background: #151518 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* The tree's bottom edge sits on the footer ("Create channel"), so the bottom accent
+   rim is drawn on the footer's separator line, as in the small window */
+body:has(.tsv-activity-detail.tsv-activity-secondary) #main-content-slot .tsv-footer::before {
+  border-top: 1px solid transparent !important;
+  border-image: linear-gradient(to right, rgba(var(--hb-accent-rgb), 0.5) 0, rgba(var(--hb-accent-rgb), 0.3) 18%, var(--hb-line) 60%, var(--hb-line) 100%) 1 !important;
+}
+
+/* Chat beside the tree: the top right glow, the wide glow running on from the tree */
+.tsv-activity-detail.tsv-activity-secondary .tsv-body-background:not(.tsv-body-background .tsv-body-background) {
+  background: var(--hb-aurora-top), var(--hb-aurora-wide), var(--hb-calm), var(--hb-dots-fixed), var(--hb-bg) !important;
+}
+
+/* The accent line between tree and chat, fading out at the top and the bottom */
+.tsv-activity-detail.tsv-activity-secondary::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 auto 0 0 !important;
+  width: 1px !important;
+  background: var(--hb-divider) !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}

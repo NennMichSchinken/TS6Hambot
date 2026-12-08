@@ -1,0 +1,67 @@
+/* Hambot Aurora Everywhere - the whole window as one surface
+   https://github.com/NennMichSchinken/TS6Hambot
+   Licensed under the Open Software License version 3.0 (OSL-3.0)
+
+   Loaded after hambot.css and full.css (copies written by build_aurora.py).
+   On top of the Fullscreen version, the dots and the aurora also reach the side bar
+   on the left (servers and contacts) and the bar at the top (mute and away):
+   - The whole window carries one dark surface with the dot grid, pinned to the window.
+   - The aurora is pinned to the window as well: the glow in the top right with its
+     accent rim along the top edge, and the glow rising from the bottom left.
+   - The channel tree stands between two accent lines that fade out at the top and
+     the bottom: one towards the side bar, one towards the chat. */
+
+:root,
+::after,
+::before {
+  /* The top right glow and its rim, pinned to the window */
+  --hb-aurora-top-fixed:
+    linear-gradient(to right, transparent 45%, rgba(var(--hb-accent-rgb), 0.45) 90%, rgba(var(--hb-accent-rgb), 0.25) 100%) 0 0 / 100% 1px no-repeat fixed,
+    radial-gradient(ellipse 60% 30% at 84% -4%, rgba(var(--hb-accent-rgb), 0.15), transparent 72%) fixed;
+  /* Everything pinned to the window, so every panel shows its own part of one picture */
+  --hb-window-surface: var(--hb-aurora-top-fixed), var(--hb-aurora-wide), var(--hb-dots-fixed), var(--hb-bg);
+}
+
+/* The window itself: shows through the side bar, the top bar and the chat header */
+.tsv-window {
+  background: var(--hb-window-surface) !important;
+}
+
+/* With the id these also win over the rules for the narrow window in hambot.css */
+#app .tsv-sidebar .tsv-body-background,
+#app .tsv-sidebar-header,
+#app .tsv-window-bar,
+#app .tsv-footer {
+  background: transparent !important;
+}
+
+/* The top bar (mute, away) and the top of the side bar paint their colour on an
+   underlay; leave only their lines, so the surface shows through */
+#app .tsv-header::before {
+  background: transparent !important;
+}
+
+/* The content panels (tree, chat, the chat that slides in): the same picture, with the
+   calm middle of each panel. The id makes these win over the rules of the other versions. */
+#app #main-content-slot .tsv-body-background:not(.tsv-body-background .tsv-body-background),
+#app .tsv-activity-detail .tsv-body-background:not(.tsv-body-background .tsv-body-background),
+#app .tsv-activity-slideover .tsv-body-background:not(.tsv-body-background .tsv-body-background) {
+  background: var(--hb-aurora-top-fixed), var(--hb-aurora-wide), var(--hb-calm), var(--hb-dots-fixed), var(--hb-bg) !important;
+  --body-bg: var(--hb-bg);
+  --body-bg-contrast: var(--hb-card);
+}
+
+#app .ts-activity-slideover-container {
+  background: var(--hb-chat-edge) 0 0 / 1px 100% no-repeat, var(--hb-window-surface) !important;
+}
+
+/* The accent line between the side bar and the channel tree, like the one towards the chat */
+#main-content-slot::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 auto 0 0 !important;
+  width: 1px !important;
+  background: var(--hb-divider) !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}

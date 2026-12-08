@@ -54,13 +54,16 @@
      build_aurora.py as --hb-aurora-band. Both edges get a thin accent rim (bottom left: along the bottom and up the left edge) that fades
      away from the strong end. One hue only. */
   --hb-aurora-band: none;
-  --hb-aurora:
+  /* The two halves are kept apart so the "Fullscreen" package can put them on different panels */
+  --hb-aurora-top:
     linear-gradient(to right, transparent 45%, rgba(var(--hb-accent-rgb), 0.45) 90%, rgba(var(--hb-accent-rgb), 0.25) 100%) 0 0 / 100% 1px no-repeat,
+    radial-gradient(ellipse 60% 30% at 84% -4%, rgba(var(--hb-accent-rgb), 0.15), transparent 72%);
+  --hb-aurora-bottom:
     linear-gradient(to right, rgba(var(--hb-accent-rgb), 0.25) 0, rgba(var(--hb-accent-rgb), 0.45) 10%, rgba(var(--hb-accent-rgb), 0.12) 50%, transparent 80%) 0 100% / 100% 1px no-repeat,
     linear-gradient(to top, rgba(var(--hb-accent-rgb), 0.45) 0, rgba(var(--hb-accent-rgb), 0.2) 18%, transparent 45%) 0 0 / 1px 100% no-repeat,
-    radial-gradient(ellipse 60% 30% at 84% -4%, rgba(var(--hb-accent-rgb), 0.15), transparent 72%),
     var(--hb-aurora-band) 0 100% / 100% 55% no-repeat,
     radial-gradient(ellipse 45% 30% at 4% 106%, rgba(var(--hb-accent-rgb), 0.06), transparent 70%);
+  --hb-aurora: var(--hb-aurora-top), var(--hb-aurora-bottom);
 }
 
 /* TeamSpeak's own variables */
@@ -282,6 +285,28 @@ body:has(.tsv-activity-detail.tsv-activity-primary) .tsv-sidebar .tsv-body-backg
 /* Selected channel: a small surface step with an accent hairline */
 .ts-server-tree-item-leaf.channel:not(.spacer) .ts-server-tree-item-background-no-image + .tsv-item-highlight {
   background: rgba(var(--hb-accent-rgb), 0.08) !important;
+}
+
+/* The outline of a selected or hovered channel or user: a soft, lighter tint of the
+   accent instead of TeamSpeak's grey, see-through so the password mark below still
+   stands out on a selected channel */
+.ts-server-tree-item-leaf.channel .tsv-item-highlight,
+.ts-server-tree-item-leaf.channel .tsv-item-highlight-extra,
+.ts-server-tree-item-leaf.client .tsv-item-highlight,
+.ts-server-tree-item-leaf.client .tsv-item-highlight-extra {
+  --highlight-outline-color: color-mix(in srgb, color-mix(in srgb, var(--hb-accent) 70%, #ffffff) 40%, transparent) !important;
+}
+
+/* Channels with a password: TeamSpeak marks them with an orange line on the left of
+   the row and a small orange bar before the icon; both take the accent colour here
+   (thanks to DonLuxa for the idea) */
+.ts-server-tree-item-leaf.channel:not(.spacer).has-password .tsv-item-highlight,
+.ts-server-tree-item-leaf.channel:not(.spacer).has-password .tsv-item-highlight-extra {
+  --indicator-outline-color: var(--hb-accent) !important;
+}
+
+.ts-server-tree-item-leaf.has-password .tsv-icon-channel-status-restricted .tsv-icon-away-fill {
+  fill: var(--hb-accent) !important;
 }
 
 /* Server header card on top of the tree */

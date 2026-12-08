@@ -146,9 +146,11 @@ dann kommt sie mit dem nächsten Update für alle.
 ## Design für den TeamSpeak-Client
 
 [Hambot Aurora](theme/) ist ein Theme für den TeamSpeak-6-Client im Stil des Dashboards: dunkle Flächen, das
-Punkteraster und eine sanfte Aurora in sechs Akzentfarben. Es funktioniert auch ohne den Bot. Lade
+Punkteraster und eine sanfte Aurora in 13 Akzentfarben. Es funktioniert auch ohne den Bot. Lade
 `hambot-aurora-theme.zip` aus der [neuesten Release](https://github.com/NennMichSchinken/TS6Hambot/releases/latest)
-herunter, die Schritte und mehr Bilder stehen auf der [Seite des Themes](theme/README.md) (englisch).
+herunter, die Schritte und mehr Bilder stehen auf der [Seite des Themes](theme/README.md) (englisch). Es gibt drei
+Versionen: Default mit den Punkten hinter dem Chat, Fullscreen, bei dem Channelbaum und Chat wie eine Fläche wirken,
+und Everywhere für das ganze Fenster.
 
 [![TeamSpeak 6 mit Hambot Aurora in Pink](theme/images/chat.png)](theme/README.md)
 
