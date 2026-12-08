@@ -24,6 +24,7 @@ import os
 import re
 import string
 import threading
+import unicodedata
 
 FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "languages")
 DEFAULT = "en"
@@ -76,6 +77,21 @@ def fits(english, translated):
         return False
     english, translated = _TAG.sub("", english), _TAG.sub("", translated)
     return all(translated.count(c) <= english.count(c) for c in _MARKUP)
+
+
+NAME_MAX = 40
+
+
+def language_name(value):
+    """The _name of a language file as shown in the language choice, console and activity: plain text, at most 40
+    characters, no control characters and no markup signs. Empty when it doesn't fit (the code is shown instead)."""
+    if not isinstance(value, str):
+        return ""
+    value = " ".join("".join(" " if c.isspace() else c for c in value
+                             if c.isspace() or unicodedata.category(c)[0] != "C").split())
+    if not value or len(value) > NAME_MAX or any(c in value for c in "<>\"'&{}[]`\\"):
+        return ""
+    return value
 
 
 def flatten(data):
@@ -139,7 +155,11 @@ def load():
             print(f"Language file {file}: {len(wrong)} texts shown in English, their {{placeholders}}, tags or quotes "
                   f"differ. python tools/languages.py {code} lists them.", flush=True)
         _texts[code] = texts
-        _names[code] = texts.get("_name") or code
+        name = language_name(texts.get("_name"))
+        if texts.get("_name") and not name:
+            print(f"Language file {file}: _name is not plain text up to {NAME_MAX} characters, the code {code} is shown "
+                  f"instead.", flush=True)
+        _names[code] = name or code
 
 
 def languages():
@@ -165,6 +185,25 @@ def current():
     return getattr(_local, "code", "") or _global["code"]
 
 
+DETAIL_MAX = 90   # {error} and {reason} on the website: a message stays within about 3 lines (console keeps them whole)
+
+
+def short_detail(value, limit=DETAIL_MAX):
+    """An error text from outside (exception, answer of a server) for a message on the website: one line, at most
+    `limit` characters, cut at a word with “…”. An HTML entity (&amp;) is never cut in half."""
+    text = " ".join(str(value).split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1]
+    amp = cut.rfind("&")
+    if amp > cut.rfind(";"):
+        cut = cut[:amp]
+    space = cut.rfind(" ")
+    if space > limit // 2:
+        cut = cut[:space]
+    return cut.rstrip(" ,.:;-") + "…"
+
+
 def _translate(code, text, values):
     translated = _texts.get(code, {}).get(text) if code != "en" else None
     if not values:
@@ -180,7 +219,12 @@ def _translate(code, text, values):
 # The text is positional-only (“/”): then a placeholder may also be called {text} or {code}, as in
 # tr_bot("Trap: {text}", text=…), without clashing with the name of the parameter.
 def tr(text, /, **values):
-    """Text in the current language. Values are filled in afterwards: tr("Hello {name}", name=e(name))."""
+    """Text in the current language. Values are filled in afterwards: tr("Hello {name}", name=e(name)).
+    An error object from outside as {error} or {reason} comes shortened (short_detail), so a message on the website
+    stays within about 3 lines. Texts (our own sentences, already checked) stay whole."""
+    for key in ("error", "reason"):
+        if isinstance(values.get(key), BaseException):
+            values[key] = short_detail(values[key])
     return _translate(current(), text, values)
 
 

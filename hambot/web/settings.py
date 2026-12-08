@@ -429,6 +429,18 @@ class SettingsPages:
                 threading.Thread(target=update.look_up, daemon=True).start()
             text = tr("The bot now checks for new versions once a day.") if on else tr("The bot no longer checks for new "
                                                                                                "versions.")
+        elif part == "update_now":
+            # Asks GitHub right away instead of waiting for the daily check. Changes no setting.
+            if not s["update"].get("check", True) or not update.REPO:
+                return tr("The check for new versions is off.")
+            if not update.check_now():
+                return tr("Checked just now. Try again in a minute.")
+            st = update.STATE
+            if st["error"]:
+                return tr("GitHub not reachable: {error}", error=st["error"]) + " " + tr("Try again later.")
+            if st["new"]:
+                return tr("Version {version} is available.", version=st["new"])
+            return tr("You have the latest version.")
         elif part == "update_later":
             s["update"]["later"] = update.STATE["new"]
             text = tr("The notice comes back with the next version.")

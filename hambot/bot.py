@@ -27,7 +27,9 @@ DAY_PARTS = 144      # one value per 10 minutes
 
 
 def is_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    # A count of people. A hand-edited data.json can hold NaN, Infinity or huge numbers (json.load reads them all), and
+    # round() or the average would raise on them and break the overview tiles.
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1_000_000
 
 
 class Bot(Bait):
@@ -815,7 +817,8 @@ class Bot(Bait):
         record = days.get(self.tag)
         if not isinstance(record, dict):
             # A new day: replace instead of deleting inside, the website may be reading the days right now.
-            days = {t: r for t, r in sorted(days.items())[-(DAYS_KEPT - 1):]}
+            # only days before today: a day in the future (wrong clock once) would otherwise keep a place for good
+            days = dict([(t, r) for t, r in sorted(days.items()) if str(t) < self.tag][-(DAYS_KEPT - 1):])
             record = days[self.tag] = {}
             self.data["days"] = days
         t = time.localtime(now)
@@ -825,7 +828,25 @@ class Bot(Bait):
             if not isinstance(row, list) or len(row) != DAY_PARTS:
                 row = record[kind] = [None] * DAY_PARTS
             before = row[part]
+            if kind == "here":   # only grows over the day: after a restart (today starts empty) keep the value from before
+                earlier = [v for v in row[:part] if is_number(v)]
+                n = max(n, earlier[-1]) if earlier else n
             row[part] = max(before, n) if is_number(before) else n
+
+    def today_value(self, kind, now=None):
+        """Today's value in the current 10 minutes (as stored by day_values), or None. For "online" the highest count so
+        far in these 10 minutes, the same kind of value the days before have."""
+        t = time.localtime(now or time.time())
+        part = (t.tm_hour * 60 + t.tm_min) // 10
+        days = self.data.get("days")
+        record = days.get(self.tag) if isinstance(days, dict) else None
+        row = record.get(kind) if isinstance(record, dict) else None
+        value = row[part] if isinstance(row, list) and len(row) == DAY_PARTS else None
+        return value if is_number(value) else None
+
+    def has_earlier_days(self):
+        days = self.data.get("days")
+        return isinstance(days, dict) and any(str(t) < self.tag for t in days)
 
     def average(self, kind, now=None):
         """

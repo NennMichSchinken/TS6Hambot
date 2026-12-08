@@ -85,7 +85,7 @@ into the address bar of the Explorer.
 
 The theme was tested on Windows only. The Linux and macOS folders come from other users in the TeamSpeak forum.
 
-The zip holds only the three theme folders, nothing else.
+The zip holds only the three theme folders, each with a copy of the license, nothing else.
 
 ## Updating
 

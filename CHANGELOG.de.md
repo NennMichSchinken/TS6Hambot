@@ -6,20 +6,22 @@ auf die Versionsnummer.
 ## 1.3.0 (Beta) · noch nicht veröffentlicht
 
 ### Danke
-- TS6Hambot kann jetzt Türkisch: [Kaan Baha Sever](https://github.com/KaanBahaSever) hat alle 1831 Texte übersetzt.
-  Danke, Kaan! Auswählen unter Mein Konto mit `Türkçe`. Von Kaan ist auch [Panda](https://github.com/KaanBahaSever/panda),
-  der Musikbot für TeamSpeak 6, den wir empfehlen.
+- TS6Hambot kann jetzt Türkisch: [Kaan Baha Sever](https://github.com/KaanBahaSever) hat alle Texte übersetzt. Danke,
+  Kaan! Auswählen unter Mein Konto mit `Türkçe`. Von Kaan ist auch [Panda](https://github.com/KaanBahaSever/panda), der
+  Musikbot für TeamSpeak 6, den wir empfehlen.
+- DonLuxa aus dem [TeamSpeak-Forum](https://community.teamspeak.com/t/hambot-aurora-a-dark-theme-for-teamspeak-6-6-colours/65966)
+  wollte mehr vom Theme. Dank ihm gibt es jetzt drei Versionen und 13 Farben (siehe unten).
+
+### Neu
+- Die Kacheln „Online“ und „Heute da gewesen“ vergleichen mit den letzten 7 Tagen zur gleichen Uhrzeit, z. B. „↑ 2 zum
+  7-Tage-Schnitt“. Weniger Leute sind kein Fehler, deshalb wird es nie rot.
+- „Jetzt prüfen“ unter Verwaltung → Verbindung fragt GitHub sofort nach einer neuen Version, statt auf die tägliche Prüfung
+  zu warten.
+- Theme Hambot Aurora 1.9: drei Versionen in einer Zip. Standard wie bisher, Vollbild (Baum und Chat als eine Fläche)
+  und Überall (Punkte und Schein auch in Seitenleiste und Kopfleiste). 13 Farben statt 6. Jeder Ordner in der Zip hat
+  seine Lizenz dabei.
 
 ### Verbessert
-- Alle Auswahllisten sehen gleich aus und funktionieren gleich, auch im Channel-Baum und im Spieleserver-Assistenten.
-  Sie gehen dort auf, wo Platz ist, haben ab 11 Einträgen ein Suchfeld, und Pos1, Ende oder ein Buchstabe springen in
-  der Liste.
-- Knöpfe nur mit Icon zeigen einen kurzen Hinweis, wo das Icon allein nicht sagt, was passiert.
-- Auf Touch-Geräten ist jeder Knopf und jedes Feld mindestens 44 × 44 px groß zum Antippen.
-- Die Einrichtung zeigt, wie weit man ist, gegen Ende mit „Fast geschafft: noch 2 Schritte“.
-- Ecken und Abstände folgen einer Skala, so passen alle Seiten zusammen. Browser, die Apple-Ecken können, zeigen sie.
-- Das Seitenmenü schließt schneller, als es aufgeht.
-- Die Bausteine-Seite (`/components`, nur Admin) ist jetzt englisch.
 - Das Menü schwebt neben der Seite mit Glas-Optik und lässt sich mit dem runden Pfeil am Rand auf Icons einklappen.
   Eingeklappt stehen die Namen als Hinweis neben den Icons. Der Browser merkt es sich.
 - Auf großen Bildschirmen wird die Seite bis 2400 px breit. Die Übersicht bekommt eine Live-Spalte für „Wer ist da“,
@@ -29,7 +31,22 @@ auf die Versionsnummer.
 - Die Seitenschublade gleitet weich herein, und die Karten machen ihr weich Platz, statt zu springen. Der Kopf mit
   Datum und Hell/Dunkel bleibt in seiner Ecke.
 - Beim Öffnen einer Seite kommen die Karten kurz nacheinander herein, beim automatischen Neuladen nicht.
+- Meldungen erscheinen unten rechts mit einem kleinen Ring, der abläuft. Mit der Maus darauf bleibt die Meldung
+  stehen, × schließt sie. Längere Meldungen bleiben länger.
+- Geht etwas schief, sagt die Meldung jetzt auch, was als Nächstes zu tun ist.
+- Alle Auswahllisten sehen gleich aus und funktionieren gleich, auch im Channel-Baum und im Spieleserver-Assistenten.
+  Sie gehen dort auf, wo Platz ist, haben ab 11 Einträgen ein Suchfeld, und Pos1, Ende oder ein Buchstabe springen in
+  der Liste.
+- Knöpfe nur mit Icon zeigen einen kurzen Hinweis, wo das Icon allein nicht sagt, was passiert.
+- Auf Touch-Geräten ist jeder Knopf und jedes Feld mindestens 44 × 44 px groß zum Antippen.
+- Die Einrichtung zeigt, wie weit man ist, gegen Ende mit „Fast geschafft: noch 2 Schritte“.
+- Ecken und Abstände folgen einer Skala, so passen alle Seiten zusammen. Browser, die Apple-Ecken können, zeigen sie.
+- Das Seitenmenü schließt schneller, als es aufgeht.
 - Listen, die scrollen, halten etwas Abstand zu ihrem Scrollbalken.
+- Screenreader: Jedes Feld hat einen Namen, es gibt einen Link „Zum Inhalt springen“, und Schalter sagen, ob sie an
+  sind.
+- Die Bausteine-Seite (`/components`, nur Admin) ist jetzt englisch.
+- Eine Sprachdatei mit seltsamem Namen (zu lang, Steuerzeichen oder Markup) zeigt stattdessen ihr Kürzel.
 
 ### Behoben
 - Ist im System „Bewegung reduzieren“ an, verschwindet die Meldung nach dem Speichern jetzt wieder.

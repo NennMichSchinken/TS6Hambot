@@ -27,7 +27,7 @@ from .accounts import (
 )
 from .layout import (
     e, GROUPS_ICONS, icon, icon_for, in_menu, li, MENU, menu_group, MONTHS, dots_drawer, FONT_FILES, page, PAGES,
-    PAGES_PATHS, SCRIPT, style_file, SVG_ICONS, ts_icon, time_of_day,
+    PAGES_PATHS, SCRIPT, style_file, SVG_ICONS, toast_html, ts_icon, time_of_day,
     WEEKDAYS, WEEKDAYS_SHORT
 )
 from .overview import OverviewPages
@@ -786,7 +786,7 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
                 f"<a class='ibtn mobile menu-link' href=#side_drawer aria-label='{tr('Open menu')}'>{li('menu')}</a>"
                 f"<div class=title><span class=crumb>{e(group)}</span><h1>{e(title)}</h1></div>"
                 f"<div class=meta><span>{date}</span>{live}{'' if setup else self.theme_switch()}</div></header>")
-        toast = f"<div class=toast role=status>{e(notice)}</div>" if notice else ""
+        toast = toast_html(notice) if notice else ""
         # Menu folded to icons: the browser remembers it in a cookie (script.js), so the page comes folded right away
         folded = SimpleCookie(self.headers.get("Cookie", "")).get("hb_fold")
         folded = bool(folded and folded.value == "1")

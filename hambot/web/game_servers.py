@@ -222,7 +222,7 @@ class GamesPages:
                         choice, changed = self.sort_channels(name, field("parent", 20) or "0", choice)
                     except QueryError as err:
                         return (tr("I could not create or move the channels: {error}", error=err) + " "
-                                + tr("Check that the bot may create and move channels in TeamSpeak."))
+                                + tr("Check the channel rights of the bot in TeamSpeak."))
                     except (OSError, ValueError) as err:
                         return tr("TS server not reachable: {error}", error=err) + " " + tr("Check the address and the state under Connection.")
                     old_ones = [cid for k, cid in replaced.items() if cid != choice.get(k)]

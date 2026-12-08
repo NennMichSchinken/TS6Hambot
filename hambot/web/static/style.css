@@ -599,17 +599,39 @@ border-radius:var(--r-sm);background:rgba(var(--a),.1);color:var(--mint);user-se
 .new-pw{border-color:rgba(var(--a),.5);display:flex;flex-direction:column;gap:12px}.new-pw p{margin:0}
 
 /* Message, notice band and sign-in */
-.toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:8px 16px;
-border-radius:var(--r-md);background:var(--text);color:var(--on-text);font-weight:500;font-size:13px;box-shadow:0 16px 40px -12px var(--shadow)}
-/* rule 5: in with the soft spring (moves up 16 px and grows from 96 %), after 4.4 s out in 180 ms with ease-in */
+/* Message bottom right (left of an open drawer and above a notice band, script.js places it). The ring around × runs
+   down for --toast-d (script.js: 5 to 12 s by the length of the text, without script 6 s), then the message goes.
+   Pointer or keyboard focus on it stops the time, × closes it right away. Phone: across the bottom. */
+.toast{position:fixed;z-index:60;right:24px;bottom:24px;width:max-content;max-width:min(400px,calc(100vw - 32px));display:flex;
+align-items:flex-start;gap:8px;padding:8px 8px 8px 16px;border-radius:var(--r-md);background:var(--text);color:var(--on-text);
+font-size:13px;line-height:1.45;box-shadow:0 16px 40px -12px var(--shadow);transform-origin:100% 100%}
+.toast p{margin:0;padding:5px 0;flex:1;min-width:0;overflow-wrap:anywhere;font-weight:400}
+.toast p b{font-weight:600}   /* the first sentence: what happened (script.js) */
+.toast-x{position:relative;flex:none;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;
+background:transparent;color:inherit;cursor:pointer}
+.toast-x:hover{background:color-mix(in srgb,var(--on-text) 10%,transparent)}
+.toast-x:focus-visible{outline:2px solid rgba(var(--a),.8);outline-offset:1px}
+.toast-x svg.i{width:14px;height:14px}
+.toast-x .ring{position:absolute;inset:0;width:28px;height:28px;transform:rotate(-90deg) scaleY(-1)}
+.toast-x .ring circle{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:100;opacity:.5;
+  animation:toast-ring var(--toast-d,6s) linear forwards}
+@keyframes toast-ring{to{stroke-dashoffset:100}}
+/* rule 5: in with the soft spring (moves up 16 px and grows from 96 %), when the time is up out in 180 ms with ease-in */
 .toast{animation:toast-in var(--spring-soft-d) var(--spring-soft) both,toast-fade .12s linear both,
-  toast-out .18s var(--ease-in) 4.4s forwards}
-@keyframes toast-in{from{transform:translate(-50%,16px) scale(.96)}to{transform:translate(-50%,0)}}
+  toast-out .18s var(--ease-in) var(--toast-d,6s) forwards}
+.toast.closing{animation:toast-out .18s var(--ease-in) forwards}
+.toast:is(:hover,:focus-within),.toast:is(:hover,:focus-within) .ring circle{animation-play-state:paused!important}
+@keyframes toast-in{from{transform:translateY(16px) scale(.96)}to{transform:none}}
 @keyframes toast-fade{from{opacity:0}}
-@keyframes toast-out{to{opacity:0;visibility:hidden;transform:translate(-50%,6px)}}
+@keyframes toast-out{to{opacity:0;visibility:hidden;transform:translateY(6px)}}
+@media (max-width:600px){.toast{left:16px;right:16px;bottom:16px;width:auto;max-width:none}}
+@media (scripting:none){.toast-x{display:none}.toast{padding-right:16px}}
 /* Reduce motion turns all animations off (below), which used to leave the toast on the page for good: it fades in and
-   out instead, without moving */
-@media (prefers-reduced-motion:reduce){.toast{animation:toast-fade .15s linear both,toast-gone .15s linear 4.4s forwards!important}}
+   out instead, without moving. The ring still shows the time. */
+@media (prefers-reduced-motion:reduce){
+  .toast{animation:toast-fade .15s linear both,toast-gone .15s linear var(--toast-d,6s) forwards!important}
+  .toast.closing{animation:toast-gone .15s linear forwards!important}
+  .toast-x .ring circle{animation:toast-ring var(--toast-d,6s) linear forwards!important}}
 @keyframes toast-gone{to{opacity:0;visibility:hidden}}
 .warning_band{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;background:var(--band-bg);color:var(--band-fg);padding:8px 16px;font-size:13px;
 font-weight:500;border:1px solid rgba(var(--bad-a),.4);border-radius:var(--r-md);box-shadow:0 16px 40px -12px var(--shadow)}
@@ -1474,6 +1496,7 @@ a.nav,.grp>summary,.dd-list button,.k-pop button,.k-pop a.k-link,.gp-z,.levels-m
 .folded .side :is(a.nav span,.brand b,.srv div,.version>span,.new-chip,.me>a>span:not(.av),.me form){opacity:0}
 .folded .side :is(.srv>div,.me>a>span:not(.av),.me form){position:absolute;pointer-events:none}
 .folded .srv,.folded .me{padding:calc((var(--sw-fold) - 18px - 2px - 32px) / 2)}
+.folded .side .me form{visibility:hidden;transition:opacity 120ms linear,visibility 0s linear 120ms}
 }
 @media (scripting:none){.fold-edge{display:none!important}}
 

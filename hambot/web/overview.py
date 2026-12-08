@@ -101,8 +101,13 @@ class OverviewPages:
         """
         average = self.bot.average(kind)
         if not average:
-            return f"<span class=vs>{tr('Comparison from tomorrow on')}</span>"
+            # the very first day, or the bot was off at this time on all the days before
+            text = tr("No comparison for this time yet") if self.bot.has_earlier_days() else tr("Comparison from tomorrow on")
+            return f"<span class=vs>{text}</span>"
         mean, days = average
+        stored = self.bot.today_value(kind)   # online: like the days before, the highest count in these 10 minutes
+        if stored is not None:
+            value = max(value, stored)
         diff = round(value - mean)
         what = tr("vs. yesterday") if days == 1 else tr("vs. {n}-day average", n=days)
         css_class, ic, sign = ("up", "rise", "+") if diff > 0 else ("down", "fall", "−") if diff < 0 else ("same", "level", "±")

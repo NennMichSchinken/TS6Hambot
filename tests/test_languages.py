@@ -223,5 +223,38 @@ class Writing(unittest.TestCase):
             self.assertIn('"Sauve mich": "Enregistrer"', str(said.call_args_list))
 
 
+class LanguageName(unittest.TestCase):
+    def test_plain_names_stay(self):
+        self.assertEqual(i18n.language_name("T\u00fcrk\u00e7e"), "T\u00fcrk\u00e7e")
+        self.assertEqual(i18n.language_name("  Fran\u00e7ais \n"), "Fran\u00e7ais")
+
+    def test_markup_control_characters_and_long_names_are_refused(self):
+        for bad in ("<b>x</b>", "Evil\x1b[31m", "[url=x]y[/url]", "x" * 41, 5, None, "{x}"):
+            self.assertEqual(i18n.language_name(bad), "", bad)
+        self.assertEqual(i18n.language_name("Tr\u202eke"), "Trke")   # direction marks go
+
+
+
+class ShortDetail(unittest.TestCase):
+    def test_long_errors_from_outside_are_shortened_at_a_word(self):
+        long = "Connection refused by the other side " * 5
+        short = i18n.short_detail(long)
+        self.assertLessEqual(len(short), i18n.DETAIL_MAX)
+        self.assertTrue(short.endswith("\u2026"))
+        self.assertTrue(long.startswith(short[:-1]))
+        self.assertEqual(i18n.short_detail("short one"), "short one")
+
+    def test_an_entity_is_never_cut_in_half(self):
+        text = "x" * (i18n.DETAIL_MAX - 4) + "&amp; more words here"
+        self.assertNotIn("&am\u2026", i18n.short_detail(text))
+        self.assertFalse(re.search(r"&[a-z]*\u2026", i18n.short_detail(text)))
+
+    def test_tr_shortens_error_objects_but_keeps_own_sentences(self):
+        sentence = "Connection refused. Nothing runs on this port at that address: Is the Web Query on? " * 2
+        self.assertIn(sentence.strip(), i18n.tr("Not saved. At {ip}:{port}: {reason}", ip="1", port="2", reason=sentence.strip()))
+        err = OSError("refused " * 40)
+        self.assertLess(len(i18n.tr("Not saved. No https possible at {ip}:{port}: {error}", ip="1", port="2", error=err)), 160)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -15,14 +15,16 @@ import urllib.error
 import urllib.request
 
 from .common import log, VERSION
-from .i18n import tr_bot
+from .i18n import short_detail, tr_bot
 
 # The public repo (“owner/name”). Empty: the bot does not check.
 REPO = "NennMichSchinken/TS6Hambot"
 GAP = 24 * 3600        # once a day
 FIRST_GLANCE = 60          # one minute after the start
+MANUAL_GAP = 60            # “Check now” at most once a minute (GitHub allows 60 requests an hour without signing in)
 STATE = {"time": 0, "new": "", "url": "", "dots": [], "error": ""}
 _reported = set()
+_CHECK_LOCK = threading.Lock()
 
 
 def version_numbers(text):
@@ -77,7 +79,7 @@ def look_up(repo=None):
             STATE.update(time=time.time(), error=f"HTTP {err.code}")
         return STATE
     except (urllib.error.URLError, OSError, ValueError) as err:
-        STATE.update(time=time.time(), error=str(getattr(err, "reason", err))[:200])
+        STATE.update(time=time.time(), error=short_detail(getattr(err, "reason", err)))
         return STATE
     if not isinstance(data, dict):
         STATE.update(time=time.time(), error=tr_bot("unknown answer from GitHub"))
@@ -95,6 +97,16 @@ def look_up(repo=None):
     return STATE
 
 
+def check_now():
+    """“Check now” in the dashboard. False if the last check was less than a minute ago (then nothing is asked). Under
+    a lock, so several clicks at once ask GitHub only once."""
+    with _CHECK_LOCK:
+        if STATE["time"] and 0 <= time.time() - STATE["time"] < MANUAL_GAP:
+            return False
+        look_up()
+        return True
+
+
 def loop(settings):
     """Runs in the background: shortly after the start, then once a day. If the check is off, it only waits."""
     time.sleep(FIRST_GLANCE)
@@ -103,7 +115,7 @@ def loop(settings):
             if settings.get("update", {}).get("check", True) and REPO:
                 look_up()
         except Exception as err:   # an unexpected answer must not end the daily check for good
-            STATE.update(time=time.time(), error=str(err)[:200])
+            STATE.update(time=time.time(), error=short_detail(err))
             log(tr_bot("Update: check failed ({error}).", error=err))
         time.sleep(3600)
         while time.time() - STATE["time"] < GAP and STATE["time"]:

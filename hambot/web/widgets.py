@@ -5,6 +5,7 @@ switches, steppers and dropdowns sit right of the text, text fields below their 
 existing, dialog in the middle = create or confirm with 1 to 3 fields.
 """
 
+import html
 import re
 import urllib.parse
 
@@ -20,7 +21,7 @@ def named(title, content):
     the title of its line as aria-label (the bold text next to it is no <label> and would not be read with it)."""
     if len(FIELD.findall(content)) != 1 or "aria-label" in content:
         return content
-    name = e(re.sub(r"<[^>]+>", "", str(title)).strip())
+    name = e(html.unescape(re.sub(r"<[^>]+>", "", str(title))).strip())   # title is HTML already
     return FIELD.sub(lambda m: f"{m.group(0)} aria-label='{name}'", content, count=1) if name else content
 
 

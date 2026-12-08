@@ -55,9 +55,9 @@
     "This page runs without https. Passwords travel unencrypted. The bot's console says what is wrong.":
                                                         "Bu sayfa https olmadan çalışıyor. Parolalar şifrelenmeden iletiliyor. Sorunun ne olduğu botun konsolunda yazar.",
 
+    "Close":                                            "Kapat",
     "Less":                                             "Daha az",
     "More":                                             "Daha fazla",
-    "Close":                                            "Kapat",
     "Cancel":                                           "İptal",
     "Save":                                             "Kaydet",
     "View":                                             "Görünüm",
@@ -558,6 +558,7 @@
     "{n} players right now":                            "şu an {n} oyuncu",
     "Here today":                                       "Bugün gelenler",
     "Comparison from tomorrow on":                      "",
+    "No comparison for this time yet":                  "",
     "vs. yesterday":                                    "",
     "vs. {n}-day average":                              "",
     "away":                                             "uzakta",
@@ -1290,7 +1291,7 @@
     "I could not create or move the channels: {error}":
                                                         "Kanallar oluşturulamadı veya taşınamadı: {error}",
 
-    "Check that the bot may create and move channels in TeamSpeak.":
+    "Check the channel rights of the bot in TeamSpeak.":
                                                         "",
 
     "The old channels are deleted.":                    "Eski kanallar silindi.",
@@ -2032,6 +2033,12 @@
 
     "The bot no longer checks for new versions.":       "Bot artık yeni sürümleri kontrol etmiyor.",
     "The bot now checks for new versions once a day.":  "Bot artık günde bir kez yeni sürümleri kontrol ediyor.",
+    "The check for new versions is off.":               "",
+    "Checked just now. Try again in a minute.":         "",
+    "GitHub not reachable: {error}":                    "GitHub’a ulaşılamıyor: {error}",
+    "Try again later.":                                 "",
+    "Version {version} is available.":                  "Sürüm {version} çıktı.",
+    "You have the latest version.":                     "",
     "The notice comes back with the next version.":     "Uyarı bir sonraki sürümde yeniden görünür.",
     "Your password is wrong. Nothing was reset.":       "Parolan yanlış. Hiçbir şey sıfırlanmadı.",
 
@@ -2290,7 +2297,6 @@
     "Check for new versions":                           "Yeni sürümleri kontrol et",
     "Off. You then only see new versions on GitHub.":   "Kapalı. Yeni sürümleri yalnızca GitHub’da görebilirsin.",
     "No public repo set yet.":                          "Henüz herkese açık bir depo tanımlı değil.",
-    "GitHub not reachable: {error}":                    "GitHub’a ulaşılamıyor: {error}",
     "The bot checks again later by itself.":            "",
     "Last checked {time}":                              "Son kontrol: {time}",
 
@@ -2298,6 +2304,7 @@
                                                         "Başladıktan kısa süre sonra ilk kez kontrol eder.",
 
     "What's new":                                       "Yenilikler",
+    "Check now":                                        "",
     "Version":                                          "Sürüm",
 
     "Once a day on GitHub. GitHub sees the server's address.":
@@ -2328,7 +2335,6 @@
 
     "On GitHub":                                        "GitHub’da aç",
     "Remind me later":                                  "Sonra hatırlat",
-    "Version {version} is available.":                  "Sürüm {version} çıktı.",
 
     "You have {version}. Updating takes about a minute.":
                                                         "Sende {version} yüklü. Güncelleme yaklaşık bir dakika sürer.",

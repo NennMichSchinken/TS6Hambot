@@ -47,10 +47,12 @@ function groups(on){document.querySelectorAll('details.grp').forEach(function(d)
   if(on){if(!d.open){d.dataset.shut='1';d.open=true}if(s)s.tabIndex=-1}
   else{if(d.dataset.shut){delete d.dataset.shut;d.open=false}if(s)s.removeAttribute('tabindex')}})}
 function set(on){root.classList.toggle('folded',on);b.setAttribute('aria-expanded',on?'false':'true');
-  b.setAttribute('aria-label',on?TR('Unfold menu'):TR('Fold menu'));groups(on);
+  b.setAttribute('aria-label',on?TR('Unfold menu'):TR('Fold menu'));groups(on&&wide.matches);
   document.cookie='hb_fold='+(on?'1':'0')+';path=/;max-age=31536000;samesite=lax'+(location.protocol==='https:'?';secure':'')}
 b.addEventListener('click',function(){set(!root.classList.contains('folded'))});
-if(root.classList.contains('folded'))groups(true);
+var wide=matchMedia('(min-width:901px)');
+if(root.classList.contains('folded')&&wide.matches)groups(true);
+wide.addEventListener('change',function(){if(root.classList.contains('folded'))groups(wide.matches)});
 })();
 // Search in lists (Groups → “+”): filters while typing, Enter asks the server.
 document.querySelectorAll('input[data-search]').forEach(function(i){var l=document.getElementById(i.dataset.search);if(!l)return;
@@ -137,7 +139,7 @@ function newPanelBox(){var np=w.newPanel,kin=w.host==='kinetic';
   +'<div><button type="button" class="btn primary" data-a="np-connect">'+TR('Connect')+'</button></div></div>'}
 
 function panelChoice(){
-  var items=ownPanels(),html='<div class="wz-part"><label class="field"><span>'+TR('Panel')+'</span><select id="wz-panel" class="dd full">'
+  var items=ownPanels(),html='<div class="wz-part"><label class="field"><span>'+TR('Panel')+'</span><select id="wz-panel" class="dd full" aria-label="'+esc(TR('Panel'))+'">'
   +items.map(function(p){return '<option value="'+esc(p.id)+'"'+(w.panel===p.id?' selected':'')+'>'+esc(p.name)+' · '+esc(p.host)+'</option>'}).join('')
   +'<option value="__new"'+(w.panel==='__new'?' selected':'')+'>'+TR('Connect new panel …')+'</option></select>'
   +'<small>'+TR('Connected panels are under Admin → Connection')+'</small></label>';
@@ -213,7 +215,7 @@ function stepTeamspeak(){
     +'<select class="dd full" data-ch="'+c[0]+'" aria-label="'+c[1]+'"'+(a?'':' disabled')+'>'+opts(c[0])+'</select></div>'}).join('');
   var parent=(D.spacer?[['spacer',TR('Under the spacer “{name}” (top level)',{name:D.spacer_name})]]:[]).concat([['0',TR('Top level')]],D.channels);
   var left='<div class="wz-part"><h3>'+TR('Channels in TeamSpeak')+'</h3><div class="ch-list">'+lines+'</div>'
-  +'<label class="field"><span>'+TR('Located under')+'</span><select id="wz-parent" class="dd full">'+parent.map(function(o){return '<option value="'+esc(o[0])+'"'+(w.parent===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'
+  +'<label class="field"><span>'+TR('Located under')+'</span><select id="wz-parent" class="dd full" aria-label="'+esc(TR('Located under'))+'">'+parent.map(function(o){return '<option value="'+esc(o[0])+'"'+(w.parent===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>'
   +'<small>'+TR('New channels are created there, the bot moves existing ones there')+'</small></label></div>';
   if(withControl())left+='<hr class="wz-separator"><div class="wz-part"><h3>'+TR('Start via TeamSpeak')+'</h3><div class="start-row">'
   +'<div class="field"><span id="gr-l">'+TR('Who may start via TeamSpeak')+'</span><div class="gr-chips" id="gr-chips" role="group" aria-labelledby="gr-l">'+groupsChips()+'</div>'
@@ -388,7 +390,8 @@ document.addEventListener('keydown',function(ev){
     if(ev.key==='Enter'){ev.preventDefault();var b=k[gpop.active];b&&addGroup(b.dataset.grAdd);return}
     if(ev.key==='Escape'){ev.preventDefault();popClose(true);return}}
   if(ev.key==='Escape'&&gpop){popClose(true);return}
-  if(ev.key==='Escape'&&layer.innerHTML){fold();return}
+  // Esc in an open dropdown closes only the dropdown (its own handler), not the whole wizard
+  if(ev.key==='Escape'&&layer.innerHTML&&!(ev.target.closest&&ev.target.closest('.dd-k.opened,details.dropdown[open]'))){fold();return}
   if(ev.key==='Enter'&&w&&w.mode==='new'&&ev.target.matches('.wz input[type=text],.wz input[type=number]')){ev.preventDefault();proceed()}});
 document.addEventListener('scroll',function(){if(gpop)popSituation()},true);
 addEventListener('resize',function(){if(gpop)popSituation()});
@@ -429,7 +432,7 @@ function unfold(k){document.querySelectorAll('.dd-k.opened').forEach(function(x)
   [].forEach.call(s.options,function(o,i){if(o.disabled||o.hidden)return;n++;var b=document.createElement('button');b.type='button';
     b.setAttribute('role','option');b.setAttribute('aria-selected',i===s.selectedIndex?'true':'false');b.dataset.i=i;
     b.innerHTML=TICK+'<span>'+esc(o.textContent)+'</span>';list.appendChild(b)});
-  if(n>=SEARCH_FROM){var f=document.createElement('label');f.className='search dd-search';
+  if(n>=SEARCH_FROM){var f=document.createElement('div');f.className='search dd-search';
     f.innerHTML=LOUPE+'<input type="search" autocomplete="off" placeholder="'+esc(TR('Search'))+'" aria-label="'+esc(TR('Search'))+'">';
     l.appendChild(f);var none=document.createElement('p');none.className='dd-none';none.hidden=true;none.textContent=TR('Nothing found');
     list.appendChild(none)}
@@ -453,7 +456,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('.dd-butt
   if(ev.target.closest('.dd-search'))return;
   if(b){var k=b.closest('.dd-k');k.classList.contains('opened')?fold(k,true):unfold(k);return}
   document.querySelectorAll('.dd-k.opened').forEach(function(x){fold(x)})});
-document.addEventListener('input',function(ev){var f=ev.target.closest&&ev.target.closest('.dd-search');if(f)filter(f.closest('.dd-list'),ev.target.value)});
+document.addEventListener('input',function(ev){var f=ev.target.closest&&ev.target.closest('.dd-list .dd-search');if(f)filter(f.closest('.dd-list'),ev.target.value)});
 addEventListener('resize',function(){var k=document.querySelector('.dd-k.opened');if(k)place(k,k.querySelector('.dd-list'))});
 document.addEventListener('keydown',function(ev){var t=ev.target,k=t.closest&&t.closest('.dd-k');if(!k)return;
   if(t.classList.contains('dd-button')&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();unfold(k);return}
@@ -478,7 +481,7 @@ document.addEventListener('keydown',function(ev){var t=ev.target,k=t.closest&&t.
 document.addEventListener('toggle',function(ev){var d=ev.target;if(!d.matches||!d.matches('details.dropdown'))return;
   var l=d.querySelector('.items');if(!d.open||!l)return;
   var labels=l.querySelectorAll('label');
-  if(labels.length>=SEARCH_FROM&&!l.querySelector('.dd-search')){var f=document.createElement('label');f.className='search dd-search';
+  if(labels.length>=SEARCH_FROM&&!l.querySelector('.dd-search')){var f=document.createElement('div');f.className='search dd-search';
     f.innerHTML=LOUPE+'<input type="search" autocomplete="off" placeholder="'+esc(TR('Search'))+'" aria-label="'+esc(TR('Search'))+'">';
     l.insertBefore(f,l.firstChild);var none=document.createElement('p');none.className='dd-none';none.hidden=true;none.textContent=TR('Nothing found');l.appendChild(none);
     f.querySelector('input').addEventListener('input',function(){var q=this.value.trim().toLowerCase(),n=0;
@@ -522,8 +525,10 @@ function themeNow(){var r=document.documentElement;return r.classList.contains('
 function themeShow(t){var r=document.documentElement;r.classList.remove('t-auto','t-light','t-dark');r.classList.add('t-'+t);
   var v=t==='auto'?'':t;document.querySelectorAll('input[name=theme][type=radio]').forEach(function(i){i.checked=i.defaultChecked=i.value===v})}
 function toast(text){var old=document.querySelector('.toast');if(old)old.remove();var d=document.createElement('div');
-  d.className='toast';d.setAttribute('role','status');d.textContent=text;document.body.appendChild(d);
-  setTimeout(function(){d.remove()},4800)}
+  d.className='toast';d.setAttribute('role','status');var p=document.createElement('p');p.textContent=text;d.appendChild(p);
+  var x=document.createElement('button');x.type='button';x.className='toast-x';x.setAttribute('aria-label',TR('Close'));
+  x.innerHTML='<svg class="ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="100"></circle></svg><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>';
+  d.appendChild(x);document.body.appendChild(d);armToast(d)}
 document.addEventListener('click',function(ev){var b=ev.target.closest('.theme-switch button');if(!b)return;
   var t=b.value;if(t!=='light'&&t!=='dark')return;ev.preventDefault();var f=b.form,before=themeNow();themeShow(t);
   var o=f.querySelector('button:not([value='+t+'])');if(o)o.focus({preventScroll:true});
@@ -779,7 +784,7 @@ document.addEventListener('click',function(ev){var a=ev.target.closest('[data-dr
   var z=ev.target.closest('[data-drawer-close]');if(z){ev.preventDefault();var s=z.closest('.tray');drawer(s,false);
     document.querySelectorAll('[data-drawer-card].on').forEach(function(k){k.classList.remove('on')});
     if(s&&s.dataset.withoutScript&&history.replaceState)history.replaceState(null,'',location.pathname+location.search.replace(/([?&])open=[^&]*&?/,'$1').replace(/[?&]$/,''))}});
-document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var s=openOnes();
+document.addEventListener('keydown',function(ev){if(ev.key!=='Escape'||ev.defaultPrevented)return;var s=openOnes();
   if(!s||s.id==='rank-tray'||document.querySelector('.dd-k.opened,dialog[open]'))return;
   drawer(s,false);document.querySelectorAll('[data-drawer-card].on').forEach(function(k){k.classList.remove('on')})});
 // Below 1320 px the drawer lies above the page: a dark layer behind it, a click there closes it like Cancel. The layer
@@ -795,8 +800,10 @@ function modal(){[].forEach.call(document.querySelectorAll('.tray'),function(t){
   if(NARROW.matches)t.setAttribute('aria-modal','true');else t.removeAttribute('aria-modal')})}
 modal();if(NARROW.addEventListener)NARROW.addEventListener('change',modal);
 function reachable(s){return [].filter.call(s.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])'),
-  function(x){return !x.disabled&&x.getClientRects().length&&!x.closest('[hidden]')})}
-document.addEventListener('keydown',function(ev){if(ev.key!=='Tab'||!NARROW.matches)return;var s=openOnes();if(!s)return;
+  // not the native select behind a dropdown button (tabindex -1, aria-hidden): Tab never lands there
+  function(x){return !x.disabled&&x.getClientRects().length&&!x.closest('[hidden],[aria-hidden=true]')&&x.getAttribute('tabindex')!=='-1'})}
+// A modal dialog above the drawer (changelog, a password shown once) keeps the focus itself.
+document.addEventListener('keydown',function(ev){if(ev.key!=='Tab'||!NARROW.matches||document.querySelector('dialog[open]'))return;var s=openOnes();if(!s)return;
   var all=reachable(s);if(!all.length)return;var a=all[0],z=all[all.length-1],here=document.activeElement;
   if(!s.contains(here)){ev.preventDefault();(ev.shiftKey?z:a).focus();return}
   if(ev.shiftKey&&here===a){ev.preventDefault();z.focus()}else if(!ev.shiftKey&&here===z){ev.preventDefault();a.focus()}});
@@ -816,8 +823,25 @@ var curve=getComputedStyle(document.documentElement).getPropertyValue('--spring-
 [].slice.call(document.querySelectorAll('main .kpis>*,main .panel:not(.kpi)')).filter(function(el){
   return !el.closest('.tray')&&!el.parentElement.closest('.panel')}).forEach(function(el,i){
   try{el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:454,easing:curve,delay:Math.min(i*30,300),fill:'backwards'})}catch(e){}})})();
-// A message from the server (after saving) goes away by itself; the CSS fades it out, this removes it.
-document.querySelectorAll('.toast').forEach(function(t){setTimeout(function(){t.remove()},4800)});
+// Messages (style.css “Message”): time by the length of the text (5 to 12 s), the CSS runs the ring and fades it out
+// (paused while pointer or focus is on it), this removes it afterwards. × closes it at once.
+function armToast(d){var p=d.querySelector('p'),n=p?p.textContent.length:0;
+  // The first sentence (what happened) in bold, the rest (what to do next) normal. Built with textContent: no HTML.
+  if(p&&!p.querySelector('b')){var t=p.textContent.trim(),m=t.match(/^([\s\S]+?[.!?:…])\s+(\S[\s\S]*)$/),b=document.createElement('b');
+    b.textContent=m?m[1]:t;p.textContent='';p.appendChild(b);if(m)p.appendChild(document.createTextNode(' '+m[2]))}
+  d.style.setProperty('--toast-d',Math.max(5000,Math.min(12000,3000+n*50))+'ms');placeToast(d);
+  d.addEventListener('animationend',function(ev){if(ev.target===d&&(ev.animationName==='toast-out'||ev.animationName==='toast-gone'))d.remove()});
+  var x=d.querySelector('.toast-x');if(x)x.addEventListener('click',function(){d.classList.add('closing')})}
+// Bottom right, but not over an open drawer (its buttons are at the bottom right) or a notice band
+function placeToast(d){if(innerWidth<=600){d.style.removeProperty('right');d.style.removeProperty('bottom');return}
+  var right=24,bottom=24;
+  document.querySelectorAll('.tray:not([hidden]),.side_panel').forEach(function(t){var r=t.getBoundingClientRect();
+    if(r.width&&r.height)right=Math.max(right,innerWidth-r.left+12)});
+  document.querySelectorAll('.warning_band').forEach(function(b){var r=b.getBoundingClientRect();
+    if(r.width&&r.right>innerWidth-right-400)bottom=Math.max(bottom,innerHeight-r.top+8)});
+  d.style.right=right+'px';d.style.bottom=bottom+'px'}
+document.querySelectorAll('.toast').forEach(armToast);
+addEventListener('resize',function(){document.querySelectorAll('.toast').forEach(placeToast)});
 
 // Dialogs with data-instant open on load (e.g. the password of a new account, shown once).
 document.querySelectorAll('dialog[data-instant]').forEach(function(d){if(d.showModal)d.showModal()});

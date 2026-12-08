@@ -24,8 +24,8 @@ Run after changing the shape, the colours or hambot.css:  python build_aurora.py
 Then reinstall with install.ps1 and restart TeamSpeak.
 
 python build_aurora.py --zip  also writes hambot-aurora-theme.zip for a release:
-only the three theme folders, ready to copy into extensions. The license note is in
-hambot.css and package.json; the guide, pictures and scripts stay in the repository."""
+only the three theme folders, ready to copy into extensions, each with a copy of LICENSE. The guide,
+pictures and scripts stay in the repository. A private build (folder or theme names with "priv") never goes in."""
 import base64
 import json
 import sys
@@ -337,13 +337,23 @@ def build_zip():
                 (files if f.name in expected | set(own) else stray).append(f)
     if stray:
         raise SystemExit("Not a theme file, remove it first: " + ", ".join(str(f) for f in stray))
+    # The private version (own client only) must never end up in the public download
+    private = [f for f in files if "priv" in f.relative_to(ROOT).as_posix().lower()
+               or (f.name == "package.json" and "priv" in f.read_text(encoding="utf-8").lower())]
+    if private:
+        raise SystemExit("Private theme files, not for the public zip: " + ", ".join(str(f) for f in private))
+    licence = ROOT / "LICENSE"
+    if not licence.is_file():
+        raise SystemExit(f"{licence} is missing: the zip carries the license with every folder")
     for f in files:
         if f.name == "package.json" and f.read_bytes().startswith(b"\xef\xbb\xbf"):
             raise SystemExit(f"{f} starts with a BOM: save it as UTF-8 without BOM")
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:
             z.write(f, f.relative_to(ROOT).as_posix())
-    print(f"{ZIP.name} written ({len(files)} files)")
+        for folder, *_ in PACKAGES:   # the license travels with every package, also when only one folder is copied
+            z.write(licence, f"{folder.name}/LICENSE")
+    print(f"{ZIP.name} written ({len(files) + len(PACKAGES)} files)")
 
 
 if __name__ == "__main__":

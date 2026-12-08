@@ -262,6 +262,10 @@ class AdminPages:
         else:
             snapshot = tr("Checks for the first time shortly after starting.")
         button = drawer_link("/connection", "sl-update", tr("What's new")) if new else ""
+        # Ask GitHub right away instead of waiting for the daily check (at most once a minute, see update.check_now)
+        if on and update.REPO:
+            button = (f"<form method=post action=/settings>{hidden(part='update_now')}<button class='btn quiet'>"
+                      f"{li('new')}{tr('Check now')}</button></form>{button}")
         return (f"<section class='panel flat card-sp' data-drawer-card=sl-update><div class=ph><h2>{tr('Version')}</h2>{status}</div>"
                 f"<div class=kv>{kv}</div><div class=entries>"
                 + entry(tr("Check for new versions"), tr("Once a day on GitHub. GitHub sees the server's address."), toggle)

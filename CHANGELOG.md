@@ -6,19 +6,22 @@ bottom of the menu.
 ## 1.3.0 (Beta) · not released yet
 
 ### Thanks
-- TS6Hambot speaks Turkish now: [Kaan Baha Sever](https://github.com/KaanBahaSever) translated all 1831 texts.
-  Thank you, Kaan! Pick `Türkçe` under My account. Kaan also makes [Panda](https://github.com/KaanBahaSever/panda),
-  the music bot for TeamSpeak 6 we recommend.
+- TS6Hambot speaks Turkish now: [Kaan Baha Sever](https://github.com/KaanBahaSever) translated all texts. Thank you,
+  Kaan! Pick `Türkçe` under My account. Kaan also makes [Panda](https://github.com/KaanBahaSever/panda), the music bot
+  for TeamSpeak 6 we recommend.
+- DonLuxa from the [TeamSpeak forum](https://community.teamspeak.com/t/hambot-aurora-a-dark-theme-for-teamspeak-6-6-colours/65966)
+  asked for more of the theme. Thanks to him it now has three versions and 13 colours (see below).
+
+### New
+- The tiles “Online” and “Here today” compare with the last 7 days at the same time of day, e.g. “↑ 2 vs. 7-day
+  average”. Fewer people is not an error, so it never turns red.
+- “Check now” under Admin → Connection asks GitHub for a new version right away, instead of waiting for the daily
+  check.
+- Theme Hambot Aurora 1.9: three versions in one zip. Default as before, Fullscreen (tree and chat as one surface) and
+  Everywhere (the dots and the glow also in the side bar and top bar). 13 colours instead of 6. Each folder in the zip
+  has its license with it.
 
 ### Improved
-- All dropdowns look and work the same, also in the channel tree and the game server wizard. They open where there is
-  room, get a search field from 11 entries, and Home, End or a letter jump in the list.
-- Buttons with only an icon show a short tip where the icon alone doesn't say what happens.
-- On touch screens every button and field is at least 44 × 44 px to tap.
-- Setup shows how far along you are, near the end with “Almost done: 2 steps left”.
-- Corners and spacing follow one scale, so all pages line up. Browsers that can draw Apple-style corners do so.
-- The side menu closes faster than it opens.
-- The components page (`/components`, admin only) is in English now.
 - The menu floats beside the page with a glass look and can be folded to icons with the round arrow on its edge.
   Folded, the names show as a tip next to the icons. Your browser remembers it.
 - On big screens the page grows up to 2400 px wide. The overview gets a live column for “Who is here” and every card
@@ -27,7 +30,20 @@ bottom of the menu.
 - The side drawer slides in softly, and the cards make room for it smoothly instead of jumping. The head with date and
   light/dark stays in its corner.
 - Cards come in one after another when you open a page, not on the automatic reload.
+- Messages show at the bottom right with a small ring that runs down. Point at a message and it stays, × closes it.
+  Longer messages stay longer.
+- When something goes wrong, the message now also says what to do next.
+- All dropdowns look and work the same, also in the channel tree and the game server wizard. They open where there is
+  room, get a search field from 11 entries, and Home, End or a letter jump in the list.
+- Buttons with only an icon show a short tip where the icon alone doesn't say what happens.
+- On touch screens every button and field is at least 44 × 44 px to tap.
+- Setup shows how far along you are, near the end with “Almost done: 2 steps left”.
+- Corners and spacing follow one scale, so all pages line up. Browsers that can draw Apple-style corners do so.
+- The side menu closes faster than it opens.
 - Lists that scroll keep a little space to their scrollbar.
+- Screen readers: every field has a name, there is a “Skip to content” link, and switches say whether they are on.
+- The components page (`/components`, admin only) is in English now.
+- A language file with a strange name (too long, control characters or markup) shows its code instead.
 
 ### Fixed
 - With “reduce motion” turned on in the system, the message after saving now goes away again.

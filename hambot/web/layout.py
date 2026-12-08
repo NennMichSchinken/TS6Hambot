@@ -387,6 +387,15 @@ def e(text):
     return html.escape(str(text), quote=True)
 
 
+def toast_html(text):
+    """A message bottom right. The ring around × runs down until it goes; pointer or focus on it stops the time (style.css,
+    script.js sets the time by the length of the text)."""
+    from ..i18n import tr
+    return (f"<div class=toast role=status><p>{e(text)}</p><button type=button class=toast-x aria-label='{e(tr('Close'))}'>"
+            f"<svg class=ring viewBox='0 0 28 28' aria-hidden=true><circle cx=14 cy=14 r=12.5 pathLength=100></circle></svg>"
+            f"{li('x')}</button></div>")
+
+
 def duration(ms):
     sec = int(ms) // 1000
     if sec < 60:
