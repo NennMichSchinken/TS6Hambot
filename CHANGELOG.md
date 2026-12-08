@@ -10,6 +10,11 @@ bottom of the menu.
   Thank you, Kaan! Pick `Türkçe` under My account. Kaan also makes [Panda](https://github.com/KaanBahaSever/panda),
   the music bot for TeamSpeak 6 we recommend.
 
+### New
+- Docker, only the bot: `install/docker/docker-compose.bot.yml` adds the bot to a TeamSpeak that already runs
+  in Docker. The bot joins its Docker network, creates the certificate for the Web Query, and your TS server only needs
+  a few lines in its compose file. The setup in the browser shows exactly those. Thanks to DonLuxa for the idea.
+
 ### Improved
 - All dropdowns look and work the same, also in the channel tree and the game server wizard. They open where there is
   room, get a search field from 11 entries, and Home, End or a letter jump in the list.

@@ -10,6 +10,12 @@ auf die Versionsnummer.
   Danke, Kaan! Auswählen unter Mein Konto mit `Türkçe`. Von Kaan ist auch [Panda](https://github.com/KaanBahaSever/panda),
   der Musikbot für TeamSpeak 6, den wir empfehlen.
 
+### Neu
+- Docker, nur der Bot: `install/docker/docker-compose.bot.yml` bringt den Bot zu einem TeamSpeak, der schon in
+  Docker läuft. Der Bot kommt in dessen Docker-Netz, legt das Zertifikat für die Web Query an, und dein TS-Server
+  braucht nur ein paar Zeilen in seiner Compose-Datei. Die Einrichtung im Browser zeigt genau die. Danke an DonLuxa für
+  die Idee.
+
 ### Verbessert
 - Alle Auswahllisten sehen gleich aus und funktionieren gleich, auch im Channel-Baum und im Spieleserver-Assistenten.
   Sie gehen dort auf, wo Platz ist, haben ab 11 Einträgen ein Suchfeld, und Pos1, Ende oder ein Buchstabe springen in

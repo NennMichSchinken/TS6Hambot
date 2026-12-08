@@ -1,0 +1,81 @@
+# Only TS6Hambot, for a TeamSpeak 6 server you already run in Docker. How to:
+#   1. Copy bot.env.example to .env and fill it in (see the file).
+#   2. Add the lines from "Your TeamSpeak compose file" below to the compose file of your TS server and restart it.
+#   3. docker compose -f docker-compose.bot.yml up -d
+#   4. docker compose -f docker-compose.bot.yml logs hambot   → address and one-time code for the dashboard are at the top.
+#
+# The bot joins the Docker network of your TS server, so the Web Query (port 10443) never has to be reachable from
+# outside. Starting fresh with TeamSpeak and bot together? Then use docker-compose.yml instead.
+#
+# Your TeamSpeak compose file needs these lines (the certificate comes from the bot, in the volume hambot-ts-cert):
+#
+#   services:
+#     teamspeak:                                   # your TS service, keep everything else as it is
+#       environment:
+#         TSSERVER_QUERY_HTTPS_ENABLED: "1"
+#         TSSERVER_QUERY_HTTPS_PORT: "10443"
+#         TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem
+#         TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem
+#         TSSERVER_QUERY_ADMIN_API_KEY: "the same key as TS_API_KEY in the bot's .env"
+#       volumes:
+#         - hambot-ts-cert:/cert:ro
+#   volumes:
+#     hambot-ts-cert:
+#       external: true
+
+name: ts6hambot
+
+services:
+  # Creates the certificate for the Web Query once, then exits. Your TS server reads it from the volume.
+  prepare:
+    build:
+      context: ../..
+      dockerfile: install/docker/Dockerfile
+    image: ts6hambot
+    command: ["python", "/app/start.py", "ts-cert", "/cert"]
+    volumes:
+      - ts-cert:/cert
+    network_mode: none
+    restart: "no"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  hambot:
+    build:
+      context: ../..
+      dockerfile: install/docker/Dockerfile
+    image: ts6hambot
+    restart: unless-stopped
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    ports:
+      - "${HAMBOT_PORT:-8443}:8443"   # dashboard (https)
+    environment:
+      HAMBOT_COMPOSE: bot
+      HAMBOT_TS_ADDRESS: ${TS_ADDRESS:?Create .env first and put the name of your TS container in TS_ADDRESS (see bot.env.example)}
+      HAMBOT_TS_PORT: ${TS_QUERY_PORT:-10443}
+      # Optional: without it, the setup in the browser asks for the key
+      HAMBOT_TS_API_KEY: ${TS_API_KEY:-}
+      HAMBOT_TS_CERT: /cert/query.pem
+      # Optional: domain of the dashboard, only shown in the console, e.g. bot.example.org
+      HAMBOT_ADDRESS: ${HAMBOT_ADDRESS:-}
+    volumes:
+      - hambot-data:/data
+      - ts-cert:/cert:ro
+    networks:
+      - teamspeak
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  # The network your TS server is in, see "docker network ls"
+  teamspeak:
+    external: true
+    name: ${TS_NETWORK:?Create .env first and put the Docker network of your TS server in TS_NETWORK (see bot.env.example)}
+
+volumes:
+  hambot-data:
+  ts-cert:
+    # A fixed name, so the compose file of your TS server can use it
+    name: hambot-ts-cert

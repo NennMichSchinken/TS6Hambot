@@ -51,6 +51,41 @@ docker compose up -d
 docker compose logs hambot    # address and one-time code are at the top
 ```
 
+### Docker, only the bot (your TeamSpeak already runs in Docker)
+
+Your TS server stays as it is. The bot joins its Docker network, so the Web Query never has to be open to the outside.
+
+1. Get the files and create the settings:
+   ```sh
+   git clone https://github.com/NennMichSchinken/TS6Hambot.git
+   cd TS6Hambot/install/docker
+   cp bot.env.example .env       # fill in TS_NETWORK and TS_ADDRESS, see the file
+   ```
+2. Start the bot. It creates the certificate for the Web Query in the volume `hambot-ts-cert`:
+   ```sh
+   docker compose -f docker-compose.bot.yml up -d
+   docker compose -f docker-compose.bot.yml logs hambot   # address and one-time code are at the top
+   ```
+3. Add these lines to the compose file of your TS server, then restart it:
+   ```yaml
+   services:
+     teamspeak:                  # your TS service, the rest stays as it is
+       environment:
+         TSSERVER_QUERY_HTTPS_ENABLED: "1"
+         TSSERVER_QUERY_HTTPS_PORT: "10443"
+         TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem
+         TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem
+         TSSERVER_QUERY_ADMIN_API_KEY: "the same key as TS_API_KEY in the bot's .env"
+       volumes:
+         - hambot-ts-cert:/cert:ro
+   volumes:
+     hambot-ts-cert:
+       external: true
+   ```
+
+The bot connects by itself once your TS server is back. Leave `TS_API_KEY` empty if you'd rather type the key into
+the setup in the browser.
+
 ### Pterodactyl / Pelican
 
 1. Import `install/pterodactyl/egg-ts6hambot.json` as an egg.
@@ -82,7 +117,7 @@ The bot checks GitHub once a day and shows a notice in the dashboard and the con
 
 | Installation | Update |
 |---|---|
-| Docker | `git pull`, then in `install/docker`: `docker compose up -d --build` |
+| Docker | `git pull`, then in `install/docker`: `docker compose up -d --build` (only the bot: `docker compose -f docker-compose.bot.yml up -d --build`) |
 | Pterodactyl | Set *Automatically update* to 1 (off by default), then restart the server |
 | Python | `git pull`, then start again |
 

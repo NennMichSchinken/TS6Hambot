@@ -29,6 +29,12 @@ PLACES = {
     "extern": ("plug", mark("Another server on the internet"),
                mark("The TS server runs somewhere else. Encrypted only."), ""),
 }
+# docker-compose.bot.yml: only the bot, joined to the Docker network of a TS server that already runs
+BOT_COMPOSE_TEXT = mark("Your TS server already runs in Docker, the bot joins it with docker-compose.bot.yml.")
+
+
+def bot_compose():
+    return os.environ.get("HAMBOT_COMPOSE") == "bot"
 
 
 def cert_folder():
@@ -95,7 +101,8 @@ class SetupPages:
         place = self.setup_place()
         places = "".join(
             f"<button class='place{' on' if k == place else ''}' name=place value={k}><span class=sym>{li(ic)}</span>"
-            f"<span><b>{tr(t)}</b><small>{tr(s)}</small></span><span class=radio></span></button>"
+            f"<span><b>{tr(t)}</b><small>{tr(BOT_COMPOSE_TEXT if k == 'docker' and bot_compose() else s)}</small></span>"
+            f"<span class=radio></span></button>"
             for k, (ic, t, s, _) in PLACES.items())
         folder = cert_folder()
         present = os.path.exists(os.path.join(folder, "query.pem")) and os.path.exists(os.path.join(folder, "query-key.pem"))
@@ -115,7 +122,27 @@ class SetupPages:
         key = (f"<li>{where('mic', tr('TS server console'))}"
                + tr("<b>Get the API key.</b> The TS server shows it on first start, you need it in the next step.") + "</li>")
         start = f"--query-https-enable --query-https-certificate {folder}/query.pem --query-https-private-key {folder}/query-key.pem"
-        if place == "docker":
+        if place == "docker" and bot_compose():
+            ready = os.path.exists(str(os.environ.get("HAMBOT_TS_CERT") or ""))
+            snippet = "\n".join(["environment:",
+                                 '  TSSERVER_QUERY_HTTPS_ENABLED: "1"',
+                                 '  TSSERVER_QUERY_HTTPS_PORT: "10443"',
+                                 "  TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem",
+                                 "  TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem",
+                                 "volumes:",
+                                 "  - hambot-ts-cert:/cert:ro"])
+            steps = (f"<li class='{'completed' if ready else ''}'>{where('code', 'docker-compose.bot.yml')}"
+                     + tr("<b>Certificate for the Web Query:</b> docker-compose.bot.yml creates it in the volume "
+                          "<code>hambot-ts-cert</code>.")
+                     + f"</li><li>{where('code', tr('Compose file of your TS server'))}"
+                     + tr("<b>Turn on the Web Query with https</b> and give the TS server the certificate, then "
+                          "restart it. The volume also goes under <code>volumes:</code> at the end, with "
+                          "<code>external: true</code>:")
+                     + f"{code(snippet)}</li><li>{where('mic', tr('Compose file of your TS server'))}"
+                     + tr("<b>The API key</b> is the one in <code>TSSERVER_QUERY_ADMIN_API_KEY</code>. If it is also in "
+                          "the bot's <code>.env</code> as <code>TS_API_KEY</code>, the bot connects by itself.")
+                     + "</li>")
+        elif place == "docker":
             steps = (f"<li class=completed>{where('code', 'docker-compose.yml')}"
                         + tr("<b>Already done with our docker-compose.yml.</b> Web Query, certificate and allowlist "
                              "are set up there.")
@@ -168,7 +195,7 @@ class SetupPages:
             content = (f"<p class=ok-box>{li('tick')}<span>"
                       + tr("<b>Connected to {address}</b>, encrypted, fingerprint saved.", address=e(v["address"]))
                       + "</span></p>")
-            if self.bot.own_ip and place in ("panel", "extern"):
+            if self.bot.own_ip and (place in ("panel", "extern") or (place == "docker" and bot_compose())):
                 content += ("<div class=warn-box><p>"
                            + tr("<b>Add it to the allowlist.</b> Otherwise the bot asks at most once per second. Put "
                                 "this line into the TS server's <code>query_ip_allowlist.txt</code>, then restart it:")
