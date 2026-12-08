@@ -35,8 +35,8 @@ class FeaturesPages:
         """The switch on the card: its own small form, works right away."""
         word = tr("Turn off {name}", name=title) if on else tr("Turn on {name}", name=title)
         return (f"<form method=post action=/settings class=fast>{hidden(part='toggle', op=part)}"
-                f"<button class='toggle_switch button' name=active value={'0' if on else '1'} aria-pressed={'true' if on else 'false'} "
-                f"title='{word}' aria-label='{word}'><span class=track></span></button></form>")
+                f"<button class='toggle_switch button' name=active value={'0' if on else '1'} role=switch aria-checked={'true' if on else 'false'} "
+                f"aria-label='{e(title)}' data-tip='{word}'><span class=track></span></button></form>")
 
     def fkarte(self, part, ic, title, on, text, snapshot, sid=None, link=None):
         button = (f"<a class=btn href='{link}'>{tr('Open')}{li('right')}</a>" if link else

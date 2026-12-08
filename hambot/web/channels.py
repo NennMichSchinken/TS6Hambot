@@ -178,9 +178,9 @@ class ChannelPages:
                                 "places": None if unlimited else num(c, "channel_maxclients"),
                                 "permissions": {p["permsid"]: p for p in items if p.get("permsid")}})
         except QueryError as err:
-            return tr("Could not read the channel permissions: {error}", error=err)
+            return tr("Could not read the channel permissions: {error}", error=err) + " " + tr("Reload the page to try again.")
         except (OSError, ValueError) as err:
-            return tr("TS server not reachable: {error}", error=err)
+            return tr("TS server not reachable: {error}", error=err) + " " + tr("Check the address and the state under Connection.")
         self.bot.channel_permissions = {"time": time.time(), "channels": channels, "spacer": spacer}
         return (tr("Loaded permissions of {count} groups, {count2} channels and {count3} spacers.", count=len(self.bot.permissions['groups']), count2=len(channels), count3=len(spacer)))
 
@@ -488,7 +488,7 @@ class ChannelPages:
                                tr("One request per second so the TS server doesn't slow down. You can leave the page."),
                                lines=0)
                     + self.channel_skeleton())
-        error = (f"<p class=warn-box>{tr('Loading failed: {error}', error=e(self.bot.read_error))}</p>"
+        error = (f"<p class=warn-box>{tr('Loading failed: {error}', error=e(self.bot.read_error))} {tr('Reload the page to try again.')}</p>"
                   if self.bot.read_error else "")
         if not snapshot or not self.bot.permissions:
             return (f"{error}<section class='panel empty-card' id=channelrights><span class=empty-sym>{li('plate')}</span>"

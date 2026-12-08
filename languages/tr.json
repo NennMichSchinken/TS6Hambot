@@ -191,6 +191,7 @@
     "{day}, {month} {date}":                            "{date} {month}, {day}",
     "connected":                                        "bağlı",
     "Open menu":                                        "Menüyü aç",
+    "Skip to content":                                  "",
 
     "Did the internal address change? <a href='/connection'>Enter the new one under Admin → Connection</a>.":
                                                         "Dahili adres mi değişti? <a href='/connection'>Yönetim → Bağlantı altından yenisini gir</a>.",
@@ -666,6 +667,10 @@
 
     "Channel {n} of {max}":                             "Kanal {n} / {max}",
     "Could not read the channel permissions: {error}":  "Kanal izinleri okunamadı: {error}",
+    "Reload the page to try again.":                    "",
+
+    "Check the address and the state under Connection.":
+                                                        "",
 
     "Loaded permissions of {count} groups, {count2} channels and {count3} spacers.":
                                                         "{count} grup, {count2} kanal ve {count3} spacer’ın izinleri yüklendi.",
@@ -1283,6 +1288,9 @@
     "I could not create or move the channels: {error}":
                                                         "Kanallar oluşturulamadı veya taşınamadı: {error}",
 
+    "Check that the bot may create and move channels in TeamSpeak.":
+                                                        "",
+
     "The old channels are deleted.":                    "Eski kanallar silindi.",
     "Game server {name} saved.":                        "{name} oyun sunucusu kaydedildi.",
     "Please enter a name (at most 24 characters).":     "Lütfen bir ad gir (en fazla 24 karakter).",
@@ -1341,6 +1349,7 @@
 
     "Please enter the key (without spaces).":           "Lütfen anahtarı gir (boşluksuz).",
     "The panel does not answer properly: {error}":      "Panel düzgün yanıt vermiyor: {error}",
+    "Check the panel address and the API key.":         "",
 
     "A check is already running. Please wait a moment.":
                                                         "Şu an zaten bir kontrol sürüyor. Lütfen biraz bekle.",
@@ -1353,6 +1362,7 @@
 
     "Please enter the key first.":                      "Lütfen önce anahtarı gir.",
     "No suitable answer: {error}":                      "Uygun yanıt yok: {error}",
+    "Check the address of the script and the key.":     "",
     "is off":                                           "kapalı",
     "is running":                                       "çalışıyor",
     "is starting":                                      "başlatılıyor",
@@ -1842,6 +1852,7 @@
     "Turn on Twitch announcements":                     "Twitch duyurularını aç",
     "Announcements off":                                "Duyurular kapalı",
     "Announcements on":                                 "Duyurular açık",
+    "Twitch announcements":                             "",
     "Is saved. Leave empty to keep it.":                "Kaydedildi. Mevcut değeri korumak için boş bırak.",
     "Secret, don't show it in chats or screenshots.":   "Gizlidir; sohbetlerde veya ekran görüntülerinde paylaşma.",
     "Client ID":                                        "Client ID",
@@ -2154,9 +2165,9 @@
     "Failed attempts":                                  "Başarısız denemeler",
     "in the last 15 minutes":                           "son 15 dakikada",
     "{n} locked":                                       "{n} kilitli",
+    "Code via TeamSpeak message":                       "TeamSpeak mesajıyla kod",
     "Turn off code via TeamSpeak message":              "TeamSpeak mesajıyla kodu kapat",
     "Turn on code via TeamSpeak message":               "TeamSpeak mesajıyla kodu aç",
-    "Code via TeamSpeak message":                       "TeamSpeak mesajıyla kod",
 
     "Only for linked accounts, only to that identity.":
                                                         "Yalnızca bağlı hesaplar için ve sadece o kimliğe gönderilir.",
@@ -2278,6 +2289,7 @@
     "Off. You then only see new versions on GitHub.":   "Kapalı. Yeni sürümleri yalnızca GitHub’da görebilirsin.",
     "No public repo set yet.":                          "Henüz herkese açık bir depo tanımlı değil.",
     "GitHub not reachable: {error}":                    "GitHub’a ulaşılamıyor: {error}",
+    "The bot checks again later by itself.":            "",
     "Last checked {time}":                              "Son kontrol: {time}",
 
     "Checks for the first time shortly after starting.":

@@ -221,9 +221,10 @@ class GamesPages:
                     try:
                         choice, changed = self.sort_channels(name, field("parent", 20) or "0", choice)
                     except QueryError as err:
-                        return tr("I could not create or move the channels: {error}", error=err)
+                        return (tr("I could not create or move the channels: {error}", error=err) + " "
+                                + tr("Check that the bot may create and move channels in TeamSpeak."))
                     except (OSError, ValueError) as err:
-                        return tr("TS server not reachable: {error}", error=err)
+                        return tr("TS server not reachable: {error}", error=err) + " " + tr("Check the address and the state under Connection.")
                     old_ones = [cid for k, cid in replaced.items() if cid != choice.get(k)]
                     if old_ones:
                         changed += self.delete_channel_ids(old_ones, tr("The old channels are deleted."))
@@ -361,7 +362,8 @@ class GamesPages:
         try:
             Panel(url, key).server_list()
         except (OSError, ValueError) as err:
-            return None, tr("The panel does not answer properly: {error}", error=error_text(err))
+            return None, (tr("The panel does not answer properly: {error}", error=error_text(err)) + " "
+                          + tr("Check the panel address and the API key."))
         if panel_id is None:
             basis = "kinetic" if is_kinetic(url) else re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "panel"
             panel_id, n = basis, 2
@@ -406,7 +408,8 @@ class GamesPages:
                 try:
                     condition = Script(url, key).condition(field("name", 24) or "Test")
                 except (OSError, ValueError) as err:
-                    return {"ok": False, "text": tr("No suitable answer: {error}", error=error_text(err))}
+                    return {"ok": False, "text": tr("No suitable answer: {error}", error=error_text(err)) + " "
+                            + tr("Check the address of the script and the key.")}
                 ms = int((time.time() - start) * 1000)
                 word = {"running": tr("is running"), "starting": tr("is starting"), "stopping": tr("is stopping")}.get(condition, tr("is off"))
                 return {"ok": True, "text": tr("Answer in {ms} ms, the server {word}", ms=ms, word=word)}

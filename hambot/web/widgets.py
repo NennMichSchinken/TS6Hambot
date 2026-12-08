@@ -5,22 +5,36 @@ switches, steppers and dropdowns sit right of the text, text fields below their 
 existing, dialog in the middle = create or confirm with 1 to 3 fields.
 """
 
+import re
 import urllib.parse
 
 from .layout import e, li, hidden
 from ..i18n import tr
 
+# A visible field (input, select, textarea), hidden fields do not count.
+FIELD = re.compile(r"<(?:input|select|textarea)\b(?![^>]*type=['\"]?hidden)")
+
+
+def named(title, content):
+    """Screen readers need a name for every field. If the control is exactly one field without its own name, it gets
+    the title of its line as aria-label (the bold text next to it is no <label> and would not be read with it)."""
+    if len(FIELD.findall(content)) != 1 or "aria-label" in content:
+        return content
+    name = e(re.sub(r"<[^>]+>", "", str(title)).strip())
+    return FIELD.sub(lambda m: f"{m.group(0)} aria-label='{name}'", content, count=1) if name else content
+
 
 def entry(title, note="", ctrl=""):
     """Text left, control right. If the control does not fit next to it, it moves below."""
     small = f"<small>{note}</small>" if note else ""
-    return f"<div class=entry><div class=txt><b>{title}</b>{small}</div><div class=ctrl>{ctrl}</div></div>"
+    return f"<div class=entry><div class=txt><b>{title}</b>{small}</div><div class=ctrl>{named(title, ctrl)}</div></div>"
 
 
 def nested(title, note, content):
     """Label on top, below it in full width (text fields, chips, lists)."""
     small = f"<small>{note}</small>" if note else ""
-    return f"<div class='entry more'><div class=txt><b>{title}</b>{small}</div><div class=nested>{content}</div></div>"
+    return (f"<div class='entry more'><div class=txt><b>{title}</b>{small}</div>"
+            f"<div class=nested>{named(title, content)}</div></div>")
 
 
 def toggle_switch(name, on, label, value=""):

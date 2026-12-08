@@ -103,7 +103,7 @@ class TwitchPages:
         word = tr("Turn off Twitch announcements") if on else tr("Turn on Twitch announcements")
         toggle = (f"<form method=post action=/settings class='fast tw-switch'>{hidden(part='twitch_toggle')}"
                   f"<span class=dim>{tr('Announcements on') if on else tr('Announcements off')}</span><button class='toggle_switch button' name=active "
-                  f"value={'0' if on else '1'} aria-pressed={'true' if on else 'false'} aria-label='{word}'>"
+                  f"value={'0' if on else '1'} role=switch aria-checked={'true' if on else 'false'} aria-label='{tr('Twitch announcements')}' data-tip='{word}'>"
                   f"<span class=track></span></button></form>")
         drawers = (self.twitch_access_drawer(is_open == "sl-access", has_secret)
                    + self.twitch_notice_drawer(d, is_open == "sl-notice"))

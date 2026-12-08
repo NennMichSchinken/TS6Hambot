@@ -191,6 +191,7 @@
     "{day}, {month} {date}":                            "{day}., {date}. {month}",
     "connected":                                        "verbunden",
     "Open menu":                                        "Menü öffnen",
+    "Skip to content":                                  "Zum Inhalt springen",
 
     "Did the internal address change? <a href='/connection'>Enter the new one under Admin → Connection</a>.":
                                                         "Hat sich die interne Adresse geändert? <a href='/connection'>Unter Verwaltung → Verbindung die neue eintragen</a>.",
@@ -666,6 +667,10 @@
 
     "Channel {n} of {max}":                             "Channel {n} von {max}",
     "Could not read the channel permissions: {error}":  "Konnte die Rechte der Channels nicht lesen: {error}",
+    "Reload the page to try again.":                    "Lade die Seite neu, um es noch einmal zu versuchen.",
+
+    "Check the address and the state under Connection.":
+                                                        "Prüfe Adresse und Zustand unter Verbindung.",
 
     "Loaded permissions of {count} groups, {count2} channels and {count3} spacers.":
                                                         "Rechte von {count} Gruppen, {count2} Channels und {count3} Spacern geladen.",
@@ -1283,6 +1288,9 @@
     "I could not create or move the channels: {error}":
                                                         "Die Channels konnte ich nicht anlegen oder verschieben: {error}",
 
+    "Check that the bot may create and move channels in TeamSpeak.":
+                                                        "Prüfe, ob der Bot in TeamSpeak Channels anlegen und verschieben darf.",
+
     "The old channels are deleted.":                    "Die alten Channels sind gelöscht.",
     "Game server {name} saved.":                        "Spieleserver {name} gespeichert.",
     "Please enter a name (at most 24 characters).":     "Bitte einen Namen eintragen (höchstens 24 Zeichen).",
@@ -1341,6 +1349,7 @@
 
     "Please enter the key (without spaces).":           "Bitte den Schlüssel eintragen (ohne Leerzeichen).",
     "The panel does not answer properly: {error}":      "Das Panel antwortet nicht richtig: {error}",
+    "Check the panel address and the API key.":         "Prüfe die Panel-Adresse und den API-Key.",
 
     "A check is already running. Please wait a moment.":
                                                         "Gerade läuft schon eine Prüfung. Bitte kurz warten.",
@@ -1353,6 +1362,7 @@
 
     "Please enter the key first.":                      "Bitte erst den Schlüssel eintragen.",
     "No suitable answer: {error}":                      "Keine passende Antwort: {error}",
+    "Check the address of the script and the key.":     "Prüfe die Adresse des Skripts und den Schlüssel.",
     "is off":                                           "ist aus",
     "is running":                                       "läuft",
     "is starting":                                      "startet",
@@ -1842,6 +1852,7 @@
     "Turn on Twitch announcements":                     "Twitch-Meldungen einschalten",
     "Announcements off":                                "Meldungen aus",
     "Announcements on":                                 "Meldungen an",
+    "Twitch announcements":                             "Twitch-Meldungen",
     "Is saved. Leave empty to keep it.":                "Ist gespeichert. Leer lassen, dann bleibt es.",
     "Secret, don't show it in chats or screenshots.":   "Geheim, nicht in Chats oder auf Screenshots zeigen.",
     "Client ID":                                        "Client-ID",
@@ -2154,9 +2165,9 @@
     "Failed attempts":                                  "Fehlversuche",
     "in the last 15 minutes":                           "in den letzten 15 Minuten",
     "{n} locked":                                       "{n} gesperrt",
+    "Code via TeamSpeak message":                       "Code per TeamSpeak-Nachricht",
     "Turn off code via TeamSpeak message":              "Code per TeamSpeak-Nachricht ausschalten",
     "Turn on code via TeamSpeak message":               "Code per TeamSpeak-Nachricht einschalten",
-    "Code via TeamSpeak message":                       "Code per TeamSpeak-Nachricht",
 
     "Only for linked accounts, only to that identity.":
                                                         "Nur für verknüpfte Konten, nur an diese Identität.",
@@ -2278,6 +2289,7 @@
     "Off. You then only see new versions on GitHub.":   "Aus. Neue Versionen siehst du dann nur auf GitHub.",
     "No public repo set yet.":                          "Noch kein öffentliches Repo eingetragen.",
     "GitHub not reachable: {error}":                    "GitHub nicht erreichbar: {error}",
+    "The bot checks again later by itself.":            "Der Bot prüft später von selbst noch einmal.",
     "Last checked {time}":                              "Zuletzt nachgesehen {time}",
 
     "Checks for the first time shortly after starting.":

@@ -371,7 +371,8 @@ def page(title, content, script="", color="mint", theme=""):
     from ..i18n import current
     theme = theme if theme in THEMES and theme else "auto"
     return (f"<!doctype html><html lang={e(current())} class='f-{e(color)} t-{theme}'><head><meta charset=utf-8>"
-            f"<meta name=viewport content='width=device-width,initial-scale=1'><title>{title}</title>"
+            f"<meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content='noindex,nofollow'>"
+            f"<title>{title}</title>"
             f"{favicon}<link rel=stylesheet href='/style.css?v={style_file()[1]}'></head><body>{SPRITE}"
             # Background: quiet dot pattern at the edge and a soft glow in the page color (style.css, “Background,
             # quiet”)

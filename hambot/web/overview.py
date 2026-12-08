@@ -205,7 +205,7 @@ class OverviewPages:
             sec = int(sec)
             if sec < 60:
                 return tr("under 1 min")
-            return f"{sec // 3600} h {sec % 3600 // 60} min" if sec >= 3600 else f"{sec // 60} min"
+            return f"{sec // 3600}\u00a0h {sec % 3600 // 60}\u00a0min" if sec >= 3600 else f"{sec // 60}\u00a0min"
 
         values = [(tr("Online now"), "groups", str(now), tr("People without bots")),
                  (tr("Peak today"), "statistics", str(peak[1]) if peak else "–",
@@ -216,7 +216,7 @@ class OverviewPages:
         chart = f"<section class=panel><div class=ph><h2>{tr('Online today')}</h2></div>{self.history_chart(large=True)}</section>"
 
         online = {c.get("client_database_id") or c["clid"] for c in d["clients"]} if d else set()
-        dot = f"<span class='dot good' title='{tr('online right now')}'></span>"
+        dot = f"<span class='dot good' role=img aria-label='{tr('online right now')}' title='{tr('online right now')}'></span>"
         lines = "".join(
             f"<tr><td><span class=name>{dot if k in online else ''}"
             f"{e(p['name'])}</span></td><td class='number gone'>{time_of_day(p['came'])}</td>"
@@ -263,7 +263,7 @@ class OverviewPages:
                 share = (sec - source) * 100 / (until - source) if until > source else 0
                 proceed = (f"{self.bar(share)}<small class=muted>"
                           f"{tr('{time} more until {rank}', time=time_text(until - sec), rank=e(levels[level + 1].get('name', '')))}</small>")
-            dot = f"<span class='dot good' title='{tr('online right now')}'></span>" if k in online else ""
+            dot = f"<span class='dot good' role=img aria-label='{tr('online right now')}' title='{tr('online right now')}'></span>" if k in online else ""
             # Admin only: online time of this person to zero (e.g. after testing)
             null = (f"<td class=end><details class='k-menu menu'><summary class='ibtn without' aria-label='"
                     f"{tr('More about {name}', name=e(p.get('name', '')))}'>{li('dots')}</summary><div class=k-pop><form method=post action=/settings "

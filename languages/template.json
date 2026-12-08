@@ -193,6 +193,7 @@
     "{day}, {month} {date}":                            "",
     "connected":                                        "",
     "Open menu":                                        "",
+    "Skip to content":                                  "",
 
     "Did the internal address change? <a href='/connection'>Enter the new one under Admin → Connection</a>.":
                                                         "",
@@ -668,6 +669,10 @@
 
     "Channel {n} of {max}":                             "",
     "Could not read the channel permissions: {error}":  "",
+    "Reload the page to try again.":                    "",
+
+    "Check the address and the state under Connection.":
+                                                        "",
 
     "Loaded permissions of {count} groups, {count2} channels and {count3} spacers.":
                                                         "",
@@ -1285,6 +1290,9 @@
     "I could not create or move the channels: {error}":
                                                         "",
 
+    "Check that the bot may create and move channels in TeamSpeak.":
+                                                        "",
+
     "The old channels are deleted.":                    "",
     "Game server {name} saved.":                        "",
     "Please enter a name (at most 24 characters).":     "",
@@ -1343,6 +1351,7 @@
 
     "Please enter the key (without spaces).":           "",
     "The panel does not answer properly: {error}":      "",
+    "Check the panel address and the API key.":         "",
 
     "A check is already running. Please wait a moment.":
                                                         "",
@@ -1355,6 +1364,7 @@
 
     "Please enter the key first.":                      "",
     "No suitable answer: {error}":                      "",
+    "Check the address of the script and the key.":     "",
     "is off":                                           "",
     "is running":                                       "",
     "is starting":                                      "",
@@ -1844,6 +1854,7 @@
     "Turn on Twitch announcements":                     "",
     "Announcements off":                                "",
     "Announcements on":                                 "",
+    "Twitch announcements":                             "",
     "Is saved. Leave empty to keep it.":                "",
     "Secret, don't show it in chats or screenshots.":   "",
     "Client ID":                                        "",
@@ -2156,9 +2167,9 @@
     "Failed attempts":                                  "",
     "in the last 15 minutes":                           "",
     "{n} locked":                                       "",
+    "Code via TeamSpeak message":                       "",
     "Turn off code via TeamSpeak message":              "",
     "Turn on code via TeamSpeak message":               "",
-    "Code via TeamSpeak message":                       "",
 
     "Only for linked accounts, only to that identity.":
                                                         "",
@@ -2280,6 +2291,7 @@
     "Off. You then only see new versions on GitHub.":   "",
     "No public repo set yet.":                          "",
     "GitHub not reachable: {error}":                    "",
+    "The bot checks again later by itself.":            "",
     "Last checked {time}":                              "",
 
     "Checks for the first time shortly after starting.":

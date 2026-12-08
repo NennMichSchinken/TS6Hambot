@@ -730,18 +730,23 @@ function anchor(){return document.querySelector('main [data-anchor]')||document.
 function put(){var a=anchor(),top=Math.max(12,a?Math.round(a.getBoundingClientRect().top):12);
   document.documentElement.style.setProperty('--drawer-top',top+'px')}
 function openOnes(){return document.querySelector('.tray:not([hidden]):not(.out)')}
+// Who opened the drawer: on closing (×, Cancel, Esc, click beside it) the focus goes back there. If the page came with
+// the drawer open, the link that opens it takes that place.
+var opener=null;
+function back(sl){var o=opener&&document.contains(opener)?opener:document.querySelector('[data-drawer="'+sl.id+'"]');opener=null;
+  if(o&&!o.closest('[hidden]'))o.focus({preventScroll:true})}
 // open: true opens, false closes. Also used by the ranks (window.hbDrawer).
 function drawer(sl,unfold){if(!sl)return;var war=!!openOnes(),previous=measure();
   if(unfold){[].forEach.call(document.querySelectorAll('.tray:not([hidden])'),function(x){if(x!==sl)shut(x,true)});
     sl.classList.remove('out');sl.hidden=false;if(!war&&!few()){sl.classList.add('join');sl.addEventListener('animationend',function(){sl.classList.remove('join')},{once:true})}}
-  else shut(sl,false);
+  else{var was=!sl.hidden;shut(sl,false);if(was&&sl.id!=='rank-tray')back(sl)}
   var now=!!openOnes();if(now!==war){document.body.classList.toggle('with-drawer',now);slide(previous)}put()}
 function shut(sl,instant){if(sl.hidden)return;
   if(instant||few()){sl.hidden=true;return}
   sl.classList.add('out');setTimeout(function(){if(sl.classList.contains('out')){sl.hidden=true;sl.classList.remove('out')}},210)}
 window.hbDrawer=drawer;
 document.addEventListener('click',function(ev){var a=ev.target.closest('[data-drawer]');
-  if(a){var sl=document.getElementById(a.dataset.drawer);if(!sl)return;ev.preventDefault();
+  if(a){var sl=document.getElementById(a.dataset.drawer);if(!sl)return;ev.preventDefault();opener=a;
     document.querySelectorAll('details.menu[open]').forEach(function(d){d.removeAttribute('open')});drawer(sl,true);
     document.querySelectorAll('[data-drawer-card]').forEach(function(k){k.classList.toggle('on',k.dataset.drawerCard===a.dataset.drawer)});
     var f=sl.querySelector('input:not([type=hidden]),select,textarea,button');if(f&&!f.closest('.sk-head'))f.focus({preventScroll:true});return}
@@ -777,6 +782,7 @@ document.querySelectorAll('select[data-controls]').forEach(function(s){var f=s.f
 // label, so the tooltip is hidden from them. Touch has no hover: there the label must not be the only explanation.
 // Only where the icon leaves open what happens or to what (× on a chip, sign out, light/dark, + between ranks). None
 // where the icon and its place say it all: ⋮ and other buttons that only open a menu, closing a dialog or drawer.
+// Switches name the thing (aria-label “AFK mover”, read with its state), the tooltip says what a click does (data-tip).
 (function(){
 var tip=null,timer=0,owner=null,
     NO_TIP='details.menu>summary,[data-level_menu],[data-drawer-close],[data-a=fold],.menu-link,.no-tip';
@@ -784,7 +790,7 @@ function iconOnly(el){var t=el.closest&&el.closest('button[aria-label],a[aria-la
   if(!t||t.closest('.dd-list')||t.matches(NO_TIP))return null;
   var text=t.textContent.trim();return !text||/^[^\p{L}\p{N}]$/u.test(text)?t:null}     // no text, or just a sign like ×
 function hide(){clearTimeout(timer);owner=null;if(tip){tip.remove();tip=null}}
-function show(el){hide();owner=el;var label=el.getAttribute('aria-label');if(!label)return;
+function show(el){hide();owner=el;var label=el.getAttribute('data-tip')||el.getAttribute('aria-label');if(!label)return;
   if(el.title){el.dataset.title=el.title;el.removeAttribute('title')}      // no second tooltip from the browser
   tip=document.createElement('div');tip.className='tooltip';tip.setAttribute('aria-hidden','true');tip.textContent=label;
   document.body.appendChild(tip);var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,gap=6,edge=8;

@@ -66,7 +66,8 @@ class AdminPages:
         accounts = self.accounts()
         linked = sum(1 for k in accounts if k.get("ts_uid"))
         toggle = (f"<form method=post action=/settings class=fast>{hidden(part='ts_reset', **({} if on else {'active': 'on'}))}"
-                  f"<button class='toggle_switch button' aria-pressed={'true' if on else 'false'} aria-label='"
+                  f"<button class='toggle_switch button' role=switch aria-checked={'true' if on else 'false'} "
+                  f"aria-label='{tr('Code via TeamSpeak message')}' data-tip='"
                   f"{tr('Turn off code via TeamSpeak message') if on else tr('Turn on code via TeamSpeak message')}'>"
                   f"<span class=track></span></button></form>")
         return (f"<section class='panel flat'><div class=ph><h2>{tr('Forgot password')}</h2></div><div class=entries>"
@@ -92,8 +93,8 @@ class AdminPages:
         word = tr("Turn off trap") if on else tr("Turn on trap")
         question = f" data-question='{tr('Turn off the trap? The bot deletes the bait group.')}'" if on else ""
         toggle = (f"<form method=post action=/settings class=fast{question}>"
-                  f"{hidden(**self.bait_values(not on))}<button class='toggle_switch button' aria-pressed={'true' if on else 'false'} "
-                  f"aria-label='{word}'{' disabled' if job else ''}><span class=track></span></button></form>")
+                  f"{hidden(**self.bait_values(not on))}<button class='toggle_switch button' role=switch aria-checked={'true' if on else 'false'} "
+                  f"aria-label='{tr('Trap')}' data-tip='{word}'{' disabled' if job else ''}><span class=track></span></button></form>")
         before = bot.groups.get(bot.bait_before() or "", "") or tr("at the very bottom")
         kv = "".join(f"<div><span class=dim>{t}</span><b>{v}</b></div>" for t, v in (
             (tr("Name in TeamSpeak"), e(k.get("name") or "Admin")), (tr("Before in the list"), e(before)),
@@ -248,14 +249,14 @@ class AdminPages:
                  (tr("Installed with"), place)]
         kv = "".join(f"<div><span class=dim>{t}</span><b>{w}</b></div>" for t, w in values)
         toggle = (f"<form method=post action=/settings class=fast>{hidden(part='check_update')}"
-                  f"<button class='toggle_switch button' name=active value={'0' if on else '1'} aria-pressed={'true' if on else 'false'} "
+                  f"<button class='toggle_switch button' name=active value={'0' if on else '1'} role=switch aria-checked={'true' if on else 'false'} "
                   f"aria-label='{tr('Check for new versions')}'><span class=track></span></button></form>")
         if not on:
             snapshot = tr("Off. You then only see new versions on GitHub.")
         elif not update.REPO:
             snapshot = tr("No public repo set yet.")
         elif st["error"]:
-            snapshot = tr("GitHub not reachable: {error}", error=e(st["error"]))
+            snapshot = tr("GitHub not reachable: {error}", error=e(st["error"])) + " " + tr("The bot checks again later by itself.")
         elif st["time"]:
             snapshot = tr("Last checked {time}", time=self.when(st["time"]))
         else:

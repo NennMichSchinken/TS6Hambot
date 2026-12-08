@@ -187,6 +187,10 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
+        # The page does not share its window with pages of other sites (a link opened from here cannot reach back).
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        # An admin area does not belong in search engines (also for files without <meta name=robots>).
+        self.send_header("X-Robots-Tag", "noindex, nofollow")
         if self.https and self.bot is not None and self.bot.s["website"].get("hsts"):
             # For a year the browser remembers: open this page only with https, never unencrypted again. Only when
             # switched on: with the bot's own certificate the browser would then refuse “continue anyway”.
@@ -354,11 +358,13 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
         if path.startswith("/icon/") and path.endswith(".svg") and path[6:-4] in SVG_ICONS:
             return self.answer(200, SVG_ICONS[path[6:-4]], [("Cache-Control", "max-age=86400")], typ="image/svg+xml")
         if path == "/style.css":
-            return self.answer(200, style_file()[0], [("Cache-Control", "max-age=86400")], typ="text/css; charset=utf-8")
+            return self.answer(200, style_file()[0], [("Cache-Control", "max-age=31536000, immutable")],
+                               typ="text/css; charset=utf-8")
         if path.startswith("/fonts/") and path[7:] in FONT_FILES:
             return self.answer(200, FONT_FILES[path[7:]], [("Cache-Control", "max-age=31536000")], typ="font/woff2")
         if path == "/script.js":
-            return self.answer(200, SCRIPT, [("Cache-Control", "max-age=86400")], typ="text/javascript; charset=utf-8")
+            return self.answer(200, SCRIPT, [("Cache-Control", "max-age=31536000, immutable")],
+                               typ="text/javascript; charset=utf-8")
         if path not in PAGES_PATHS:
             return self.answer(404, page(tr("Not found"), f"<p>{tr('Not found')}.</p>"))
         token, data = self.session()
@@ -780,9 +786,9 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
         # On the phone the menu button opens the side panel (script.js), the dark layer behind it closes it again
         # (without script as a link that leaves #side_drawer).
         return page(f"{title} · {tr('TS Admin')}",
-                     f"<div class=app>{self.side_drawer(path, data)}<a class=menu-close href=# data-menu-close aria-hidden=true "
+                     f"<a class=skip href=#main>{tr('Skip to content')}</a><div class=app>{self.side_drawer(path, data)}<a class=menu-close href=# data-menu-close aria-hidden=true "
                      f"tabindex=-1></a>"
-                     f"<main>{self.connection_hint()}{self.update_band()}{head}{content}</main></div>{toast}{self.changelog_dialog()}",
+                     f"<main id=main>{self.connection_hint()}{self.update_band()}{head}{content}</main></div>{toast}{self.changelog_dialog()}",
                      SCRIPT,
                      color=self.color(), theme=self.theme())
 
