@@ -192,6 +192,8 @@
     "connected":                                        "verbunden",
     "Open menu":                                        "Menü öffnen",
     "Skip to content":                                  "Zum Inhalt springen",
+    "Fold menu":                                        "Menü einklappen",
+    "Unfold menu":                                      "Menü ausklappen",
 
     "Did the internal address change? <a href='/connection'>Enter the new one under Admin → Connection</a>.":
                                                         "Hat sich die interne Adresse geändert? <a href='/connection'>Unter Verwaltung → Verbindung die neue eintragen</a>.",

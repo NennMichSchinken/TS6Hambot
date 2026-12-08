@@ -51,8 +51,9 @@ class OverviewPages:
             kpis = self.kpis(d)
         else:
             present, kpis = self.not_connected(), ""
-        return (f"{kpis}<div class=two-one>{history}{present}</div>"
-                f"<div class=two-one>{log_part}{games}</div>")
+        # .ov: from 1800 px content width the cards share one grid with a live column for “Who is here” (style.css)
+        return (f"<div class=ov>{kpis}<div class='two-one ov-top'>{history}{present}</div>"
+                f"<div class='two-one ov-bottom'>{log_part}{games}</div></div>")
 
     def kpis(self, d):
         bot = self.bot

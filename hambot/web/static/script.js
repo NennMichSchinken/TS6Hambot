@@ -37,7 +37,21 @@ if(!b)b=f.querySelector('button:not([type=button])');if(b&&b.classList.contains(
 // Side panel: remember collapsed groups (only in this browser).
 document.querySelectorAll('details.grp[data-grp]').forEach(function(d){var k='grp-'+d.dataset.grp;
 try{if(localStorage.getItem(k)==='fold'&&!d.classList.contains('has-active'))d.removeAttribute('open')}catch(e){}
-d.addEventListener('toggle',function(){try{localStorage.setItem(k,d.open?'unfold':'fold')}catch(e){}})});
+d.addEventListener('toggle',function(){if(document.documentElement.classList.contains('folded'))return;   // folding opens them all
+try{localStorage.setItem(k,d.open?'unfold':'fold')}catch(e){}})});
+// Menu folded to icons (from 901 px): the round arrow on its edge folds and unfolds it. The browser remembers it in a
+// cookie, so the server sends the next page folded right away (no jump). Folded, every group is open (only icons, no
+// titles), the titles leave the Tab order; unfolding closes again what was closed before.
+(function(){var b=document.querySelector('[data-fold]'),root=document.documentElement;if(!b)return;
+function groups(on){document.querySelectorAll('details.grp').forEach(function(d){var s=d.querySelector('summary');
+  if(on){if(!d.open){d.dataset.shut='1';d.open=true}if(s)s.tabIndex=-1}
+  else{if(d.dataset.shut){delete d.dataset.shut;d.open=false}if(s)s.removeAttribute('tabindex')}})}
+function set(on){root.classList.toggle('folded',on);b.setAttribute('aria-expanded',on?'false':'true');
+  b.setAttribute('aria-label',on?TR('Unfold menu'):TR('Fold menu'));groups(on);
+  document.cookie='hb_fold='+(on?'1':'0')+';path=/;max-age=31536000;samesite=lax'+(location.protocol==='https:'?';secure':'')}
+b.addEventListener('click',function(){set(!root.classList.contains('folded'))});
+if(root.classList.contains('folded'))groups(true);
+})();
 // Search in lists (Groups → “+”): filters while typing, Enter asks the server.
 document.querySelectorAll('input[data-search]').forEach(function(i){var l=document.getElementById(i.dataset.search);if(!l)return;
 i.addEventListener('input',function(){var q=i.value.trim().toLowerCase();
@@ -508,7 +522,8 @@ function themeNow(){var r=document.documentElement;return r.classList.contains('
 function themeShow(t){var r=document.documentElement;r.classList.remove('t-auto','t-light','t-dark');r.classList.add('t-'+t);
   var v=t==='auto'?'':t;document.querySelectorAll('input[name=theme][type=radio]').forEach(function(i){i.checked=i.defaultChecked=i.value===v})}
 function toast(text){var old=document.querySelector('.toast');if(old)old.remove();var d=document.createElement('div');
-  d.className='toast';d.setAttribute('role','status');d.textContent=text;document.body.appendChild(d)}
+  d.className='toast';d.setAttribute('role','status');d.textContent=text;document.body.appendChild(d);
+  setTimeout(function(){d.remove()},4800)}
 document.addEventListener('click',function(ev){var b=ev.target.closest('.theme-switch button');if(!b)return;
   var t=b.value;if(t!=='light'&&t!=='dark')return;ev.preventDefault();var f=b.form,before=themeNow();themeShow(t);
   var o=f.querySelector('button:not([value='+t+'])');if(o)o.focus({preventScroll:true});
@@ -712,9 +727,9 @@ sort();
 
 // ---- Side drawer on the right (building block for all pages) ----
 // For editing something existing. It floats as a card, starts at the height of the first card (data-anchor or the first
-// area with data-flip) and is as tall as its content. From 1320 px on the page moves aside instead of being covered,
-// the cards glide to their new place (FLIP); a card that has to go to another row fades in there instead of flying
-// across. Open: data-drawer="ID" on a link (without script it leads to the page with the drawer open), close:
+// area with data-flip) and is as tall as its content. It comes in with the soft spring and leaves in 180 ms (rule 5).
+// From 1320 px on the page moves aside instead of being covered: the cards get narrower with the calm spring, the head
+// stays; a card that has to go to another row fades in there instead of flying across (FLIP). Open: data-drawer="ID" on a link (without script it leads to the page with the drawer open), close:
 // data-drawer-close.
 (function(){
 function few(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
@@ -726,6 +741,17 @@ function slide(previous){if(few())return;cards().forEach(function(el,i){var a=pr
   if(Math.abs(dy)>b.height*.5||Math.abs(dx)>b.width*1.2)
     el.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:260,delay:80,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
   else el.animate([{transform:'translate('+dx+'px,'+dy+'px)',opacity:moves?.55:.75},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'})})}
+// From 1320 px the page content gets a margin for the drawer (style.css, G5). It glides there with the calm spring, so
+// text rewraps step by step instead of all at once. Only if a card has to change rows the FLIP above takes over.
+function blocks(){return [].slice.call(document.querySelectorAll('main>:not(.head):not(.tray):not(.tray-scrim)'))}
+function margins(){return blocks().map(function(el){return getComputedStyle(el).marginRight})}
+function calmCurve(){return getComputedStyle(document.documentElement).getPropertyValue('--spring-calm').trim()||'cubic-bezier(.22,1,.36,1)'}
+function glide(previous,before){if(few())return;
+  var jumps=cards().some(function(el,i){var a=previous[i];if(!a)return false;return Math.abs(a.top-el.getBoundingClientRect().top)>a.height*.5});
+  if(jumps){slide(previous);return}
+  var curve=calmCurve();blocks().forEach(function(el,i){var to=getComputedStyle(el).marginRight;if(!before[i]||before[i]===to)return;
+    try{el.animate([{marginRight:before[i]},{marginRight:to}],{duration:454,easing:curve})}
+    catch(e){el.animate([{marginRight:before[i]},{marginRight:to}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'})}})}
 function anchor(){return document.querySelector('main [data-anchor]')||document.querySelector('main [data-flip]')}
 function put(){var a=anchor(),top=Math.max(12,a?Math.round(a.getBoundingClientRect().top):12);
   document.documentElement.style.setProperty('--drawer-top',top+'px')}
@@ -740,10 +766,10 @@ function drawer(sl,unfold){if(!sl)return;var war=!!openOnes(),previous=measure()
   if(unfold){[].forEach.call(document.querySelectorAll('.tray:not([hidden])'),function(x){if(x!==sl)shut(x,true)});
     sl.classList.remove('out');sl.hidden=false;if(!war&&!few()){sl.classList.add('join');sl.addEventListener('animationend',function(){sl.classList.remove('join')},{once:true})}}
   else{var was=!sl.hidden;shut(sl,false);if(was&&sl.id!=='rank-tray')back(sl)}
-  var now=!!openOnes();if(now!==war){document.body.classList.toggle('with-drawer',now);slide(previous)}put()}
+  var now=!!openOnes();if(now!==war){var before=margins();document.body.classList.toggle('with-drawer',now);glide(previous,before)}put()}
 function shut(sl,instant){if(sl.hidden)return;
   if(instant||few()){sl.hidden=true;return}
-  sl.classList.add('out');setTimeout(function(){if(sl.classList.contains('out')){sl.hidden=true;sl.classList.remove('out')}},210)}
+  sl.classList.add('out');setTimeout(function(){if(sl.classList.contains('out')){sl.hidden=true;sl.classList.remove('out')}},190)}
 window.hbDrawer=drawer;
 document.addEventListener('click',function(ev){var a=ev.target.closest('[data-drawer]');
   if(a){var sl=document.getElementById(a.dataset.drawer);if(!sl)return;ev.preventDefault();opener=a;
@@ -781,6 +807,18 @@ var s=openOnes();if(s){s.dataset.withoutScript='1';document.body.classList.add('
   document.querySelectorAll('[data-drawer-card="'+s.id+'"]').forEach(function(k){k.classList.add('on')})}
 })();
 
+// A page opens: its cards come in one after another, 30 ms apart and 300 ms at most, with the calm spring (rule 5). Only
+// when the address changes: not on the automatic reload every 30 s and not after saving, where the page stays the same.
+(function(){var here=location.pathname,last='';
+try{last=sessionStorage.getItem('hb-page')||'';sessionStorage.setItem('hb-page',here)}catch(e){return}
+if(last===here||!document.body.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var curve=getComputedStyle(document.documentElement).getPropertyValue('--spring-calm').trim()||'cubic-bezier(.22,1,.36,1)';
+[].slice.call(document.querySelectorAll('main .kpis>*,main .panel:not(.kpi)')).filter(function(el){
+  return !el.closest('.tray')&&!el.parentElement.closest('.panel')}).forEach(function(el,i){
+  try{el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:454,easing:curve,delay:Math.min(i*30,300),fill:'backwards'})}catch(e){}})})();
+// A message from the server (after saving) goes away by itself; the CSS fades it out, this removes it.
+document.querySelectorAll('.toast').forEach(function(t){setTimeout(function(){t.remove()},4800)});
+
 // Dialogs with data-instant open on load (e.g. the password of a new account, shown once).
 document.querySelectorAll('dialog[data-instant]').forEach(function(d){if(d.showModal)d.showModal()});
 
@@ -800,7 +838,8 @@ document.querySelectorAll('select[data-controls]').forEach(function(s){var f=s.f
 (function(){
 var tip=null,timer=0,owner=null,gone=0,   // gone: when the last tooltip went away
     NO_TIP='details.menu>summary,[data-level_menu],[data-drawer-close],[data-a=fold],.menu-link,.no-tip';
-function iconOnly(el){var t=el.closest&&el.closest('button[aria-label],a[aria-label],summary[aria-label]');
+function folded(el){return document.documentElement.classList.contains('folded')&&el.closest&&el.closest('.side [data-tip]')}
+function iconOnly(el){var f=folded(el);if(f)return f;var t=el.closest&&el.closest('button[aria-label],a[aria-label],summary[aria-label]');
   if(!t||t.closest('.dd-list')||t.matches(NO_TIP))return null;
   var text=t.textContent.trim();return !text||/^[^\p{L}\p{N}]$/u.test(text)?t:null}     // no text, or just a sign like ×
 function hide(){clearTimeout(timer);owner=null;if(tip){tip.remove();tip=null;gone=Date.now()}}
@@ -809,6 +848,7 @@ function show(el){hide();owner=el;var label=el.getAttribute('data-tip')||el.getA
   tip=document.createElement('div');tip.className='tooltip';tip.setAttribute('aria-hidden','true');tip.textContent=label;
   document.body.appendChild(tip);var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,gap=6,edge=8;
   var top=r.top-gap-h<edge?r.bottom+gap:r.top-gap-h,left=Math.max(edge,Math.min(innerWidth-w-edge,r.left+r.width/2-w/2));
+  if(folded(el)){var m=el.closest('.side').getBoundingClientRect();left=m.right+8;top=Math.max(edge,r.top+r.height/2-h/2)}   // folded menu: beside it
   tip.style.top=top+'px';tip.style.left=left+'px'}
 document.addEventListener('pointerover',function(ev){if(ev.pointerType!=='mouse')return;var el=iconOnly(ev.target);
   if(el===owner)return;hide();if(!el)return;if(Date.now()-gone<300){show(el);return}

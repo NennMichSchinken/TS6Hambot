@@ -19,6 +19,18 @@ bottom of the menu.
 - Corners and spacing follow one scale, so all pages line up. Browsers that can draw Apple-style corners do so.
 - The side menu closes faster than it opens.
 - The components page (`/components`, admin only) is in English now.
+- The menu floats beside the page with a glass look and can be folded to icons with the round arrow on its edge.
+  Folded, the names show as a tip next to the icons. Your browser remembers it.
+- On big screens the page grows up to 2400 px wide. The overview gets a live column for “Who is here” and every card
+  edge lines up. On screens up to 1250 px high the overview fits on one screen.
+- Settings pages show their cards in columns of 480 to 720 px, so text and switch stay close.
+- The side drawer slides in softly, and the cards make room for it smoothly instead of jumping. The head with date and
+  light/dark stays in its corner.
+- Cards come in one after another when you open a page, not on the automatic reload.
+- Lists that scroll keep a little space to their scrollbar.
+
+### Fixed
+- With “reduce motion” turned on in the system, the message after saving now goes away again.
 
 ## 1.2.0 (Beta) · 2026-12-05
 

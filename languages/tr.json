@@ -192,6 +192,8 @@
     "connected":                                        "bağlı",
     "Open menu":                                        "Menüyü aç",
     "Skip to content":                                  "",
+    "Fold menu":                                        "",
+    "Unfold menu":                                      "",
 
     "Did the internal address change? <a href='/connection'>Enter the new one under Admin → Connection</a>.":
                                                         "Dahili adres mi değişti? <a href='/connection'>Yönetim → Bağlantı altından yenisini gir</a>.",

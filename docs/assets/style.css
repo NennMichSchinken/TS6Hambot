@@ -12,6 +12,11 @@
 /* Corners: one scale (4/8/12/16 + round). Nested corners are concentric: inner = outer - border - padding, and the
    other way round outer = inner + padding + border; round to the next step. */
 --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-full:999px;--ease:cubic-bezier(.22,1,.36,1);
+/* Springs (UI/UX rule 5), simulated once and written as linear(): calm = stiffness 420 / damping 41, no overshoot;
+   soft = 420 / 31, 2.6 % overshoot. --ease-in only for things that leave the screen. */
+--spring-calm:linear(0,0.016,0.06,0.115,0.185,0.252,0.327,0.393,0.463,0.521,0.581,0.629,0.678,0.718,0.753,0.787,0.815,0.841,0.862,0.883,0.899,0.914,0.926,0.937,0.946,0.953,0.961,0.966,0.972,0.976,0.98,0.982,0.985,0.987,0.989,0.991,0.992,0.994,0.995,0.995,0.996,0.997,0.997,0.998,0.998,0.998,0.999,0.999,1);--spring-calm-d:454ms;
+--spring-soft:linear(0,0.016,0.057,0.116,0.187,0.265,0.346,0.426,0.504,0.577,0.646,0.708,0.763,0.807,0.85,0.887,0.919,0.945,0.966,0.984,0.997,1.007,1.015,1.02,1.024,1.025,1.026,1.026,1.025,1.023,1.021,1.019,1.017,1.015,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1.003,1.002,1.002,1.001,1,1,1,1);--spring-soft-d:430ms;
+--ease-in:cubic-bezier(.4,0,1,1);
 /* Surfaces and shades that change with light and dark: --on-text text on areas in --text (primary button, toast),
    --text-hi the primary button under the mouse, --on-color text on colored areas (avatars, red button), --tint and
    --tint-soft gray washes (pills, hover of rows), --grid and --bar the chart, --sheen a fine top edge, --shadow and
@@ -596,8 +601,17 @@ border-radius:var(--r-sm);background:rgba(var(--a),.1);color:var(--mint);user-se
 
 /* Message, notice band and sign-in */
 .toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:8px 16px;
-border-radius:var(--r-md);background:var(--text);color:var(--on-text);font-weight:500;font-size:13px;box-shadow:0 16px 40px -12px var(--shadow);animation:toast 6s var(--ease) forwards}
-@keyframes toast{0%{opacity:0;transform:translate(-50%,8px)}6%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;visibility:hidden}}
+border-radius:var(--r-md);background:var(--text);color:var(--on-text);font-weight:500;font-size:13px;box-shadow:0 16px 40px -12px var(--shadow)}
+/* rule 5: in with the soft spring (moves up 16 px and grows from 96 %), after 4.4 s out in 180 ms with ease-in */
+.toast{animation:toast-in var(--spring-soft-d) var(--spring-soft) both,toast-fade .12s linear both,
+  toast-out .18s var(--ease-in) 4.4s forwards}
+@keyframes toast-in{from{transform:translate(-50%,16px) scale(.96)}to{transform:translate(-50%,0)}}
+@keyframes toast-fade{from{opacity:0}}
+@keyframes toast-out{to{opacity:0;visibility:hidden;transform:translate(-50%,6px)}}
+/* Reduce motion turns all animations off (below), which used to leave the toast on the page for good: it fades in and
+   out instead, without moving */
+@media (prefers-reduced-motion:reduce){.toast{animation:toast-fade .15s linear both,toast-gone .15s linear 4.4s forwards!important}}
+@keyframes toast-gone{to{opacity:0;visibility:hidden}}
 .warning_band{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;background:var(--band-bg);color:var(--band-fg);padding:8px 16px;font-size:13px;
 font-weight:500;border:1px solid rgba(var(--bad-a),.4);border-radius:var(--r-md);box-shadow:0 16px 40px -12px var(--shadow)}
 .warning_band a{text-decoration:underline}
@@ -1143,17 +1157,16 @@ overflow:hidden;box-shadow:0 18px 48px var(--shadow-soft);container:drawer / inl
 .tray .nested .dd-list,.tray .field .dd-list{left:0;right:auto}
 .tray .lchips{justify-content:flex-start}
 .tray textarea,.tray input[type=text],.tray input[type=password]{max-width:100%}
-.tray.join{animation:drawer-in .28s cubic-bezier(.22,1,.36,1) both}
-.tray.out{animation:drawer-out .2s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.tray.join{animation:drawer-in var(--spring-soft-d) var(--spring-soft) both}
+.tray.out{animation:drawer-out .18s var(--ease-in) both;pointer-events:none}
 @keyframes drawer-in{from{transform:translateX(calc(100% + var(--drawer-border) + 8px))}to{transform:none}}
 @keyframes drawer-out{from{transform:none}to{transform:translateX(calc(100% + var(--drawer-border) + 8px))}}
 main{container:main / inline-size;overflow-x:clip}
-/* Moves aside as far as the drawer would otherwise cover the content (main is at most 1500 px wide). Below 1320 px that
-   would squeeze the cards, so there the drawer lies above the page with a dark layer behind it (click closes). */
+/* From 1320 px the cards move aside for the drawer (G5 block at the end). Below 1320 px that would squeeze the cards, so
+   there the drawer lies above the page with a dark layer behind it (click closes). */
 .tray-scrim{display:none;position:fixed;inset:0;z-index:44;background:var(--scrim);animation:fade .2s var(--ease)}
 @keyframes fade{from{opacity:0}}
 @media (max-width:1319px){body.with-drawer .tray-scrim{display:block}}
-@media (min-width:1320px){body.with-drawer main{padding-right:max(32px,calc(var(--drawer-b) + 2 * var(--drawer-border) + 20px - max(0px,100vw - 268px - 1500px)))}}
 [data-drawer-card].on{border-color:rgba(var(--a),.45)}
 @media (max-width:760px){
   .tray{top:auto;bottom:0;left:0;right:0;width:100vw;max-height:85vh;border-radius:var(--r-lg) var(--r-lg) 0 0;border-width:1px 0 0}
@@ -1399,6 +1412,130 @@ font-size:12px;font-weight:500;line-height:1.4;pointer-events:none;animation:tip
 position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 a.nav,.grp>summary,.dd-list button,.k-pop button,.k-pop a.k-link,.gp-z,.levels-menu button,.dropdown label{min-height:44px}
 }
+
+/* ======================================================================================================
+   G5 (UI/UX check, click dummy mockups/g5, approved 2026-12-08): content width, glass menu, motion.
+   ====================================================================================================== */
+:root{--gap:12px;--sw-open:268px;--sw-fold:72px;--sw:var(--sw-open);
+  /* content: the cards grow to 2400 px with the screen (main minus its padding), the head runs to the right corner */
+  --content-max:2336px;
+  /* everything that moves when the menu folds: calm spring both ways (it stays on screen and only gets narrower,
+     so it must not end at full speed like ease-in would) */
+  --ft:var(--spring-calm-d) var(--spring-calm)}
+:root.folded{--sw:var(--sw-fold)}
+
+/* Background: today's glow top right and at the bottom, plus its own soft glow on the left behind the menu, so the
+   glass of the menu has something to show */
+.aurora{background:radial-gradient(ellipse 34% 20% at 78% -4%,rgba(var(--a),.11),transparent 72%),
+  radial-gradient(ellipse 70% 24% at 42% 108%,rgba(var(--a),.07),transparent 72%),
+  radial-gradient(ellipse 420px 32% at 0 58%,rgba(var(--a),.10),transparent 72%)}
+
+/* Menu: floats with a 12 px gap to the window (top, left, bottom), glass: blur 16, 80 % of the menu color, fine border,
+   deep shadow, a light top edge. Only from 901 px; below, the phone menu stays as it is. */
+.fold-edge{display:none}
+@media (min-width:901px){
+.app{grid-template-columns:auto minmax(0,1fr)}
+.side{top:var(--gap);height:calc(100vh - 2 * var(--gap));margin:var(--gap) 0 var(--gap) var(--gap);width:var(--sw);
+  padding:16px 8px 8px;overflow-x:hidden;border:1px solid var(--line);border-radius:var(--r-lg);
+  background:color-mix(in srgb,var(--side) 80%,transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(124%);backdrop-filter:blur(16px) saturate(124%);
+  box-shadow:inset 0 1px 0 var(--sheen),0 24px 64px -24px var(--shadow);transition:width var(--ft)}
+/* concentric corners (rule 2): server and account card = menu corner - padding */
+.side .srv,.side .me{position:relative;border-radius:var(--r-sm);background:color-mix(in srgb,var(--inset) 70%,transparent)}
+.side .srv small{white-space:nowrap}
+
+/* Fold: a round arrow on the menu's right edge, outside the menu so its scrolling can't cut it off; moves with the
+   edge. Points left when open (fold), right when folded (unfold). */
+.fold-edge{position:fixed;z-index:25;display:grid;place-items:center;width:28px;height:28px;padding:0;
+  left:calc(var(--gap) + var(--sw) - 14px);top:calc(var(--gap) + 20px);border:0;border-radius:50%;corner-shape:round;cursor:pointer;
+  background:var(--text);color:var(--on-text);box-shadow:0 4px 16px -4px var(--shadow);
+  transition:left var(--ft),background-color .15s var(--ease)}
+.fold-edge:hover{background:var(--text-hi)}
+.fold-edge:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.fold-edge svg.i{width:16px;height:16px;stroke-width:2;transform:rotate(180deg);transition:transform var(--ft)}
+.folded .fold-edge svg.i{transform:none}
+@media (pointer:coarse){.fold-edge::after{content:"";position:absolute;inset:-8px}}
+
+/* everything that changes on folding moves with the same timing; the texts fade quickly */
+.side :is(.brand,.srv,.kids,.version,.me){transition:padding var(--ft),margin var(--ft),border-color var(--ft)}
+.side .grp>summary{white-space:nowrap;overflow:hidden;
+  transition:background-color .15s var(--ease),color .15s var(--ease),height var(--ft),opacity 120ms linear}
+.side a.nav{white-space:nowrap;overflow:hidden;
+  transition:background-color .15s var(--ease),color .15s var(--ease),padding var(--ft)}
+.side :is(a.nav span,.brand b,.srv div,.version>span,.new-chip,.me>a>span:not(.av),.me form){transition:opacity 120ms linear}
+.side :is(.version,.me){white-space:nowrap;overflow:hidden}
+
+/* Folded: icons only, centred in 72 px (inner 54 = 72 - 2 border - 16 padding). Group titles shrink to a small gap,
+   server and account card become squares with the same space on all four sides. The names show as tooltips. */
+.folded .brand{padding-left:calc((var(--sw-fold) - 18px - 28px) / 2)}
+.folded .grp>summary{height:12px;opacity:0;pointer-events:none}
+.folded .kids{margin-left:0;padding-left:0;border-left-color:transparent}
+.folded a.nav{padding-left:calc((var(--sw-fold) - 18px - 16px) / 2)}
+.folded .version{padding-left:calc((var(--sw-fold) - 18px - 14px) / 2)}
+.folded .side :is(a.nav span,.brand b,.srv div,.version>span,.new-chip,.me>a>span:not(.av),.me form){opacity:0}
+.folded .side :is(.srv>div,.me>a>span:not(.av),.me form){position:absolute;pointer-events:none}
+.folded .srv,.folded .me{padding:calc((var(--sw-fold) - 18px - 2px - 32px) / 2)}
+}
+@media (scripting:none){.fold-edge{display:none!important}}
+
+/* Width: the content starts right of the menu, never centred. main is as wide as the window; the cards grow to
+   2400 px, the head (date, connected, light/dark) sits in the right corner on every screen. */
+main{max-width:none}
+:where(main>:not(.head,.tray,.tray-scrim)){max-width:var(--content-max)}
+
+/* Drawer, from 1320 px: only the cards move aside (the head stays, the drawer starts below it). main keeps its width,
+   so the layout (live column, number of columns) stays the same and only gets narrower. The cap above does the rest:
+   on wide screens nothing moves at all. script.js lets the margin glide with the calm spring. */
+@media (min-width:1320px){
+  body.with-drawer main>:not(.head,.tray,.tray-scrim){margin-right:calc(var(--drawer-b) + 2 * var(--drawer-border) - 12px)}
+}
+
+/* Overview from 1800 px content width: one grid with a live column on the right (“Who is here”). The left side uses
+   the same 5 columns as the 5 number cards (same 16 px gap), so every edge below lines up with a card edge above:
+   “Latest events” ends under the third card. Clean bottom edge: cards in a row stretch to the same height, the live
+   column takes exactly the height of the left side (contain:size: it adds no height of its own) and scrolls inside. */
+/* below that the wrapper stacks its parts with the page's usual 16 px gap */
+.ov{display:flex;flex-direction:column;gap:16px;min-width:0}
+@container main (min-width:1800px){
+  .ov{display:grid;gap:16px;align-items:stretch;
+    grid-template-columns:repeat(5,minmax(0,1fr)) minmax(360px,440px);
+    grid-template-areas:"k k k k k h" "c c c c c h" "e e e g g h"}
+  .ov>.two-one{display:contents}
+  .ov>.kpis{grid-area:k}
+  .ov-top>:first-child{grid-area:c}
+  .ov-top>:last-child{grid-area:h;contain:size;display:flex;flex-direction:column}
+  .ov-bottom>:first-child{grid-area:e}
+  .ov-bottom>:last-child{grid-area:g}
+  .ov .here .scroll{flex:1;min-height:0;max-height:none}
+  .ov .here .more{margin-top:auto}
+  .ov-bottom>.panel{display:flex;flex-direction:column}
+  .ov-bottom .scroll{flex:1;max-height:none}
+}
+/* without data (not connected) the number cards are missing: then no grid */
+@container main (min-width:1800px){.ov:not(:has(>.kpis)){display:flex;flex-direction:column}
+  .ov:not(:has(>.kpis))>.two-one{display:grid}}
+
+/* The overview fits one screen on screens 800 to 1250 px high: chart and lists share the height that is left and
+   scroll inside their card, nothing below the fold. Taller screens fit anyway, shorter ones scroll the page. */
+@media (min-width:1280px) and (min-height:800px) and (max-height:1250px){
+  main:has(>.ov){height:100vh;padding-bottom:24px}
+  .ov{flex:1;min-height:0;display:grid;gap:16px;grid-template-rows:auto minmax(0,1.5fr) minmax(0,1fr)}
+  .ov>.two-one{min-height:0}
+  .ov .panel{min-height:0;display:flex;flex-direction:column}
+  .ov .scroll{flex:1;min-height:0;max-height:none}
+  .ov .chart{flex:1;height:auto;min-height:140px}
+}
+
+/* Settings pages: columns of cards, each 480 to 720 px, so text and switch stay close and the page does not stretch
+   on wide screens. Counted by the smallest width, so with the drawer open two columns get narrower instead of one
+   dropping below the other. The columns stretch to the same height and the last card fills up (one bottom line). */
+main>.two-one[data-flip]{grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr));align-items:stretch;justify-content:start}
+main>.two-one[data-flip]:has(>:nth-child(2):last-child){max-width:calc(2 * 720px + 16px)}
+main>.two-one[data-flip]:has(>:nth-child(3):last-child){max-width:calc(3 * 720px + 2 * 16px)}
+
+/* Scroll lists in cards: the scrollbar sits in the card's padding with its place always kept, so the content ends
+   where the card title ends and has 8 px of air to the bar (tags and numbers used to touch it) */
+.panel .scroll{scrollbar-gutter:stable;margin-right:-18px;padding-right:8px}
 
 @media (prefers-color-scheme:light){
 :root.t-auto{color-scheme:light;--bg:#f4f5f7;--side:#fbfbfc;--card:#fff;--card-solid:#fff;--inset:#f3f4f6;--hover:#e9ebef;

@@ -354,9 +354,10 @@ def dots_drawer(share, text=""):
 THEMES = ("", "light", "dark")   # "" = like the device (System), see My account → Appearance
 
 
-def page(title, content, script="", color="mint", theme=""):
+def page(title, content, script="", color="mint", theme="", folded=False):
     # color: name from colors.COLORS. The class f-<name> on <html> swaps the shades of the page in style.css.
     # theme: one of THEMES, as the class t-light, t-dark or t-auto (System: light or dark like the device).
+    # folded: the menu shows icons only (class folded, remembered in the cookie hb_fold, see script.js).
     # Notice in case https did not work and the page runs unencrypted
     from .server import Website  # only here, because server.py imports this module itself
     if not Website.https:
@@ -373,7 +374,7 @@ def page(title, content, script="", color="mint", theme=""):
     favicon = f"<link rel=icon href='/icon/{logo}.{'png' if logo in ICONS else 'svg'}'>"
     from ..i18n import current
     theme = theme if theme in THEMES and theme else "auto"
-    return (f"<!doctype html><html lang={e(current())} class='f-{e(color)} t-{theme}'><head><meta charset=utf-8>"
+    return (f"<!doctype html><html lang={e(current())} class='f-{e(color)} t-{theme}{' folded' if folded else ''}'><head><meta charset=utf-8>"
             f"<meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content='noindex,nofollow'>"
             f"<title>{title}</title>"
             f"{favicon}<link rel=stylesheet href='/style.css?v={style_file()[1]}'></head><body>{SPRITE}"

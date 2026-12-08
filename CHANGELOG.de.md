@@ -20,6 +20,19 @@ auf die Versionsnummer.
 - Ecken und Abstände folgen einer Skala, so passen alle Seiten zusammen. Browser, die Apple-Ecken können, zeigen sie.
 - Das Seitenmenü schließt schneller, als es aufgeht.
 - Die Bausteine-Seite (`/components`, nur Admin) ist jetzt englisch.
+- Das Menü schwebt neben der Seite mit Glas-Optik und lässt sich mit dem runden Pfeil am Rand auf Icons einklappen.
+  Eingeklappt stehen die Namen als Hinweis neben den Icons. Der Browser merkt es sich.
+- Auf großen Bildschirmen wird die Seite bis 2400 px breit. Die Übersicht bekommt eine Live-Spalte für „Wer ist da“,
+  und alle Kartenkanten liegen in einer Flucht. Bei Bildschirmen bis 1250 px Höhe passt die Übersicht auf einen
+  Bildschirm.
+- Einstellungsseiten zeigen ihre Karten in Spalten von 480 bis 720 px, so bleiben Text und Schalter nah beieinander.
+- Die Seitenschublade gleitet weich herein, und die Karten machen ihr weich Platz, statt zu springen. Der Kopf mit
+  Datum und Hell/Dunkel bleibt in seiner Ecke.
+- Beim Öffnen einer Seite kommen die Karten kurz nacheinander herein, beim automatischen Neuladen nicht.
+- Listen, die scrollen, halten etwas Abstand zu ihrem Scrollbalken.
+
+### Behoben
+- Ist im System „Bewegung reduzieren“ an, verschwindet die Meldung nach dem Speichern jetzt wieder.
 
 ## 1.2.0 (Beta) · 2026-12-05
 

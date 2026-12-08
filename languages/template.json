@@ -194,6 +194,8 @@
     "connected":                                        "",
     "Open menu":                                        "",
     "Skip to content":                                  "",
+    "Fold menu":                                        "",
+    "Unfold menu":                                      "",
 
     "Did the internal address change? <a href='/connection'>Enter the new one under Admin → Connection</a>.":
                                                         "",

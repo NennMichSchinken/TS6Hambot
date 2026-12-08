@@ -721,8 +721,9 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
                 continue
             items = [x for x in items if in_menu(x, admin)]
             active = any(x[0] == path for x in items)
-            left = "".join(f"<a class='nav{' on' if p == path else ''}' href='{p}'{' aria-current=page' if p == path else ''}>"
-                            f"{li(i)}<span>{tr(text)}</span></a>" for p, i, text, *_ in items)
+            # data-tip: the name as a tooltip when the menu is folded to icons (script.js)
+            left = "".join(f"<a class='nav{' on' if p == path else ''}' href='{p}'{' aria-current=page' if p == path else ''} "
+                            f"data-tip='{e(tr(text))}'>{li(i)}<span>{tr(text)}</span></a>" for p, i, text, *_ in items)
             marke = "<span class=badge>Admin</span>" if admin_only else ""
             groups.append(f"<details class='grp{' has-active' if active else ''}' data-grp='{e(group)}' open>"
                            f"<summary>{li(ic)}<span>{tr(group)}</span>{marke}{li('right', 'chev')}</summary>"
@@ -736,11 +737,14 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
         letter = next((ch for ch in servername if ch.isalnum()), "T").upper()
         name = self.account["name"]
         me = next((ch for ch in name if ch.isalnum()), "?").upper()
-        return (f"<aside class=side id=side_drawer><a class=brand href=/>{icon(logo(self.color()))}<b>{tr('TS Admin')}</b></a>"
-                f"<div class=srv><span class=sq>{e(letter)}</span><div><b>{e(servername)}</b><small>{status}</small></div></div>"
+        return (f"<aside class=side id=side_drawer><a class=brand href=/ data-tip='{e(tr('TS Admin'))}'>{icon(logo(self.color()))}"
+                f"<b>{tr('TS Admin')}</b></a>"
+                f"<div class=srv data-tip='{e(servername)}'><span class=sq>{e(letter)}</span><div><b>{e(servername)}</b>"
+                f"<small>{status}</small></div></div>"
                 f"<nav aria-label='{tr('Menu')}'>{''.join(groups)}</nav>"
                 f"<div class=side-end>{self.version_line()}"
-                f"<div class='me{' on' if path == '/account' else ''}'><a href=/account><span class='av white'>{e(me)}</span>"
+                f"<div class='me{' on' if path == '/account' else ''}'><a href=/account data-tip='{e(name)} · {e(tr('My account'))}'>"
+                f"<span class='av white'>{e(me)}</span>"
                 f"<span><b>{e(name)}</b><small>{tr('My account')} · {'Admin' if admin else tr('Friend')}</small></span></a>"
                 f"<form method=post action=/logout><button class=ibtn title='{tr('Sign out')}' aria-label='{tr('Sign out')}'>{li('out')}"
                 f"</button></form></div></div></aside>")
@@ -783,14 +787,22 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
                 f"<div class=title><span class=crumb>{e(group)}</span><h1>{e(title)}</h1></div>"
                 f"<div class=meta><span>{date}</span>{live}{'' if setup else self.theme_switch()}</div></header>")
         toast = f"<div class=toast role=status>{e(notice)}</div>" if notice else ""
+        # Menu folded to icons: the browser remembers it in a cookie (script.js), so the page comes folded right away
+        folded = SimpleCookie(self.headers.get("Cookie", "")).get("hb_fold")
+        folded = bool(folded and folded.value == "1")
         # On the phone the menu button opens the side panel (script.js), the dark layer behind it closes it again
         # (without script as a link that leaves #side_drawer).
         return page(f"{title} · {tr('TS Admin')}",
-                     f"<a class=skip href=#main>{tr('Skip to content')}</a><div class=app>{self.side_drawer(path, data)}<a class=menu-close href=# data-menu-close aria-hidden=true "
+                     f"<a class=skip href=#main>{tr('Skip to content')}</a><div class=app>{self.side_drawer(path, data)}"
+                     # From 901 px: round arrow on the menu's edge, folds it to icons and back (script.js)
+                     f"<button type=button class=fold-edge data-fold aria-controls=side_drawer "
+                     f"aria-expanded={'false' if folded else 'true'} aria-label='{e(tr('Unfold menu') if folded else tr('Fold menu'))}'>"
+                     f"{li('right')}</button>"
+                     f"<a class=menu-close href=# data-menu-close aria-hidden=true "
                      f"tabindex=-1></a>"
                      f"<main id=main>{self.connection_hint()}{self.update_band()}{head}{content}</main></div>{toast}{self.changelog_dialog()}",
                      SCRIPT,
-                     color=self.color(), theme=self.theme())
+                     color=self.color(), theme=self.theme(), folded=folded)
 
     def connection_hint(self):
         """After one minute without TS server a band at the top: maybe the internal address changed."""
