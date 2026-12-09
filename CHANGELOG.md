@@ -13,7 +13,8 @@ bottom of the menu.
 ### New
 - Docker, only the bot: `install/docker/docker-compose.bot.yml` adds the bot to a TeamSpeak that already runs
   in Docker. The bot joins its Docker network, creates the certificate for the Web Query, and your TS server only needs
-  a few lines in its compose file. The setup in the browser shows exactly those. Thanks to DonLuxa for the idea.
+  a few lines in its compose file or a few options for `docker run`. The setup in the browser shows them and says
+  what to do when the bot can't find your TS container. Thanks to DonLuxa for the idea.
 
 ### Improved
 - All dropdowns look and work the same, also in the channel tree and the game server wizard. They open where there is

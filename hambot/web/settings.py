@@ -11,7 +11,7 @@ import threading
 
 from ..common import DEFAULT_SETTINGS, event, log, minutes, save_settings, VERSION
 from ..permissions import OWNER_PERMISSIONS
-from ..query import fingerprint_normal, Query, QueryError, server_fingerprint
+from ..query import docker_name_hint, fingerprint_normal, Query, QueryError, server_fingerprint
 from ..helpers import afk_channel, find_channel
 from ..ts_icons import save_icons
 from .. import twitch, update
@@ -43,6 +43,9 @@ def check_address(address, https):
         try:
             ips = {ipaddress.ip_address(a[4][0].split("%")[0]) for a in socket.getaddrinfo(address, None)}
         except (OSError, ValueError, UnicodeError):
+            hint = docker_name_hint(address, tr)
+            if hint:
+                return None, hint
             return None, (tr("This computer can't find the name “{address}”. Is it right? In Docker it is the "
                              "service name in docker-compose.yml, usually “teamspeak”.", address=address))
     if not https and any(not (ip.is_private or ip.is_loopback) for ip in ips):

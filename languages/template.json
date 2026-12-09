@@ -389,6 +389,9 @@
     "<b>Turn on the Web Query with https</b> and give the TS server the certificate, then restart it. The volume also goes under <code>volumes:</code> at the end, with <code>external: true</code>:":
                                                         "",
 
+    "Started your TS server with <code>docker run</code>? The same settings go in as <code>-e</code> and <code>-v</code>, plus <code>--network</code>. The README shows the command.":
+                                                        "",
+
     "<b>The API key</b> is the one in <code>TSSERVER_QUERY_ADMIN_API_KEY</code>. If it is also in the bot's <code>.env</code> as <code>TS_API_KEY</code>, the bot connects by itself.":
                                                         "",
 
@@ -462,6 +465,10 @@
     "The internal address, not the public one.":        "",
     "127.0.0.1 means: this machine.":                   "",
     "IP or name of the TS server.":                     "",
+
+    "Name of your TS container or service, “docker ps” shows it under NAMES.":
+                                                        "",
+
     "already set":                                      "",
     "Address":                                          "",
     "Web Query port":                                   "",
@@ -2843,6 +2850,9 @@
     "Can't find the address {host} ({error}).":         "",
 
     "{host} is not in the own network any more: the API key only goes there encrypted (https).":
+                                                        "",
+
+    "Can't find “{host}” in the Docker network {network}. Is TS_ADDRESS the name of your TS container? If the container is not in that network yet: docker network connect {network} {host}":
                                                         "",
 
     "{message} (error {code})":                         "",

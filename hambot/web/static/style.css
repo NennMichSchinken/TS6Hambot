@@ -1288,6 +1288,7 @@ display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:star
 .ew .steps-ts>li{display:block}
 .ew .steps-ts .where{display:flex;width:max-content;margin-bottom:8px}
 .ew .steps-ts .ew-code,.ew .steps-ts .ew-paths,.ew .steps-ts li>div{margin-top:8px}
+.ew .steps-ts li>small{display:block;margin-top:8px;font-size:13px;line-height:1.4}
 
 /* My account: choose the language (dropdown and save side by side) */
 .language_picker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}

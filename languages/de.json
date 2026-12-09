@@ -387,6 +387,9 @@
     "<b>Turn on the Web Query with https</b> and give the TS server the certificate, then restart it. The volume also goes under <code>volumes:</code> at the end, with <code>external: true</code>:":
                                                         "<b>Web Query mit https einschalten</b> und dem TS-Server das Zertifikat geben, dann neu starten. Das Volume kommt außerdem unten unter <code>volumes:</code>, mit <code>external: true</code>:",
 
+    "Started your TS server with <code>docker run</code>? The same settings go in as <code>-e</code> and <code>-v</code>, plus <code>--network</code>. The README shows the command.":
+                                                        "TS-Server mit <code>docker run</code> gestartet? Dann kommen dieselben Einstellungen als <code>-e</code> und <code>-v</code> dazu, plus <code>--network</code>. Die README zeigt den Befehl.",
+
     "<b>The API key</b> is the one in <code>TSSERVER_QUERY_ADMIN_API_KEY</code>. If it is also in the bot's <code>.env</code> as <code>TS_API_KEY</code>, the bot connects by itself.":
                                                         "<b>Der API-Key</b> ist der aus <code>TSSERVER_QUERY_ADMIN_API_KEY</code>. Steht er auch in der <code>.env</code> des Bots als <code>TS_API_KEY</code>, verbindet sich der Bot von selbst.",
 
@@ -460,6 +463,10 @@
     "The internal address, not the public one.":        "Die interne Adresse, nicht die öffentliche.",
     "127.0.0.1 means: this machine.":                   "127.0.0.1 heißt: dieser Rechner.",
     "IP or name of the TS server.":                     "IP oder Name des TS-Servers.",
+
+    "Name of your TS container or service, “docker ps” shows it under NAMES.":
+                                                        "Name deines TS-Containers oder -Dienstes, „docker ps“ zeigt ihn unter NAMES.",
+
     "already set":                                      "schon eingetragen",
     "Address":                                          "Adresse",
     "Web Query port":                                   "Port der Web Query",
@@ -2842,6 +2849,9 @@
 
     "{host} is not in the own network any more: the API key only goes there encrypted (https).":
                                                         "{host} liegt nicht mehr im eigenen Netz: Der API-Key geht dorthin nur verschlüsselt (https).",
+
+    "Can't find “{host}” in the Docker network {network}. Is TS_ADDRESS the name of your TS container? If the container is not in that network yet: docker network connect {network} {host}":
+                                                        "„{host}“ ist im Docker-Netz {network} nicht zu finden. Ist TS_ADDRESS der Name deines TS-Containers? Ist der Container noch nicht in diesem Netz: docker network connect {network} {host}",
 
     "{message} (error {code})":                         "{message} (Fehler {code})",
 

@@ -138,7 +138,11 @@ class SetupPages:
                      + tr("<b>Turn on the Web Query with https</b> and give the TS server the certificate, then "
                           "restart it. The volume also goes under <code>volumes:</code> at the end, with "
                           "<code>external: true</code>:")
-                     + f"{code(snippet)}</li><li>{where('mic', tr('Compose file of your TS server'))}"
+                     + f"{code(snippet)}<small>"
+                     + tr("Started your TS server with <code>docker run</code>? The same settings go in as "
+                          "<code>-e</code> and <code>-v</code>, plus <code>--network</code>. The README shows the "
+                          "command.")
+                     + f"</small></li><li>{where('mic', tr('Compose file of your TS server'))}"
                      + tr("<b>The API key</b> is the one in <code>TSSERVER_QUERY_ADMIN_API_KEY</code>. If it is also in "
                           "the bot's <code>.env</code> as <code>TS_API_KEY</code>, the bot connects by itself.")
                      + "</li>")
@@ -221,11 +225,13 @@ class SetupPages:
         note = {"docker": tr("Name of the TS service in the compose file."), "panel": tr("The internal address, not the public "
                                                                                          "one."),
                  "same": tr("127.0.0.1 means: this machine."), "extern": tr("IP or name of the TS server.")}[place]
+        if place == "docker" and bot_compose():
+            note = tr("Name of your TS container or service, “docker ps” shows it under NAMES.")
         has_key = bool(str(s.get("api_key") or "").strip())
         key_attr = f" placeholder='{tr('already set')}'" if has_key else " required"
         content = (f"<form method=post action=/setup id=ew-form>{hidden(op='check')}<div class=fields>"
                   f"<label class=field><span>{tr('Address')}</span><input type=text name=address maxlength=253 required value='{e(address)}' "
-                  f"placeholder='{'172.18.0.5' if place == 'panel' else 'ts.example.org'}'><small>{note}</small></label>"
+                  f"placeholder='{'172.18.0.5' if place == 'panel' else 'teamspeak' if place == 'docker' else 'ts.example.org'}'><small>{note}</small></label>"
                   f"<label class=field><span>{tr('Web Query port')}</span><input type=number name=port min=1 max=65535 required "
                   f"value='{e(s.get('webquery_port') or 10443)}'><small>{tr('Usually 10443 for https.')}</small></label></div>"
                   f"<label class=field><span>API-Key</span><input type=password name=api_key maxlength=300 autocomplete=off{key_attr}>"
