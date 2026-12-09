@@ -348,6 +348,9 @@
     "The TS server runs somewhere else. Encrypted only.":
                                                         "TS sunucusu başka bir yerde çalışıyor. Yalnızca şifreli çalışır.",
 
+    "Your TS server already runs in Docker, the bot joins it with docker-compose.bot.yml.":
+                                                        "",
+
     "Almost done: {n} steps left":                      "",
     "Last step":                                        "",
     "Step {n} of 5":                                    "Adım {n} / 5",
@@ -378,6 +381,20 @@
 
     "<b>Get the API key.</b> The TS server shows it on first start, you need it in the next step.":
                                                         "<b>API anahtarını al.</b> TS sunucusu bunu ilk başlatmada gösterir, bir sonraki adımda gerekecek.",
+
+    "<b>Certificate for the Web Query:</b> docker-compose.bot.yml creates it in the volume <code>hambot-ts-cert</code>.":
+                                                        "",
+
+    "Compose file of your TS server":                   "",
+
+    "<b>Turn on the Web Query with https</b> and give the TS server the certificate, then restart it. The volume also goes under <code>volumes:</code> at the end, with <code>external: true</code>:":
+                                                        "",
+
+    "Started your TS server with <code>docker run</code>? The same settings go in as <code>-e</code> and <code>-v</code>, plus <code>--network</code>. The README shows the command.":
+                                                        "",
+
+    "<b>The API key</b> is the one in <code>TSSERVER_QUERY_ADMIN_API_KEY</code>. If it is also in the bot's <code>.env</code> as <code>TS_API_KEY</code>, the bot connects by itself.":
+                                                        "",
 
     "<b>Already done with our docker-compose.yml.</b> Web Query, certificate and allowlist are set up there.":
                                                         "<b>Bizim docker-compose.yml dosyamızla zaten hazır.</b> Web Query, sertifika ve izin listesi orada ayarlıdır.",
@@ -449,6 +466,10 @@
     "The internal address, not the public one.":        "Genel adres değil, dahili adres.",
     "127.0.0.1 means: this machine.":                   "127.0.0.1 şu anlama gelir: bu makine.",
     "IP or name of the TS server.":                     "TS sunucusunun IP adresi veya adı.",
+
+    "Name of your TS container or service, “docker ps” shows it under NAMES.":
+                                                        "",
+
     "already set":                                      "zaten ayarlı",
     "Address":                                          "Adres",
     "Web Query port":                                   "Web Query portu",
@@ -2848,6 +2869,9 @@
 
     "{host} is not in the own network any more: the API key only goes there encrypted (https).":
                                                         "{host} artık kendi ağında değil: API anahtarı oraya yalnızca şifreli (https) olarak gönderilir.",
+
+    "Can't find “{host}” in the Docker network {network}. Is TS_ADDRESS the name of your TS container? If the container is not in that network yet: docker network connect {network} {host}":
+                                                        "",
 
     "{message} (error {code})":                         "{message} (hata {code})",
 

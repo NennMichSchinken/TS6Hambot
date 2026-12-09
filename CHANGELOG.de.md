@@ -10,7 +10,8 @@ auf die Versionsnummer.
   Kaan! Auswählen unter Mein Konto mit `Türkçe`. Von Kaan ist auch [Panda](https://github.com/KaanBahaSever/panda), der
   Musikbot für TeamSpeak 6, den wir empfehlen.
 - DonLuxa aus dem [TeamSpeak-Forum](https://community.teamspeak.com/t/hambot-aurora-a-dark-theme-for-teamspeak-6-6-colours/65966)
-  wollte mehr vom Theme. Dank ihm gibt es jetzt drei Versionen und 13 Farben (siehe unten).
+  wollte mehr vom Theme und den Bot allein zu seinem TeamSpeak in Docker dazustellen. Dank ihm hat das Theme jetzt drei
+  Versionen und 13 Farben, und es gibt ein Docker-Setup nur für den Bot (siehe unten).
 
 ### Neu
 - Die Kacheln „Online“ und „Heute da gewesen“ vergleichen mit den letzten 7 Tagen zur gleichen Uhrzeit, z. B. „↑ 2 zum
@@ -20,6 +21,10 @@ auf die Versionsnummer.
 - Theme Hambot Aurora 1.9: drei Versionen in einer Zip. Standard wie bisher, Vollbild (Baum und Chat als eine Fläche)
   und Überall (Punkte und Schein auch in Seitenleiste und Kopfleiste). 13 Farben statt 6. Jeder Ordner in der Zip hat
   seine Lizenz dabei.
+- Docker, nur der Bot: `install/docker/docker-compose.bot.yml` bringt den Bot zu einem TeamSpeak, der schon in
+  Docker läuft. Der Bot kommt in dessen Docker-Netz, legt das Zertifikat für die Web Query an, und dein TS-Server
+  braucht nur ein paar Zeilen in seiner Compose-Datei oder ein paar Optionen bei `docker run`. Die Einrichtung im Browser
+  zeigt sie und sagt, was zu tun ist, wenn der Bot deinen TS-Container nicht findet.
 
 ### Verbessert
 - Das Menü schwebt neben der Seite mit Glas-Optik und lässt sich mit dem runden Pfeil am Rand auf Icons einklappen.

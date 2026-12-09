@@ -51,6 +51,61 @@ docker compose up -d
 docker compose logs hambot    # oben stehen Adresse und Einmal-Code
 ```
 
+### Docker, nur der Bot (dein TeamSpeak läuft schon in Docker)
+
+Dein TS-Server bleibt, wie er ist. Der Bot kommt in sein Docker-Netz, die Web Query muss also nicht nach außen offen sein.
+
+1. Dateien holen und Einstellungen anlegen:
+   ```sh
+   git clone https://github.com/NennMichSchinken/TS6Hambot.git
+   cd TS6Hambot/install/docker
+   cp bot.env.example .env       # TS_NETWORK und TS_ADDRESS eintragen, steht in der Datei
+   ```
+   `TS_NETWORK` hängt davon ab, wie du deinen TS-Server startest:
+   - **mit `docker compose`:** das Netz dieses Projekts, meist `<ordner>_default` (`docker network ls` zeigt sie)
+   - **mit `docker run`:** einmal eins anlegen mit `docker network create teamspeak`, dann `TS_NETWORK=teamspeak`
+
+   `TS_ADDRESS` ist der Name deines TS-Containers oder -Dienstes, `docker ps` zeigt ihn unter NAMES.
+2. Den Bot starten. Er legt das Zertifikat für die Web Query im Volume `hambot-ts-cert` an:
+   ```sh
+   docker compose -f docker-compose.bot.yml up -d
+   docker compose -f docker-compose.bot.yml logs hambot   # oben stehen Adresse und Einmal-Code
+   ```
+3. Die Web Query deines TS-Servers mit diesem Zertifikat einschalten, dann den TS-Server neu starten.
+
+   **TS mit `docker compose` gestartet:** diese Zeilen in seine Compose-Datei eintragen, dann dort `docker compose up -d`:
+   ```yaml
+   services:
+     teamspeak:                  # dein TS-Dienst, der Rest bleibt, wie er ist
+       environment:
+         TSSERVER_QUERY_HTTPS_ENABLED: "1"
+         TSSERVER_QUERY_HTTPS_PORT: "10443"
+         TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem
+         TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem
+         TSSERVER_QUERY_ADMIN_API_KEY: "derselbe Key wie TS_API_KEY in der .env des Bots"
+       volumes:
+         - hambot-ts-cert:/cert:ro
+   volumes:
+     hambot-ts-cert:
+       external: true
+   ```
+   **TS mit `docker run` gestartet:** Container stoppen und löschen, dann mit deinem alten Befehl plus diesen Optionen
+   neu starten. Alles andere aus dem alten Befehl bleibt, vor allem das `-v` für die TS-Daten, sonst startet der Server
+   leer:
+   ```sh
+   docker stop teamspeak && docker rm teamspeak
+   docker run -d --name teamspeak --network teamspeak \
+     -e TSSERVER_QUERY_HTTPS_ENABLED=1 -e TSSERVER_QUERY_HTTPS_PORT=10443 \
+     -e TSSERVER_QUERY_HTTPS_CERT=/cert/query.pem -e TSSERVER_QUERY_HTTPS_PRIVATE_KEY=/cert/query-key.pem \
+     -e TSSERVER_QUERY_ADMIN_API_KEY=derselbe-Key-wie-TS_API_KEY \
+     -v hambot-ts-cert:/cert:ro \
+     deine-anderen-Optionen-von-vorher \
+     teamspeaksystems/teamspeak6-server:latest
+   ```
+
+Sobald dein TS-Server wieder läuft, verbindet sich der Bot von selbst. `TS_API_KEY` kannst du leer lassen, dann
+trägst du den Key in der Einrichtung im Browser ein.
+
 ### Pterodactyl / Pelican
 
 1. `install/pterodactyl/egg-ts6hambot.json` als Egg importieren.
@@ -82,7 +137,7 @@ Einmal am Tag sieht der Bot auf GitHub nach einer neuen Version und meldet sie i
 
 | Installation | Update |
 |---|---|
-| Docker | `git pull`, dann in `install/docker`: `docker compose up -d --build` |
+| Docker | `git pull`, dann in `install/docker`: `docker compose up -d --build` (nur der Bot: `docker compose -f docker-compose.bot.yml up -d --build`) |
 | Pterodactyl | *Automatically update* auf 1 stellen (standardmäßig aus), dann Server neu starten |
 | Python | `git pull`, dann neu starten |
 

@@ -6,6 +6,8 @@ import hashlib
 import hmac
 import http.client
 import json
+import os
+import re
 import socket
 import ssl
 import threading
@@ -13,7 +15,7 @@ import time
 import urllib.parse
 
 from .common import log
-from .i18n import tr_bot
+from .i18n import mark, tr_bot
 
 
 def own_network_addresses(host):
@@ -35,6 +37,24 @@ def own_network_addresses(host):
         raise ValueError(tr_bot("{host} is not in the own network any more: the API key only goes there encrypted "
                                 "(https).", host=host))
     return own
+
+
+# Shown in the console (tr_bot) and on the website (tr), so only marked here
+NAME_NOT_IN_NETWORK = mark("Can't find “{host}” in the Docker network {network}. Is TS_ADDRESS the name of your TS "
+                           "container? If the container is not in that network yet: docker network connect {network} {host}")
+
+
+def docker_name_hint(host, translate=tr_bot):
+    """
+    Text for a name that can't be found when only the bot runs in Docker (docker-compose.bot.yml): then the TS
+    container is usually not in the bot's network yet. Names the command that puts it there. None outside that setup.
+    """
+    if os.environ.get("HAMBOT_COMPOSE") != "bot":
+        return None
+    network = os.environ.get("HAMBOT_TS_NETWORK") or ""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", network):
+        network = "NETWORK"
+    return translate(NAME_NOT_IN_NETWORK, host=host, network=network)
 
 
 class _OwnNetworkConnection(http.client.HTTPConnection):
@@ -226,6 +246,10 @@ class Query:
                 return (tr_bot("Connection closed right away. Does the Web Query there already run with https? Then "
                                "choose “encrypted” under Admin → Connection. Otherwise the TS server is probably "
                                "blocking the bot for too many requests, restarting the TS server lifts the block."))
+            if isinstance(e, socket.gaierror):
+                hint = docker_name_hint(self.host)
+                if hint:
+                    return hint
             if isinstance(e, TimeoutError):
                 return tr_bot("no answer (timeout). A firewall is blocking or the address is wrong.")
             if isinstance(e, ConnectionRefusedError):
