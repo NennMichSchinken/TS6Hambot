@@ -94,7 +94,7 @@ def ts_cert(folder="", new=False):
     allowed = str(os.environ.get("HAMBOT_ALLOWLIST") or "").split()
     items = os.path.join(folder, "query_ip_allowlist.txt")
     # docker-compose.bot.yml has no fixed address: the file starts with this machine only, the bot adds itself later if
-    # you want that (query.write_allowlist). It has to be there from the start: a TS server whose
+    # you want that (query.update_allowlist). It has to be there from the start: a TS server whose
     # TSSERVER_QUERY_ALLOW_LIST points to a missing file shuts itself down after a few seconds.
     if (allowed or os.environ.get("HAMBOT_COMPOSE") == "bot") and not os.path.exists(items):
         write(items, "".join(f"{ip}\n" for ip in ["127.0.0.1", "::1"] + allowed))

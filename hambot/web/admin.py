@@ -7,7 +7,7 @@ the side drawer, Create and Confirm a dialog in the middle. Saved via the existi
 import hashlib
 import time
 
-from ..query import allowlist_file, address_from_environment, DOCKER_SETS_ADDRESS, fingerprint_normal
+from ..query import allowlist_file, address_from_environment, bot_compose, DOCKER_SETS_ADDRESS, fingerprint_normal
 from .layout import avatar, e, tile, loading_card, li, pill, time_of_day, hidden
 from .accounts import PERMISSIONS, SESSIONS, LOCK
 from .game_servers import panel_short
@@ -222,8 +222,10 @@ class AdminPages:
             values.append((tr("Bot connects as"), e(self.bot.own_ip)))
         kv = "".join(f"<div><span class=dim>{t}</span><b>{w}</b></div>" for t, w in values)
         allow = ("<p class='info-box u-m-box'>"
-                 + tr("If the TS server reports “too many requests”: add <code>{ip}</code> as its own line to "
-                      "<code>query_ip_allowlist.txt</code> of the TS server and restart it.", ip=e(self.bot.own_ip))
+                 + (tr("If the TS server reports “too many requests”: add the public address of the bot's network as its "
+                       "own line to <code>query_ip_allowlist.txt</code> of the TS server and restart it.")
+                    if self.bot.behind_router else tr("If the TS server reports “too many requests”: add <code>{ip}</code> as its own line to "
+                      "<code>query_ip_allowlist.txt</code> of the TS server and restart it.", ip=e(self.bot.own_ip)))
                  + "</p>" if self.bot.own_ip else "")
         if allowlist_file():
             # docker-compose.bot.yml: the bot writes the allowlist itself, so a switch instead of the line to copy
@@ -288,8 +290,10 @@ class AdminPages:
         if not st["new"]:
             return ""
         place = update.installed_with()
+        # Only the bot in Docker: without -f it would start the full setup with a second TS server
+        compose = "docker compose -f docker-compose.bot.yml" if bot_compose() else "docker compose"
         guide = {
-            "docker": ("Docker", tr("In the bot’s folder:"), "git pull\ncd install/docker\ndocker compose up -d --build",
+            "docker": ("Docker", tr("In the bot’s folder:"), f"git pull\ncd install/docker\n{compose} up -d --build",
                        tr("Your settings stay, they are in the data folder.")),
             "egg": ("Pterodactyl", tr("In the panel, keep “Automatically update” on under Startup, then:"),
                     tr("Restart the server"), tr("On start the bot fetches the new version. Without the switch: "
@@ -335,14 +339,15 @@ class AdminPages:
         kind = (f"<select class=dd name=kind aria-label='{tr('Connection')}'><option value=https{' selected' if https else ''}>"
                f"{tr('encrypted (https)')}</option><option value=http{'' if https else ' selected'}>"
                f"{tr('unencrypted, for testing only')}</option></select>")
-        fixed = " readonly" if address_from_environment() else ""
+        docker = address_from_environment()
+        fixed, fixed_port = " readonly" if docker else "", " readonly" if docker and docker[1] else ""
         content = ("<div class=entries>"
                   + nested(tr("Address"), tr(DOCKER_SETS_ADDRESS) if fixed else
                            tr("Name or IP. If the TS server runs on the same computer: 127.0.0.1. Over the internet only "
                               "with https."),
                           f"<input type=text name=address maxlength=253 required{fixed} value='{e(s.get('ts_address') or '')}'>")
                   + entry(tr("Web Query port"), tr("Usually 10443 for https."),
-                          f"<input type=number name=port min=1 max=65535 required{fixed} value='{e(s.get('webquery_port') or 10443)}' class='u-w110'>")
+                          f"<input type=number name=port min=1 max=65535 required{fixed_port} value='{e(s.get('webquery_port') or 10443)}' class='u-w110'>")
                   + entry(tr("Connection"), "", kind)
                   + nested(tr("Fingerprint (SHA-256)"), tr("Saved: {start}… Leave empty to keep it.", start=e(pinned[:23])) if pinned and https
                           else tr("Leave empty: when saving, the page shows which one the server presents, to "

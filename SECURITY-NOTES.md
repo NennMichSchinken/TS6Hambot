@@ -11,6 +11,11 @@ must read it. The volume is only mounted into the three containers of this setup
 `hambot` read only), never published. Outside Docker the key stays 0600. A shared group ID for both containers would
 allow 0640, but depends on the user the TeamSpeak image runs as.
 
+**Only the bot in Docker: the bot can write the certificate volume.** With `docker-compose.bot.yml` your TS server reads
+certificate, key and allowlist from the volume `hambot-ts-cert`, and the bot mounts it writable because it keeps its own
+address in the allowlist there. Whoever takes over the bot could change these files. They already have the Web Query
+key with admin rights then, so this gives them nothing new. With the full `docker-compose.yml` the bot only reads.
+
 **Panel and script addresses may be in the own network or on this machine.** Game panels (Pterodactyl, Pelican,
 Kinetic) and start scripts often run on the same machine or in the same network, so blocking these addresses would
 break the usual setup. What is refused (since 1.1.2, `hambot/games.py`, `_resolve`): `user:password@`, link-local and

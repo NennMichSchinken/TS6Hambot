@@ -12,7 +12,7 @@ from .common import (
     SAVE_SECONDS, STATUS_SECONDS, WAIT_STATUS_SECONDS, SEARCH_SECONDS, WAIT_WITHOUT_SERVER
 )
 from .permissions import OWNER_GROUP, OWNER_PERMISSIONS, ALWAYS, ROOM_KICK_POWER, PROTECTION_ONLY_BOT, grants_admin
-from .query import allowlist_file, write_allowlist, sender_ip, find_server, patient, new_groups_id, Query, QueryError
+from .query import allowlist_file, behind_router, in_allowlist, update_allowlist, sender_ip, find_server, patient, new_groups_id, Query, QueryError
 from .games import Panel, Script, SetupError, GAME_KINDS, GAMES
 from .helpers import (
     afk_channel, channel_path, channel_ref, BLOCK_CHANNEL, find_channel, icon_value, is_spacer, num, rank_group_name
@@ -97,6 +97,7 @@ class Bot(Bait):
         self.known = None             # {"time", "items", "error"}: everyone who was ever here (Groups → “+”)
         self.known_job = False        # whether the website is fetching the list right now
         self.own_ip = None            # with which address the bot arrives at the TS server (Admin → Connection)
+        self.behind_router = False    # the TS server sees another, public address instead (query.behind_router)
 
     def warn_once(self, key, msg):
         if key not in self.warnings:
@@ -275,6 +276,19 @@ class Bot(Bait):
                         except QueryError:
                             pass  # then it just stays in the channel, invisible and without consequences
 
+    def keep_allowlist(self):
+        """docker-compose.bot.yml: the bot keeps its own address in the TS server's allowlist, or takes it out again."""
+        before = self.s.get("allowlist_ip")
+        if not update_allowlist(self.s, self.own_ip):
+            return
+        if self.s.get("allowlist_ip") != before:
+            try:
+                save_settings(self.s)
+            except OSError as e:
+                log(tr_bot("manage.json could not be saved: {error}", error=e))
+        if self.s.get("allowlist_self") and in_allowlist(self.own_ip):
+            log(tr_bot("The bot wrote its address {own_ip} into the allowlist.", own_ip=self.own_ip))
+
     def check_bot_name(self):
         """
         Sets the general name of the Web Query (bot_name) and checks with whoami whether it really applies. Runs after
@@ -364,10 +378,12 @@ class Bot(Bait):
                     continue
                 log(tr_bot("Connected to the TS server {server}.", server=self.q))
                 self.own_ip = sender_ip(self.q.host, self.q.port)
+                self.behind_router = behind_router(self.own_ip, self.q.host)
                 if allowlist_file():
-                    # docker-compose.bot.yml: the bot keeps its own address in the allowlist (or takes it out again)
-                    if write_allowlist(self.own_ip if self.s.get("allowlist_self") else None) and self.s.get("allowlist_self"):
-                        log(tr_bot("The bot is in the TS server's allowlist with {own_ip}.", own_ip=self.own_ip))
+                    self.keep_allowlist()
+                elif self.behind_router:
+                    log(tr_bot("Against “client is flooding”, add the public address of the bot's network as its own "
+                               "line to query_ip_allowlist.txt of the TS server and restart the TS server."))
                 elif self.own_ip:
                     log(tr_bot("The bot reaches the TS server from address {own_ip}. Against “client is flooding”, "
                                "add this address as its own line to query_ip_allowlist.txt of the TS server and "
@@ -387,9 +403,18 @@ class Bot(Bait):
                     self.short()
             except QueryError as e:
                 if e.code == 524:  # "client is flooding": too many commands
-                    log(tr_bot("The TS server is throttling the bot (error 524: too many requests). Pausing for a "
-                               "minute, then it asks more slowly. The allowlist is faster: add {own_ip} as its own "
-                               "line to query_ip_allowlist.txt of the TS server and restart it.", own_ip=self.own_ip or tr_bot('the bot’s address')))
+                    if allowlist_file():   # docker-compose.bot.yml
+                        log(tr_bot("The TS server is throttling the bot (error 524: too many requests). Pausing for a "
+                                   "minute, then it asks more slowly. Faster: turn on “Bot in the allowlist” under "
+                                   "Admin → Connection, and give the TS server the line shown there."))
+                    elif self.behind_router:
+                        log(tr_bot("The TS server is throttling the bot (error 524: too many requests). Pausing for a "
+                                   "minute, then it asks more slowly. Faster: add the public address of the bot's "
+                                   "network as its own line to query_ip_allowlist.txt of the TS server and restart it."))
+                    else:
+                        log(tr_bot("The TS server is throttling the bot (error 524: too many requests). Pausing for a "
+                                   "minute, then it asks more slowly. The allowlist is faster: add {own_ip} as its own "
+                                   "line to query_ip_allowlist.txt of the TS server and restart it.", own_ip=self.own_ip or tr_bot('the bot’s address')))
                     time.sleep(60)
                 else:
                     log(tr_bot("Error from the TS server: {error}", error=e))

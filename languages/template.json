@@ -499,10 +499,19 @@
     "<b>Allowlist file:</b> the bot keeps <code>query_ip_allowlist.txt</code> current, right now with <code>{ip}</code>.":
                                                         "",
 
+    "<b>Allowlist file:</b> with “Next” the bot writes its address <code>{ip}</code> into <code>query_ip_allowlist.txt</code> and keeps it current.":
+                                                        "",
+
+    "<b>Allowlist file:</b> the bot writes its address into <code>query_ip_allowlist.txt</code> as soon as it is connected, and keeps it current.":
+                                                        "",
+
     "<b>Add this line once</b> under <code>environment:</code>, then restart the TS server. It reads the file again by itself every few seconds.":
                                                         "",
 
     "Started with <code>docker run</code>? Then <code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.":
+                                                        "",
+
+    "Your old allowlist had other addresses in it? Add them to this file too, the README shows how.":
                                                         "",
 
     "I add it myself":                                  "",
@@ -515,7 +524,13 @@
 
     "TS server":                                        "",
 
+    "<b>Put the public address of the bot's network</b> into <code>query_ip_allowlist.txt</code> next to the TS server, as its own line, then restart it. The bot only knows its internal address, the TS server doesn't see that one.":
+                                                        "",
+
     "<b>Put this line</b> into <code>query_ip_allowlist.txt</code> next to the TS server, then restart it:":
+                                                        "",
+
+    "<b>The bot's address</b> goes into <code>query_ip_allowlist.txt</code> next to the TS server. Admin → Connection shows it as soon as the bot is connected.":
                                                         "",
 
     "Nothing to do. The bot works without it, only a bit slower.":
@@ -593,6 +608,10 @@
                                                         "",
 
     "That took too long. Please check again.":          "",
+
+    "The allowlist could not be written. The bot's console says why.":
+                                                        "",
+
     "Website ({name}): allowlist {choice}.":            "",
     "on":                                               "",
     "skipped":                                          "",
@@ -2100,12 +2119,12 @@
     "The bot no longer checks for new versions.":       "",
     "The bot now checks for new versions once a day.":  "",
     "The bot can't write the allowlist here.":          "",
+    "The bot took its address out of the allowlist.":   "",
+    "The bot wrote its address into the allowlist.":    "",
 
-    "The allowlist could not be written. The bot's console says why.":
+    "Turned on. The bot adds its address as soon as it is connected.":
                                                         "",
 
-    "The bot is in the allowlist now.":                 "",
-    "The bot is no longer in the allowlist.":           "",
     "The check for new versions is off.":               "",
     "Checked just now. Try again in a minute.":         "",
     "GitHub not reachable: {error}":                    "",
@@ -2354,6 +2373,9 @@
     "Fingerprint":                                      "",
     "saved · {start}…":                                 "",
     "Bot connects as":                                  "",
+
+    "If the TS server reports “too many requests”: add the public address of the bot's network as its own line to <code>query_ip_allowlist.txt</code> of the TS server and restart it.":
+                                                        "",
 
     "If the TS server reports “too many requests”: add <code>{ip}</code> as its own line to <code>query_ip_allowlist.txt</code> of the TS server and restart it.":
                                                         "",
@@ -2651,6 +2673,11 @@
                                                         "",
 
     "whoami returns no client ID of its own":           "",
+    "manage.json could not be saved: {error}":          "",
+
+    "The bot wrote its address {own_ip} into the allowlist.":
+                                                        "",
+
     "The TS server refuses: {error}":                   "",
 
     "Could not change the Web Query name to “{name}” ({error}).":
@@ -2673,10 +2700,16 @@
     "Connecting to the new address …":                  "",
     "Connected to the TS server {server}.":             "",
 
-    "The bot is in the TS server's allowlist with {own_ip}.":
+    "Against “client is flooding”, add the public address of the bot's network as its own line to query_ip_allowlist.txt of the TS server and restart the TS server.":
                                                         "",
 
     "The bot reaches the TS server from address {own_ip}. Against “client is flooding”, add this address as its own line to query_ip_allowlist.txt of the TS server and restart the TS server.":
+                                                        "",
+
+    "The TS server is throttling the bot (error 524: too many requests). Pausing for a minute, then it asks more slowly. Faster: turn on “Bot in the allowlist” under Admin → Connection, and give the TS server the line shown there.":
+                                                        "",
+
+    "The TS server is throttling the bot (error 524: too many requests). Pausing for a minute, then it asks more slowly. Faster: add the public address of the bot's network as its own line to query_ip_allowlist.txt of the TS server and restart it.":
                                                         "",
 
     "The TS server is throttling the bot (error 524: too many requests). Pausing for a minute, then it asks more slowly. The allowlist is faster: add {own_ip} as its own line to query_ip_allowlist.txt of the TS server and restart it.":

@@ -497,11 +497,20 @@
     "<b>Allowlist file:</b> the bot keeps <code>query_ip_allowlist.txt</code> current, right now with <code>{ip}</code>.":
                                                         "<b>Allowlist-Datei:</b> Der Bot hält <code>query_ip_allowlist.txt</code> aktuell, gerade mit <code>{ip}</code>.",
 
+    "<b>Allowlist file:</b> with “Next” the bot writes its address <code>{ip}</code> into <code>query_ip_allowlist.txt</code> and keeps it current.":
+                                                        "<b>Allowlist-Datei:</b> Mit „Weiter“ schreibt der Bot seine Adresse <code>{ip}</code> in <code>query_ip_allowlist.txt</code> und hält sie aktuell.",
+
+    "<b>Allowlist file:</b> the bot writes its address into <code>query_ip_allowlist.txt</code> as soon as it is connected, and keeps it current.":
+                                                        "<b>Allowlist-Datei:</b> Der Bot schreibt seine Adresse in <code>query_ip_allowlist.txt</code>, sobald er verbunden ist, und hält sie aktuell.",
+
     "<b>Add this line once</b> under <code>environment:</code>, then restart the TS server. It reads the file again by itself every few seconds.":
                                                         "<b>Diese Zeile einmal eintragen</b> unter <code>environment:</code>, dann den TS-Server neu starten. Danach liest er die Datei alle paar Sekunden selbst neu.",
 
     "Started with <code>docker run</code>? Then <code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.":
                                                         "Mit <code>docker run</code> gestartet? Dann <code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.",
+
+    "Your old allowlist had other addresses in it? Add them to this file too, the README shows how.":
+                                                        "Standen in deiner alten Allowlist noch andere Adressen? Trag sie auch in diese Datei ein, die README zeigt, wie.",
 
     "I add it myself":                                  "Ich trage sie selbst ein",
 
@@ -513,8 +522,14 @@
 
     "TS server":                                        "TS-Server",
 
+    "<b>Put the public address of the bot's network</b> into <code>query_ip_allowlist.txt</code> next to the TS server, as its own line, then restart it. The bot only knows its internal address, the TS server doesn't see that one.":
+                                                        "<b>Die öffentliche Adresse vom Netz des Bots</b> als eigene Zeile in die <code>query_ip_allowlist.txt</code> beim TS-Server eintragen, dann neu starten. Der Bot kennt nur seine interne Adresse, die sieht der TS-Server nicht.",
+
     "<b>Put this line</b> into <code>query_ip_allowlist.txt</code> next to the TS server, then restart it:":
                                                         "<b>Diese Zeile</b> in die <code>query_ip_allowlist.txt</code> beim TS-Server eintragen, dann neu starten:",
+
+    "<b>The bot's address</b> goes into <code>query_ip_allowlist.txt</code> next to the TS server. Admin → Connection shows it as soon as the bot is connected.":
+                                                        "<b>Die Adresse des Bots</b> kommt in die <code>query_ip_allowlist.txt</code> beim TS-Server. Sobald der Bot verbunden ist, steht sie unter Verwaltung → Verbindung.",
 
     "Nothing to do. The bot works without it, only a bit slower.":
                                                         "Nichts zu tun. Der Bot läuft auch ohne, nur etwas langsamer.",
@@ -591,6 +606,10 @@
                                                         "Gut, dass du verglichen hast. Der Bot hat den API-Key nicht geschickt. Prüfe die Adresse, vielleicht antwortet ein anderer Server.",
 
     "That took too long. Please check again.":          "Das hat zu lange gedauert. Bitte nochmal prüfen.",
+
+    "The allowlist could not be written. The bot's console says why.":
+                                                        "Die Allowlist ließ sich nicht schreiben. Warum, steht in der Konsole des Bots.",
+
     "Website ({name}): allowlist {choice}.":            "Webseite ({name}): Allowlist {choice}.",
     "on":                                               "an",
     "skipped":                                          "übersprungen",
@@ -2098,12 +2117,12 @@
     "The bot no longer checks for new versions.":       "Der Bot sieht nicht mehr nach neuen Versionen.",
     "The bot now checks for new versions once a day.":  "Der Bot sieht jetzt einmal am Tag nach neuen Versionen.",
     "The bot can't write the allowlist here.":          "Der Bot kann die Allowlist hier nicht schreiben.",
+    "The bot took its address out of the allowlist.":   "Der Bot hat seine Adresse aus der Allowlist genommen.",
+    "The bot wrote its address into the allowlist.":    "Der Bot hat seine Adresse in die Allowlist geschrieben.",
 
-    "The allowlist could not be written. The bot's console says why.":
-                                                        "Die Allowlist ließ sich nicht schreiben. Warum, steht in der Konsole des Bots.",
+    "Turned on. The bot adds its address as soon as it is connected.":
+                                                        "Eingeschaltet. Der Bot trägt seine Adresse ein, sobald er verbunden ist.",
 
-    "The bot is in the allowlist now.":                 "Der Bot steht jetzt in der Allowlist.",
-    "The bot is no longer in the allowlist.":           "Der Bot steht nicht mehr in der Allowlist.",
     "The check for new versions is off.":               "Die Suche nach neuen Versionen ist aus.",
     "Checked just now. Try again in a minute.":         "Gerade erst geprüft. Versuch es in einer Minute noch mal.",
     "GitHub not reachable: {error}":                    "GitHub nicht erreichbar: {error}",
@@ -2352,6 +2371,9 @@
     "Fingerprint":                                      "Fingerabdruck",
     "saved · {start}…":                                 "gemerkt · {start}…",
     "Bot connects as":                                  "Bot kommt an als",
+
+    "If the TS server reports “too many requests”: add the public address of the bot's network as its own line to <code>query_ip_allowlist.txt</code> of the TS server and restart it.":
+                                                        "Meldet der TS-Server „zu viele Anfragen“: Die öffentliche Adresse vom Netz des Bots als eigene Zeile in die <code>query_ip_allowlist.txt</code> des TS-Servers eintragen und ihn neu starten.",
 
     "If the TS server reports “too many requests”: add <code>{ip}</code> as its own line to <code>query_ip_allowlist.txt</code> of the TS server and restart it.":
                                                         "Meldet der TS-Server „zu viele Anfragen“: <code>{ip}</code> als eigene Zeile in <code>query_ip_allowlist.txt</code> des TS-Servers eintragen und ihn neu starten.",
@@ -2649,6 +2671,11 @@
                                                         "Konnte den Namen der Web Query nicht auf „{name}“ ändern ({error}). Nachrichten kommen unter „{old}“.",
 
     "whoami returns no client ID of its own":           "whoami liefert keine eigene Client-ID",
+    "manage.json could not be saved: {error}":          "manage.json ließ sich nicht speichern: {error}",
+
+    "The bot wrote its address {own_ip} into the allowlist.":
+                                                        "Der Bot hat seine Adresse {own_ip} in die Allowlist geschrieben.",
+
     "The TS server refuses: {error}":                   "Der TS-Server lehnt ab: {error}",
 
     "Could not change the Web Query name to “{name}” ({error}).":
@@ -2671,11 +2698,17 @@
     "Connecting to the new address …":                  "Verbindet sich mit der neuen Adresse …",
     "Connected to the TS server {server}.":             "Verbunden mit dem TS-Server {server}.",
 
-    "The bot is in the TS server's allowlist with {own_ip}.":
-                                                        "Der Bot steht mit {own_ip} in der Allowlist des TS-Servers.",
+    "Against “client is flooding”, add the public address of the bot's network as its own line to query_ip_allowlist.txt of the TS server and restart the TS server.":
+                                                        "Gegen „client is flooding“ die öffentliche Adresse vom Netz des Bots als eigene Zeile in die query_ip_allowlist.txt des TS-Servers eintragen und den TS-Server neu starten.",
 
     "The bot reaches the TS server from address {own_ip}. Against “client is flooding”, add this address as its own line to query_ip_allowlist.txt of the TS server and restart the TS server.":
                                                         "Der Bot kommt beim TS-Server mit der Adresse {own_ip} an. Gegen „client is flooding“ diese Adresse als eigene Zeile in query_ip_allowlist.txt des TS-Servers eintragen und den TS-Server neu starten.",
+
+    "The TS server is throttling the bot (error 524: too many requests). Pausing for a minute, then it asks more slowly. Faster: turn on “Bot in the allowlist” under Admin → Connection, and give the TS server the line shown there.":
+                                                        "Der TS-Server bremst den Bot (Fehler 524: zu viele Anfragen). Eine Minute Pause, danach fragt er langsamer. Schneller geht es mit „Bot in der Allowlist“ unter Verwaltung → Verbindung. Der TS-Server braucht dafür die Zeile, die dort steht.",
+
+    "The TS server is throttling the bot (error 524: too many requests). Pausing for a minute, then it asks more slowly. Faster: add the public address of the bot's network as its own line to query_ip_allowlist.txt of the TS server and restart it.":
+                                                        "Der TS-Server bremst den Bot (Fehler 524: zu viele Anfragen). Eine Minute Pause, danach fragt er langsamer. Schneller: Die öffentliche Adresse vom Netz des Bots als eigene Zeile in die query_ip_allowlist.txt des TS-Servers eintragen und ihn neu starten.",
 
     "The TS server is throttling the bot (error 524: too many requests). Pausing for a minute, then it asks more slowly. The allowlist is faster: add {own_ip} as its own line to query_ip_allowlist.txt of the TS server and restart it.":
                                                         "Der TS-Server bremst den Bot (Fehler 524: zu viele Anfragen). Eine Minute Pause, danach fragt er langsamer. Schneller geht es mit der Allowlist: {own_ip} als eigene Zeile in query_ip_allowlist.txt des TS-Servers eintragen und ihn neu starten.",

@@ -25,8 +25,9 @@
 #       external: true
 #
 # TS started with docker run: keep the old container, "docker stop teamspeak && docker rename teamspeak teamspeak-old",
-# then start a new one with your old command plus these options. --volumes-from takes over the TS data, so leave out
-# your old -v for /var/tsserver. Remove teamspeak-old (without -v) only when the new one runs with all your channels:
+# then start a new one with your old command plus these options. If it has a -v for /var/tsserver, keep it and leave out
+# --volumes-from, which takes over the TS data otherwise (then do the same for every later TS update). Remove
+# teamspeak-old (without -v) only when the new one runs with all your channels:
 #
 #   --network teamspeak --volumes-from teamspeak-old
 #   -e TSSERVER_QUERY_HTTPS_ENABLED=1 -e TSSERVER_QUERY_HTTPS_PORT=10443

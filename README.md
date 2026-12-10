@@ -90,8 +90,8 @@ Your TS server stays as it is. The bot joins its Docker network, so the Web Quer
        external: true
    ```
    **TS started with `docker run`:** keep the old container until the new one runs. Rename it, then start a new one
-   with your old command plus these options. `--volumes-from teamspeak-old` takes over the TS data, also if you never
-   used `-v`. So leave out your old `-v` for `/var/tsserver`:
+   with your old command plus these options. Did your old command have a `-v` for `/var/tsserver`? Then keep it and leave
+   out `--volumes-from teamspeak-old`. Without it, `--volumes-from` takes over the TS data:
    ```sh
    docker stop teamspeak && docker rename teamspeak teamspeak-old
    docker run -d --name teamspeak --network teamspeak --volumes-from teamspeak-old \
@@ -103,7 +103,8 @@ Your TS server stays as it is. The bot joins its Docker network, so the Web Quer
      teamspeaksystems/teamspeak6-server:latest
    ```
    Are your channels and users all there? Then remove the old container with `docker rm teamspeak-old`, without `-v`:
-   the data stays, the new container uses it.
+   the data stays, the new container uses it. If you needed `--volumes-from`, do the same steps for every later update of
+   your TS server too: rename, start the new one, check, remove the old one.
 
 The bot connects by itself once your TS server is back. Leave `TS_API_KEY` empty if you'd rather type the key into
 the setup in the browser.
@@ -112,6 +113,13 @@ Optional: the setup asks whether the bot may add itself to the allowlist of your
 For that, the TS server needs one more line, `TSSERVER_QUERY_ALLOW_LIST: /cert/query_ip_allowlist.txt` (with `docker run`
 as `-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt`). If you remove the bot one day, take this line out
 again before you delete the volume `hambot-ts-cert`: without the file the TS server shuts itself down.
+
+The TS server then reads this file instead of its old allowlist. The bot only changes its own line. Add your own
+addresses like this, in `install/docker`:
+
+```sh
+docker compose -f docker-compose.bot.yml exec hambot sh -c 'echo 203.0.113.7 >> /cert/query_ip_allowlist.txt'
+```
 
 ### Pterodactyl / Pelican
 

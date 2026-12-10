@@ -11,7 +11,7 @@ import threading
 
 from ..common import DEFAULT_SETTINGS, event, log, minutes, save_settings, VERSION
 from ..permissions import OWNER_PERMISSIONS
-from ..query import allowlist_file, write_allowlist, address_from_environment, DOCKER_SETS_ADDRESS, docker_name_hint, fingerprint_normal, Query, QueryError, server_fingerprint
+from ..query import allowlist_file, update_allowlist, address_from_environment, DOCKER_SETS_ADDRESS, docker_name_hint, fingerprint_normal, Query, QueryError, server_fingerprint
 from ..helpers import afk_channel, find_channel
 from ..ts_icons import save_icons
 from .. import twitch, update
@@ -33,9 +33,9 @@ def check_address(address, https):
     """
     Address of the TS server: IP or name (e.g. “teamspeak” in Docker, “ts.example.org”). Returns (address, None) or
     (None, error text). Internal addresses always work. If the TS server is on the internet, the API key only goes there
-    encrypted (https with pinned fingerprint).
+    encrypted (https with pinned fingerprint). Docker names may have an underscore (teamspeak_server).
     """
-    if not address or not re.fullmatch(r"[A-Za-z0-9.:-]{1,253}", address):
+    if not address or not re.fullmatch(r"[A-Za-z0-9._:-]{1,253}", address):
         return None, tr("Please enter an IP address or a name, e.g. 172.18.0.5, teamspeak or ts.example.org.")
     try:
         ips = [ipaddress.ip_address(address)]
@@ -438,11 +438,14 @@ class SettingsPages:
         elif part == "allowlist":
             if not allowlist_file():   # only with docker-compose.bot.yml, the bot reaches no allowlist elsewhere
                 return tr("The bot can't write the allowlist here.")
-            on = (raw.get("active") or [""])[0] == "1"
-            if not write_allowlist(self.bot.own_ip if on else None):
-                return tr("The allowlist could not be written. The bot's console says why.")
+            on, before = (raw.get("active") or [""])[0] == "1", s.get("allowlist_self")
             s["allowlist_self"] = on
-            text = tr("The bot is in the allowlist now.") if on else tr("The bot is no longer in the allowlist.")
+            if not update_allowlist(s, self.bot.own_ip):
+                s["allowlist_self"] = before
+                return tr("The allowlist could not be written. The bot's console says why.")
+            text = (tr("The bot took its address out of the allowlist.") if not on
+                    else tr("The bot wrote its address into the allowlist.") if self.bot.own_ip
+                    else tr("Turned on. The bot adds its address as soon as it is connected."))
         elif part == "update_now":
             # Asks GitHub right away instead of waiting for the daily check. Changes no setting.
             if not s["update"].get("check", True) or not update.REPO:

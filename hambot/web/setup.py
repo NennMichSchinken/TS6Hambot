@@ -3,8 +3,8 @@ Setup in 5 or 6 steps (click dummy, approved): welcome (language, password), pre
 certificate), connect (address, port, API key, confirm fingerprint), allowlist (optional, only where the bot isn't in it
 already), features, done.
 
-The state is in manage.json under “setup”: "start" (freshly installed), "connect", "allowlist", "features", "done", empty =
-set up.
+The state is in manage.json under “setup”: "start" (freshly installed), "connect", "allowlist", "features", "done".
+Empty = set up.
 Old installations without the entry only see the setup when address or API key are missing. With docker-compose.bot.yml
 and the key in .env it starts at the first sign-in too, because of the allowlist.
 """
@@ -15,7 +15,7 @@ import time
 from ..common import DATA_FOLDER, event, minutes, save_settings, translate_default_texts
 from ..helpers import find_channel
 from ..certificate import fingerprint_from_file
-from ..query import allowlist_file, write_allowlist, address_from_environment, DOCKER_SETS_ADDRESS, fingerprint_normal, server_fingerprint
+from ..query import allowlist_file, in_allowlist, update_allowlist, address_from_environment, bot_compose, DOCKER_SETS_ADDRESS, fingerprint_normal, server_fingerprint
 from ..i18n import mark, tr
 from .layout import e, icon, li, page, SCRIPT, hidden
 from .settings import check_address
@@ -36,10 +36,6 @@ PLACES = {
 }
 # docker-compose.bot.yml: only the bot, joined to the Docker network of a TS server that already runs
 BOT_COMPOSE_TEXT = mark("Your TS server already runs in Docker, the bot joins it with docker-compose.bot.yml.")
-
-
-def bot_compose():
-    return os.environ.get("HAMBOT_COMPOSE") == "bot"
 
 
 def _where(ic, t):
@@ -87,11 +83,12 @@ class SetupPages:
         The allowlist step only where the bot isn't in the allowlist already: with our docker-compose.yml it is (fixed
         address), on the same machine 127.0.0.1 is in it from the start.
         """
-        place = self.setup_place()
-        return bool(self.bot.own_ip) and (place in ("panel", "extern") or (place == "docker" and bot_compose()))
+        return self.setup_place() in ("panel", "extern") or bot_compose()
 
     def setup_place(self):
         s = self.bot.s
+        if bot_compose():
+            return "docker"   # nothing to choose, the bot is in the Docker network of the TS server
         place = str(s.get("setup_place") or "")
         if place not in PLACES:
             place = "docker" if os.environ.get("HAMBOT_DOCKER") else "same"
@@ -144,7 +141,7 @@ class SetupPages:
             f"<button class='place{' on' if k == place else ''}' name=place value={k}><span class=sym>{li(ic)}</span>"
             f"<span><b>{tr(t)}</b><small>{tr(BOT_COMPOSE_TEXT if k == 'docker' and bot_compose() else s)}</small></span>"
             f"<span class=radio></span></button>"
-            for k, (ic, t, s, _) in PLACES.items())
+            for k, (ic, t, s, _) in PLACES.items() if k == "docker" or not bot_compose())
         folder = cert_folder()
         present = os.path.exists(os.path.join(folder, "query.pem")) and os.path.exists(os.path.join(folder, "query-key.pem"))
 
@@ -165,12 +162,15 @@ class SetupPages:
         start = f"--query-https-enable --query-https-certificate {folder}/query.pem --query-https-private-key {folder}/query-key.pem"
         if place == "docker" and bot_compose():
             ready = os.path.exists(str(os.environ.get("HAMBOT_TS_CERT") or ""))
+            # Without a key in .env the TS server makes its own one, it comes from its console into the next step.
+            key_line = ([f'  TSSERVER_QUERY_ADMIN_API_KEY: "{tr("the same key as TS_API_KEY in the bot’s .env")}"']
+                        if str(os.environ.get("HAMBOT_TS_API_KEY") or "").strip() else [])
             snippet = "\n".join(["environment:",
                                  '  TSSERVER_QUERY_HTTPS_ENABLED: "1"',
                                  f'  TSSERVER_QUERY_HTTPS_PORT: "{int(self.bot.s.get("webquery_port") or 10443)}"',
                                  "  TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem",
                                  "  TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem",
-                                 f'  TSSERVER_QUERY_ADMIN_API_KEY: "{tr("the same key as TS_API_KEY in the bot’s .env")}"',
+                                 *key_line,
                                  "volumes:",
                                  "  - hambot-ts-cert:/cert:ro"])
             steps = (f"<li class='{'completed' if ready else ''}'>{where('code', 'docker-compose.bot.yml')}"
@@ -223,7 +223,7 @@ class SetupPages:
                   f"{tr('Each step says where it belongs. None of it goes into the bot’s console.')}</small></div>"
                   f"<ol class=steps-ts>{steps}</ol></form>")
         footer = (f"<span class=dim>{tr('The bot checks in the next step whether everything fits.')}</span>"
-                f"<form method=post action=/setup>{hidden(op='proceed')}"
+                f"<form method=post action=/setup>{hidden(op='proceed', step=2)}"
                 f"<button class='btn primary'>{tr('Next')}{li('right')}</button></form>")
         return (tr("Where does your TS server run?"),
                 tr("The bot talks to it through the Web Query. Pick where it runs and you only see your steps."),
@@ -235,13 +235,13 @@ class SetupPages:
         entered = bool(str(s.get("api_key") or "").strip()) and bool(str(s.get("ts_address") or "").strip())
         is_open = session.get("setup_fp")
         title = tr("Connect to the TS server")
-        back = (f"<form method=post action=/setup>{hidden(op='back')}"
+        back = (f"<form method=post action=/setup>{hidden(op='back', step=3)}"
                    f"<button class='btn quiet'>{tr('Back')}</button></form>")
         if entered and v["connected"]:
             content = (f"<p class=ok-box>{li('tick')}<span>"
                       + tr("<b>Connected to {address}</b>, encrypted, fingerprint saved.", address=e(v["address"]))
                       + "</span></p>")
-            footer = (back + f"<form method=post action=/setup>{hidden(op='proceed')}"
+            footer = (back + f"<form method=post action=/setup>{hidden(op='proceed', step=3)}"
                     f"<button class='btn primary'>{tr('Next')}{li('right')}</button></form>")
             return title, tr("The bot is connected."), content, footer
         if is_open:
@@ -267,13 +267,13 @@ class SetupPages:
         fixed = address_from_environment()
         if fixed:
             note = tr(DOCKER_SETS_ADDRESS)
-        lock = " readonly" if fixed else ""
+        lock, lock_port = " readonly" if fixed else "", " readonly" if fixed and fixed[1] else ""
         has_key = bool(str(s.get("api_key") or "").strip())
         key_attr = f" placeholder='{tr('already set')}'" if has_key else " required"
         content = (f"<form method=post action=/setup id=ew-form>{hidden(op='check')}<div class=fields>"
                   f"<label class=field><span>{tr('Address')}</span><input type=text name=address maxlength=253 required{lock} value='{e(address)}' "
                   f"placeholder='{'172.18.0.5' if place == 'panel' else 'teamspeak' if place == 'docker' else 'ts.example.org'}'><small>{note}</small></label>"
-                  f"<label class=field><span>{tr('Web Query port')}</span><input type=number name=port min=1 max=65535 required{lock} "
+                  f"<label class=field><span>{tr('Web Query port')}</span><input type=number name=port min=1 max=65535 required{lock_port} "
                   f"value='{e(s.get('webquery_port') or 10443)}'><small>{tr('Usually 10443 for https.')}</small></label></div>"
                   f"<label class=field><span>API-Key</span><input type=password name=api_key maxlength=300 autocomplete=off{key_attr}>"
                   f"<small>{tr('Secret like a password. Don’t show it in chats or screenshots.')}</small></label></form>")
@@ -294,15 +294,21 @@ class SetupPages:
                        ("skip", "clock", mark("Skip"),
                         mark("The bot waits a bit between commands, e.g. the trap reacts slower. You can turn it on later "
                              "under Admin → Connection."))]
-            steps = (f"<li class=completed>{_where('code', 'hambot-ts-cert')}"
-                     + tr("<b>Allowlist file:</b> the bot keeps <code>query_ip_allowlist.txt</code> current, right now "
-                          "with <code>{ip}</code>.", ip=e(own))
+            written = in_allowlist(own)
+            steps = (f"<li class='{'completed' if written else ''}'>{_where('code', 'hambot-ts-cert')}"
+                     + (tr("<b>Allowlist file:</b> the bot keeps <code>query_ip_allowlist.txt</code> current, right now "
+                           "with <code>{ip}</code>.", ip=e(own)) if written else
+                        tr("<b>Allowlist file:</b> with “Next” the bot writes its address <code>{ip}</code> into "
+                           "<code>query_ip_allowlist.txt</code> and keeps it current.", ip=e(own)) if own else
+                        tr("<b>Allowlist file:</b> the bot writes its address into <code>query_ip_allowlist.txt</code> "
+                           "as soon as it is connected, and keeps it current."))
                      + f"</li><li>{_where('code', tr('Compose file of your TS server'))}"
                      + tr("<b>Add this line once</b> under <code>environment:</code>, then restart the TS server. It "
                           "reads the file again by itself every few seconds.")
                      + _code("TSSERVER_QUERY_ALLOW_LIST: /cert/query_ip_allowlist.txt") + "<small>"
                      + tr("Started with <code>docker run</code>? Then "
-                          "<code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.")
+                          "<code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.") + " "
+                     + tr("Your old allowlist had other addresses in it? Add them to this file too, the README shows how.")
                      + "</small></li>")
         else:
             choices = [("add", "tick", mark("I add it myself"),
@@ -311,8 +317,14 @@ class SetupPages:
                         mark("The bot waits a bit between commands. You can do it later, Admin → Connection shows the "
                              "address."))]
             steps = (f"<li>{_where('server', tr('TS server'))}"
-                     + tr("<b>Put this line</b> into <code>query_ip_allowlist.txt</code> next to the TS server, then "
-                          "restart it:") + _code(own) + "</li>")
+                     + (tr("<b>Put the public address of the bot's network</b> into <code>query_ip_allowlist.txt</code> "
+                           "next to the TS server, as its own line, then restart it. The bot only knows its internal "
+                           "address, the TS server doesn't see that one.") if self.bot.behind_router else
+                        tr("<b>Put this line</b> into <code>query_ip_allowlist.txt</code> next to the TS server, then "
+                           "restart it:") + _code(own) if own else
+                        tr("<b>The bot's address</b> goes into <code>query_ip_allowlist.txt</code> next to the TS "
+                           "server. Admin → Connection shows it as soon as the bot is connected."))
+                     + "</li>")
         cards = "".join(
             f"<button class='place{' on' if (k == 'add') == add else ''}' name=allow value={k}><span class=sym>{li(ic)}</span>"
             f"<span><b>{tr(t)}</b><small>{tr(note)}</small></span><span class=radio></span></button>"
@@ -320,8 +332,8 @@ class SetupPages:
         content = (f"<form method=post action=/setup>{hidden(op='allow')}<div class=places>{cards}</div></form>"
                    + (f"<div class=guide><ol class=steps-ts>{steps}</ol></div>" if add else
                       f"<p class=muted>{tr('Nothing to do. The bot works without it, only a bit slower.')}</p>"))
-        footer = (f"<form method=post action=/setup>{hidden(op='back')}<button class='btn quiet'>{tr('Back')}</button></form>"
-                  f"<form method=post action=/setup>{hidden(op='proceed')}"
+        footer = (f"<form method=post action=/setup>{hidden(op='back', step=4)}<button class='btn quiet'>{tr('Back')}</button></form>"
+                  f"<form method=post action=/setup>{hidden(op='proceed', step=4)}"
                   f"<button class='btn primary'>{tr('Next')}{li('right')}</button></form>")
         return (tr("Add the bot to the allowlist?"),
                 tr("The TS server slows down addresses that send many commands. With the allowlist the bot reacts "
@@ -369,7 +381,7 @@ class SetupPages:
                           toggle("rooms", rm.get("active"), tr("Own rooms")))
                   + line(tr("Ranks by online time"), tr("Has its own assistant."), f"<span class=pill>{tr('later')}</span>")
                   + "</div></form>")
-        footer = (f"<form method=post action=/setup>{hidden(op='back')}<button class='btn quiet'>{tr('Back')}</button></form>"
+        footer = (f"<form method=post action=/setup>{hidden(op='back', step=5)}<button class='btn quiet'>{tr('Back')}</button></form>"
                 f"<button class='btn primary' form=ew-form>{tr('Save and continue')}{li('right')}</button>")
         return (tr("What should the bot do?"), tr("The main features. You can change everything later under Bot → "
                                                    "Features."),
@@ -400,6 +412,8 @@ class SetupPages:
         if step is None:
             return ""
         op = form.get("op", "")
+        if form.get("step") not in (None, "", str(step)):
+            return ""   # sent twice or from an older tab: the setup is already at another step
 
         def to_set(snapshot):
             s["setup"] = snapshot
@@ -499,13 +513,14 @@ class SetupPages:
                 save_settings(s)
                 return ""
             if op == "proceed":
-                s["allowlist_self"] = s.get("allowlist_self") is not False
-                if allowlist_file():
-                    write_allowlist(self.bot.own_ip if s["allowlist_self"] else None)
+                before, s["allowlist_self"] = s.get("allowlist_self"), s.get("allowlist_self") is not False
+                if allowlist_file() and not update_allowlist(s, self.bot.own_ip):
+                    s["allowlist_self"] = before
+                    return tr("The allowlist could not be written. The bot's console says why.")
                 event(tr("Website ({name}): allowlist {choice}.", name=self.account["name"],
                          choice=tr("on") if s["allowlist_self"] else tr("skipped")))
                 to_set("features")
-                return tr("Connected. Now the features.")
+                return ""
         if step == 5:
             if op == "back":
                 to_set("allowlist" if self.allowlist_step_needed() else "connect")

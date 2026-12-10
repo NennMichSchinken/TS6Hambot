@@ -5,11 +5,13 @@ import contextlib
 import hashlib
 import hmac
 import http.client
+import ipaddress
 import json
 import os
 import re
 import socket
 import ssl
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -72,55 +74,91 @@ def address_from_environment():
     return host, (int(port) if port.isdigit() else None)
 
 
+def bot_compose():
+    """Only the bot runs in Docker, next to a TS server that was there before (docker-compose.bot.yml)."""
+    return os.environ.get("HAMBOT_COMPOSE") == "bot"
+
+
 def allowlist_file():
     """
     docker-compose.bot.yml: the allowlist lies next to the certificate in the volume hambot-ts-cert, the TS server reads
     it from there (TSSERVER_QUERY_ALLOW_LIST). "" outside that setup.
     """
     cert = str(os.environ.get("HAMBOT_TS_CERT") or "").strip()
-    if os.environ.get("HAMBOT_COMPOSE") != "bot" or not cert:
+    if not bot_compose() or not cert:
         return ""
     return os.path.join(os.path.dirname(cert), "query_ip_allowlist.txt")
 
 
-def write_allowlist(ip):
+def _ip_text(value):
+    """The address in its one spelling, "" if it isn't a single address."""
+    try:
+        return str(ipaddress.ip_address(str(value or "").strip()))
+    except ValueError:
+        return ""
+
+
+def _allowlist_lines(path):
+    # Other people edit this file too: a byte that isn't UTF-8 (e.g. an umlaut from an old editor) stays as it is.
+    try:
+        with open(path, encoding="utf-8", errors="surrogateescape") as f:
+            return f.read().splitlines()
+    except FileNotFoundError:
+        return None
+
+
+def in_allowlist(ip):
+    """True if the address is in allowlist_file() right now."""
+    path, ip = allowlist_file(), _ip_text(ip)
+    try:
+        return bool(path and ip) and ip in [_ip_text(line) for line in _allowlist_lines(path) or []]
+    except OSError:
+        return False
+
+
+ALLOWLIST_LOCK = threading.Lock()   # the main loop and the website both write the file
+
+
+def update_allowlist(settings, ip):
     """
-    Writes this machine and the bot's own address (or None: only this machine) into allowlist_file(). TeamSpeak reads
-    the file again every few seconds, so after an update with a new container address it is right again by itself.
-    True if the file is up to date.
+    Puts the bot's own address into allowlist_file() or takes it out again, as settings["allowlist_self"] says. All
+    other lines stay: they belong to somebody else. TeamSpeak reads the file again every few seconds, so after an
+    update with a new container address it is right again by itself. Remembers the address in
+    settings["allowlist_ip"], saving the settings is up to the caller. False only if the file can't be written.
     """
-    import ipaddress
     path = allowlist_file()
     if not path:
         return False
-    lines = ["127.0.0.1", "::1"]
-    try:
-        if ip:
-            lines.append(str(ipaddress.ip_address(str(ip))))
-    except ValueError:
-        pass
-    text = "\n".join(lines) + "\n"
-    try:
-        with open(path, encoding="utf-8") as f:
-            if f.read() == text:
-                return True
-    except OSError:
-        pass
-    new = path + ".new"
-    try:
-        # The TS server runs as another user and has to read it: 0644, like the certificate. Swapped in one go, so it
-        # never reads half a file.
-        fd = os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
-            f.flush()
-            os.fsync(f.fileno())
-        os.chmod(new, 0o644)
-        os.replace(new, path)
-        return True
-    except OSError as err:
-        log(tr_bot("Allowlist {path} not written: {error}", path=path, error=err))
-        return False
+    with ALLOWLIST_LOCK:
+        wanted, ip, old = settings.get("allowlist_self"), _ip_text(ip), _ip_text(settings.get("allowlist_ip"))
+        new = ""
+        try:
+            lines = _allowlist_lines(path)
+            if lines is not None and (wanted is None or (wanted and not ip)):
+                return True   # nobody decided yet, or the address is only known once the bot is connected
+            before = lines
+            mine = {a for a in (old, ip) if a} - {"127.0.0.1", "::1"}
+            lines = [line for line in (["127.0.0.1", "::1"] if lines is None else lines) if _ip_text(line) not in mine]
+            if wanted and ip and ip not in [_ip_text(line) for line in lines]:
+                lines.append(ip)
+            if lines != before:
+                # Swapped in one go, so the TS server never reads half a file. It runs as another user and has to read
+                # it: 0644, like the certificate.
+                fd, new = tempfile.mkstemp(dir=os.path.dirname(path), prefix="query_ip_allowlist.", suffix=".new")
+                with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape", newline="\n") as f:
+                    f.write("".join(f"{line}\n" for line in lines))
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.chmod(new, 0o644)
+                os.replace(new, path)
+            settings["allowlist_ip"] = ip if wanted else ""
+            return True
+        except OSError as err:
+            if new:
+                with contextlib.suppress(OSError):
+                    os.unlink(new)
+            log(tr_bot("Allowlist {path} not written: {error}", path=path, error=err))
+            return False
 
 
 class _OwnNetworkConnection(http.client.HTTPConnection):
@@ -338,6 +376,20 @@ def sender_ip(host, port):
             return s.getsockname()[0]
     except (OSError, ValueError):
         return None
+
+
+def behind_router(own, host):
+    """
+    True if the TS server is on the internet but the bot's own address is an internal one: then the server sees the
+    public address of the bot's network, and the internal one is useless in its allowlist.
+    """
+    try:
+        if ipaddress.ip_address(str(own)).is_global:
+            return False
+        ips = {ipaddress.ip_address(a[4][0].split("%")[0]) for a in socket.getaddrinfo(str(host).strip("[]"), None)}
+    except (OSError, ValueError, UnicodeError):
+        return False
+    return bool(ips) and all(ip.is_global for ip in ips)
 
 
 def own_ip():
