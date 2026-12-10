@@ -108,6 +108,11 @@ Your TS server stays as it is. The bot joins its Docker network, so the Web Quer
 The bot connects by itself once your TS server is back. Leave `TS_API_KEY` empty if you'd rather type the key into
 the setup in the browser.
 
+Optional: the setup asks whether the bot may add itself to the allowlist of your TS server, then it isn't slowed down.
+For that, the TS server needs one more line, `TSSERVER_QUERY_ALLOW_LIST: /cert/query_ip_allowlist.txt` (with `docker run`
+as `-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt`). If you remove the bot one day, take this line out
+again before you delete the volume `hambot-ts-cert`: without the file the TS server shuts itself down.
+
 ### Pterodactyl / Pelican
 
 1. Import `install/pterodactyl/egg-ts6hambot.json` as an egg.

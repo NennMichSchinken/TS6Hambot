@@ -12,7 +12,7 @@ from .common import (
     SAVE_SECONDS, STATUS_SECONDS, WAIT_STATUS_SECONDS, SEARCH_SECONDS, WAIT_WITHOUT_SERVER
 )
 from .permissions import OWNER_GROUP, OWNER_PERMISSIONS, ALWAYS, ROOM_KICK_POWER, PROTECTION_ONLY_BOT, grants_admin
-from .query import sender_ip, find_server, patient, new_groups_id, Query, QueryError
+from .query import allowlist_file, write_allowlist, sender_ip, find_server, patient, new_groups_id, Query, QueryError
 from .games import Panel, Script, SetupError, GAME_KINDS, GAMES
 from .helpers import (
     afk_channel, channel_path, channel_ref, BLOCK_CHANNEL, find_channel, icon_value, is_spacer, num, rank_group_name
@@ -364,7 +364,11 @@ class Bot(Bait):
                     continue
                 log(tr_bot("Connected to the TS server {server}.", server=self.q))
                 self.own_ip = sender_ip(self.q.host, self.q.port)
-                if self.own_ip:
+                if allowlist_file():
+                    # docker-compose.bot.yml: the bot keeps its own address in the allowlist (or takes it out again)
+                    if write_allowlist(self.own_ip if self.s.get("allowlist_self") else None) and self.s.get("allowlist_self"):
+                        log(tr_bot("The bot is in the TS server's allowlist with {own_ip}.", own_ip=self.own_ip))
+                elif self.own_ip:
                     log(tr_bot("The bot reaches the TS server from address {own_ip}. Against “client is flooding”, "
                                "add this address as its own line to query_ip_allowlist.txt of the TS server and "
                                "restart the TS server.", own_ip=self.own_ip))

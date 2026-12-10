@@ -72,6 +72,57 @@ def address_from_environment():
     return host, (int(port) if port.isdigit() else None)
 
 
+def allowlist_file():
+    """
+    docker-compose.bot.yml: the allowlist lies next to the certificate in the volume hambot-ts-cert, the TS server reads
+    it from there (TSSERVER_QUERY_ALLOW_LIST). "" outside that setup.
+    """
+    cert = str(os.environ.get("HAMBOT_TS_CERT") or "").strip()
+    if os.environ.get("HAMBOT_COMPOSE") != "bot" or not cert:
+        return ""
+    return os.path.join(os.path.dirname(cert), "query_ip_allowlist.txt")
+
+
+def write_allowlist(ip):
+    """
+    Writes this machine and the bot's own address (or None: only this machine) into allowlist_file(). TeamSpeak reads
+    the file again every few seconds, so after an update with a new container address it is right again by itself.
+    True if the file is up to date.
+    """
+    import ipaddress
+    path = allowlist_file()
+    if not path:
+        return False
+    lines = ["127.0.0.1", "::1"]
+    try:
+        if ip:
+            lines.append(str(ipaddress.ip_address(str(ip))))
+    except ValueError:
+        pass
+    text = "\n".join(lines) + "\n"
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == text:
+                return True
+    except OSError:
+        pass
+    new = path + ".new"
+    try:
+        # The TS server runs as another user and has to read it: 0644, like the certificate. Swapped in one go, so it
+        # never reads half a file.
+        fd = os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(new, 0o644)
+        os.replace(new, path)
+        return True
+    except OSError as err:
+        log(tr_bot("Allowlist {path} not written: {error}", path=path, error=err))
+        return False
+
+
 class _OwnNetworkConnection(http.client.HTTPConnection):
     """
     Unencrypted connection only into the own network. The name is resolved here and the connection goes to exactly one

@@ -754,7 +754,7 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
         if self.is_admin():
             step = self.setup_step()
             if step:
-                return self.setup_page(step, notice, session)   # setup in 5 steps, own page
+                return self.setup_page(step, notice, session)   # setup, own page
         # After a one-time code (friends too) set an own password first.
         setup = (1, self.first_password_form()) if self.account.get("new_password") else None
         if setup:

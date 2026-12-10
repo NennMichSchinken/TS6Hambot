@@ -93,9 +93,12 @@ def ts_cert(folder="", new=False):
     # the TS server, so the server does not take it for spam. 127.0.0.1 and ::1 are usually already there.
     allowed = str(os.environ.get("HAMBOT_ALLOWLIST") or "").split()
     items = os.path.join(folder, "query_ip_allowlist.txt")
-    if allowed and not os.path.exists(items):
+    # docker-compose.bot.yml has no fixed address: the file starts with this machine only, the bot adds itself later if
+    # you want that (query.write_allowlist). It has to be there from the start: a TS server whose
+    # TSSERVER_QUERY_ALLOW_LIST points to a missing file shuts itself down after a few seconds.
+    if (allowed or os.environ.get("HAMBOT_COMPOSE") == "bot") and not os.path.exists(items):
         write(items, "".join(f"{ip}\n" for ip in ["127.0.0.1", "::1"] + allowed))
-        console(f"  Allowlist:    {items} ({', '.join(allowed)})")
+        console(f"  Allowlist:    {items} ({', '.join(allowed or ['127.0.0.1'])})")
     console("  " + tr_bot("Certificate:  {path}", path=cert))
     console(tr_bot("  Key:          {key}", key=keyname))
     console("  " + tr_bot("Fingerprint (SHA-256): {fp}", fp=fingerprint_from_file(cert)))

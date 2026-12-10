@@ -1273,7 +1273,7 @@ a.cnt.click:hover{color:var(--text);border-color:var(--line2)}
 .login a.btn.wide{justify-content:center}
 .code-field{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.12em;max-width:160px}
 
-/* Setup in 5 steps: the steps on the left, on the right a card with head, content and buttons at the bottom */
+/* Setup: the steps on the left, on the right a card with head, content and buttons at the bottom */
 .ew{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-left,0px)) 64px;
 display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
 .ew-page{position:sticky;top:24px;display:flex;flex-direction:column;gap:16px}
@@ -1331,6 +1331,8 @@ display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:star
 .ew-steps .n{margin:0}
 .ew-prog{display:block;width:100%;max-width:240px;margin:8px 0 4px}.ew-prog>i{width:20%}.ew-prog.s2>i{width:40%}.ew-prog.s3>i{width:60%}
 .ew-prog.s4>i{width:80%}.ew-prog.s5>i{width:100%}
+.ew-prog.six>i{width:16.7%}.ew-prog.six.s2>i{width:33.3%}.ew-prog.six.s3>i{width:50%}.ew-prog.six.s4>i{width:66.7%}
+.ew-prog.six.s5>i{width:83.3%}.ew-prog.six.s6>i{width:100%}
 .ew-content>form:not(.panel){display:flex;flex-direction:column;gap:16px}
 /* Choice-dependent areas in entries (data-at): the line above the first entry stays */
 .entries>div:not(.entry):not(.rows-head)>.entry:first-child{border-top:1px solid var(--line)}

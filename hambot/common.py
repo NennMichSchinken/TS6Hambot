@@ -48,6 +48,8 @@ DEFAULT_SETTINGS = {
     "webquery_port": 10080,
     "webquery_https": True,          # Web Query encrypted; the TS server needs "webquery_https": true for that
     "webquery_fingerprint": "",    # SHA-256 of the Web Query certificate, shown in the console of the TS server
+    "allowlist_self": None,        # docker-compose.bot.yml: the bot keeps its address in the TS server's allowlist
+                                   # (query.write_allowlist). None = not asked yet, the setup asks.
     "api_key": "",
     "server_id": 1,
     "bot_group": "Bot",

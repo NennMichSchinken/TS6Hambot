@@ -11,7 +11,7 @@ import threading
 
 from ..common import DEFAULT_SETTINGS, event, log, minutes, save_settings, VERSION
 from ..permissions import OWNER_PERMISSIONS
-from ..query import address_from_environment, DOCKER_SETS_ADDRESS, docker_name_hint, fingerprint_normal, Query, QueryError, server_fingerprint
+from ..query import allowlist_file, write_allowlist, address_from_environment, DOCKER_SETS_ADDRESS, docker_name_hint, fingerprint_normal, Query, QueryError, server_fingerprint
 from ..helpers import afk_channel, find_channel
 from ..ts_icons import save_icons
 from .. import twitch, update
@@ -435,6 +435,14 @@ class SettingsPages:
                 threading.Thread(target=update.look_up, daemon=True).start()
             text = tr("The bot now checks for new versions once a day.") if on else tr("The bot no longer checks for new "
                                                                                                "versions.")
+        elif part == "allowlist":
+            if not allowlist_file():   # only with docker-compose.bot.yml, the bot reaches no allowlist elsewhere
+                return tr("The bot can't write the allowlist here.")
+            on = (raw.get("active") or [""])[0] == "1"
+            if not write_allowlist(self.bot.own_ip if on else None):
+                return tr("The allowlist could not be written. The bot's console says why.")
+            s["allowlist_self"] = on
+            text = tr("The bot is in the allowlist now.") if on else tr("The bot is no longer in the allowlist.")
         elif part == "update_now":
             # Asks GitHub right away instead of waiting for the daily check. Changes no setting.
             if not s["update"].get("check", True) or not update.REPO:

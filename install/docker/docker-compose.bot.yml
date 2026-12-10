@@ -44,6 +44,8 @@ services:
       dockerfile: install/docker/Dockerfile
     image: ts6hambot
     command: ["python", "/app/start.py", "ts-cert", "/cert"]
+    environment:
+      HAMBOT_COMPOSE: bot   # also creates query_ip_allowlist.txt, the TS server needs the file if you turn on the allowlist
     volumes:
       - ts-cert:/cert
     network_mode: none
@@ -74,7 +76,7 @@ services:
       HAMBOT_ADDRESS: ${HAMBOT_ADDRESS:-}
     volumes:
       - hambot-data:/data
-      - ts-cert:/cert:ro
+      - ts-cert:/cert             # writable: the bot keeps its address in query_ip_allowlist.txt, if you turn that on
     networks:
       - teamspeak
     cap_drop: [ALL]

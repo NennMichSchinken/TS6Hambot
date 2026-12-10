@@ -25,6 +25,8 @@ bottom of the menu.
   in Docker. The bot joins its Docker network, creates the certificate for the Web Query, and your TS server only needs
   a few lines in its compose file or a few options for `docker run`. The setup in the browser shows them and says
   what to do when the bot can't find your TS container.
+- The setup has its own step for the allowlist, so the TS server doesn't slow the bot down. You can skip it. With Docker,
+  only the bot, the bot adds itself and stays in it after updates, with a switch under Admin → Connection.
 
 ### Improved
 - The menu floats beside the page with a glass look and can be folded to icons with the round arrow on its edge.

@@ -108,6 +108,12 @@ Dein TS-Server bleibt, wie er ist. Der Bot kommt in sein Docker-Netz, die Web Qu
 Sobald dein TS-Server wieder läuft, verbindet sich der Bot von selbst. `TS_API_KEY` kannst du leer lassen, dann
 trägst du den Key in der Einrichtung im Browser ein.
 
+Wenn du willst: Die Einrichtung fragt, ob sich der Bot in die Allowlist deines TS-Servers eintragen darf, dann wird er
+nicht gebremst. Dafür braucht der TS-Server noch eine Zeile, `TSSERVER_QUERY_ALLOW_LIST: /cert/query_ip_allowlist.txt`
+(bei `docker run` als `-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt`). Willst du den Bot irgendwann wieder
+entfernen, nimm diese Zeile heraus, bevor du das Volume `hambot-ts-cert` löschst: Ohne die Datei schaltet sich der
+TS-Server selbst ab.
+
 ### Pterodactyl / Pelican
 
 1. `install/pterodactyl/egg-ts6hambot.json` als Egg importieren.

@@ -331,6 +331,7 @@
     "Waiting for the setup in the browser …":           "Warte auf die Einrichtung im Browser …",
     "Bot stopped.":                                     "Bot beendet.",
     "Signature does not match":                         "Signatur stimmt nicht",
+    "Allowlist":                                        "Allowlist",
     "Connect":                                          "Verbinden",
     "Prepare TS server":                                "TS-Server vorbereiten",
     "Welcome":                                          "Willkommen",
@@ -353,7 +354,7 @@
 
     "Almost done: {n} steps left":                      "Fast geschafft: noch {n} Schritte",
     "Last step":                                        "Letzter Schritt",
-    "Step {n} of 5":                                    "Schritt {n} von 5",
+    "Step {n} of {total}":                              "Schritt {n} von {total}",
     "Setup":                                            "Einrichtung",
     "Language":                                         "Sprache",
 
@@ -450,9 +451,6 @@
     "<b>Connected to {address}</b>, encrypted, fingerprint saved.":
                                                         "<b>Verbunden mit {address}</b>, verschlüsselt, Fingerabdruck gemerkt.",
 
-    "<b>Add it to the allowlist.</b> Otherwise the bot asks at most once per second. Put this line into the TS server's <code>query_ip_allowlist.txt</code>, then restart it:":
-                                                        "<b>Noch auf die Allowlist setzen.</b> Sonst fragt der Bot höchstens einmal pro Sekunde. Diese Zeile in <code>query_ip_allowlist.txt</code> des TS-Servers, dann neu starten:",
-
     "The bot is connected.":                            "Der Bot ist verbunden.",
     "The TS server shows this fingerprint":             "Der TS-Server zeigt diesen Fingerabdruck",
 
@@ -486,6 +484,46 @@
                                                         "Adresse und Port sind schon eingetragen, es fehlt nur der API-Key.",
 
     "The bot checks everything before it saves.":       "Der Bot prüft alles, bevor er etwas speichert.",
+    "Let the bot add itself":                           "Bot trägt sich selbst ein",
+
+    "The bot writes its address into the volume <code>hambot-ts-cert</code> and keeps it current after updates. Recommended.":
+                                                        "Der Bot schreibt seine Adresse ins Volume <code>hambot-ts-cert</code> und hält sie auch nach Updates aktuell. Empfohlen.",
+
+    "Skip":                                             "Überspringen",
+
+    "The bot waits a bit between commands, e.g. the trap reacts slower. You can turn it on later under Admin → Connection.":
+                                                        "Der Bot wartet etwas zwischen den Befehlen, z. B. reagiert die Falle langsamer. Später einschalten geht unter Verwaltung → Verbindung.",
+
+    "<b>Allowlist file:</b> the bot keeps <code>query_ip_allowlist.txt</code> current, right now with <code>{ip}</code>.":
+                                                        "<b>Allowlist-Datei:</b> Der Bot hält <code>query_ip_allowlist.txt</code> aktuell, gerade mit <code>{ip}</code>.",
+
+    "<b>Add this line once</b> under <code>environment:</code>, then restart the TS server. It reads the file again by itself every few seconds.":
+                                                        "<b>Diese Zeile einmal eintragen</b> unter <code>environment:</code>, dann den TS-Server neu starten. Danach liest er die Datei alle paar Sekunden selbst neu.",
+
+    "Started with <code>docker run</code>? Then <code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.":
+                                                        "Mit <code>docker run</code> gestartet? Dann <code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.",
+
+    "I add it myself":                                  "Ich trage sie selbst ein",
+
+    "Put the bot's address into the TS server's allowlist, see below.":
+                                                        "Die Adresse des Bots in die Allowlist des TS-Servers eintragen, siehe unten.",
+
+    "The bot waits a bit between commands. You can do it later, Admin → Connection shows the address.":
+                                                        "Der Bot wartet etwas zwischen den Befehlen. Du kannst das später nachholen, die Adresse steht unter Verwaltung → Verbindung.",
+
+    "TS server":                                        "TS-Server",
+
+    "<b>Put this line</b> into <code>query_ip_allowlist.txt</code> next to the TS server, then restart it:":
+                                                        "<b>Diese Zeile</b> in die <code>query_ip_allowlist.txt</code> beim TS-Server eintragen, dann neu starten:",
+
+    "Nothing to do. The bot works without it, only a bit slower.":
+                                                        "Nichts zu tun. Der Bot läuft auch ohne, nur etwas langsamer.",
+
+    "Add the bot to the allowlist?":                    "Den Bot von der Bremse ausnehmen?",
+
+    "The TS server slows down addresses that send many commands. With the allowlist the bot reacts faster. Optional.":
+                                                        "Der TS-Server bremst Adressen, die viele Befehle schicken. Mit der Allowlist reagiert der Bot schneller. Freiwillig.",
+
     "Please choose":                                    "Bitte wählen",
     "{n} minutes":                                      "{n} Minuten",
     "Hi {name}, great to have you here!":               "Hallo {name}, schön, dass du da bist!",
@@ -553,6 +591,9 @@
                                                         "Gut, dass du verglichen hast. Der Bot hat den API-Key nicht geschickt. Prüfe die Adresse, vielleicht antwortet ein anderer Server.",
 
     "That took too long. Please check again.":          "Das hat zu lange gedauert. Bitte nochmal prüfen.",
+    "Website ({name}): allowlist {choice}.":            "Webseite ({name}): Allowlist {choice}.",
+    "on":                                               "an",
+    "skipped":                                          "übersprungen",
     "Website ({name}): setup, features saved.":         "Webseite ({name}): Einrichtung, Funktionen gespeichert.",
     "Saved.":                                           "Gespeichert.",
     "All set. Have fun!":                               "Eingerichtet. Viel Spaß!"
@@ -1205,11 +1246,9 @@
     "Group {n} of {max}":                               "Gruppe {n} von {max}",
     "Permissions of Guest":                             "Rechte von Guest",
     "Icon (optional)":                                  "Icon (freiwillig)",
-    "Skip":                                             "Überspringen",
     "1 permission of Guest added":                      "1 Recht von Guest übernommen",
     "{n} permissions of Guest added":                   "{n} Rechte von Guest übernommen",
     "already had all permissions of Guest":             "hatte schon alle Rechte von Guest",
-    "skipped":                                          "übersprungen",
     "Icon recognized":                                  "Icon erkannt",
     "new icon":                                         "neues Icon",
 
@@ -1618,7 +1657,6 @@
     "The AFK mover always leaves it alone":             "Der AFK-Mover lässt ihn immer in Ruhe",
     "A channel shows the current song":                 "Ein Channel zeigt den laufenden Titel",
     "off":                                              "aus",
-    "on":                                               "an",
     "Music bot: “{name}” · Home: {place}":              "Musikbot: „{name}“ · Zuhause: {place}",
     "What the bot does with it":                        "Was der Bot mit ihm macht",
 
@@ -2059,6 +2097,13 @@
 
     "The bot no longer checks for new versions.":       "Der Bot sieht nicht mehr nach neuen Versionen.",
     "The bot now checks for new versions once a day.":  "Der Bot sieht jetzt einmal am Tag nach neuen Versionen.",
+    "The bot can't write the allowlist here.":          "Der Bot kann die Allowlist hier nicht schreiben.",
+
+    "The allowlist could not be written. The bot's console says why.":
+                                                        "Die Allowlist ließ sich nicht schreiben. Warum, steht in der Konsole des Bots.",
+
+    "The bot is in the allowlist now.":                 "Der Bot steht jetzt in der Allowlist.",
+    "The bot is no longer in the allowlist.":           "Der Bot steht nicht mehr in der Allowlist.",
     "The check for new versions is off.":               "Die Suche nach neuen Versionen ist aus.",
     "Checked just now. Try again in a minute.":         "Gerade erst geprüft. Versuch es in einer Minute noch mal.",
     "GitHub not reachable: {error}":                    "GitHub nicht erreichbar: {error}",
@@ -2311,6 +2356,11 @@
     "If the TS server reports “too many requests”: add <code>{ip}</code> as its own line to <code>query_ip_allowlist.txt</code> of the TS server and restart it.":
                                                         "Meldet der TS-Server „zu viele Anfragen“: <code>{ip}</code> als eigene Zeile in <code>query_ip_allowlist.txt</code> des TS-Servers eintragen und ihn neu starten.",
 
+    "Bot in the allowlist":                             "Bot in der Allowlist",
+
+    "The TS server then doesn't slow the bot down. Needs this line once under <code>environment:</code> of the TS server: <code>{line}</code>":
+                                                        "Der TS-Server bremst den Bot dann nicht. Braucht einmal diese Zeile unter <code>environment:</code> beim TS-Server: <code>{line}</code>",
+
     "The Web Query runs unencrypted: the API key travels in plain text. Switch to “encrypted” as soon as the TS server supports https.":
                                                         "Die Web Query läuft unverschlüsselt: Der API-Key geht im Klartext durchs Netz. Auf „verschlüsselt“ umstellen, sobald der TS-Server https kann.",
 
@@ -2387,7 +2437,6 @@
 
     "The bot tests the connection before saving.":      "Der Bot testet die Verbindung, bevor er speichert.",
     "Save and connect":                                 "Speichern und verbinden",
-    "TS server":                                        "TS-Server",
     "Called “{name}” in TeamSpeak":                     "Heißt im TeamSpeak „{name}“",
     "Being set in a moment …":                          "Wird gleich gesetzt …",
     "That didn’t work: {reason}":                       "Hat nicht geklappt: {reason}",
@@ -2621,6 +2670,9 @@
     "New TS server address saved, reconnecting.":       "Neue Adresse für den TS-Server eingetragen, verbinde neu.",
     "Connecting to the new address …":                  "Verbindet sich mit der neuen Adresse …",
     "Connected to the TS server {server}.":             "Verbunden mit dem TS-Server {server}.",
+
+    "The bot is in the TS server's allowlist with {own_ip}.":
+                                                        "Der Bot steht mit {own_ip} in der Allowlist des TS-Servers.",
 
     "The bot reaches the TS server from address {own_ip}. Against “client is flooding”, add this address as its own line to query_ip_allowlist.txt of the TS server and restart the TS server.":
                                                         "Der Bot kommt beim TS-Server mit der Adresse {own_ip} an. Gegen „client is flooding“ diese Adresse als eigene Zeile in query_ip_allowlist.txt des TS-Servers eintragen und den TS-Server neu starten.",
@@ -2881,6 +2933,7 @@
     "Set by Docker (TS_ADDRESS in the bot's .env, or its compose file). Change it there and start the bot again.":
                                                         "Kommt aus Docker (TS_ADDRESS in der .env des Bots oder seiner Compose-Datei). Dort ändern und den Bot neu starten.",
 
+    "Allowlist {path} not written: {error}":            "Allowlist {path} nicht geschrieben: {error}",
     "{message} (error {code})":                         "{message} (Fehler {code})",
 
     "Fingerprint does not match, the server shows {seen}":

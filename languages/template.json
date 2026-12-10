@@ -333,6 +333,7 @@
     "Waiting for the setup in the browser …":           "",
     "Bot stopped.":                                     "",
     "Signature does not match":                         "",
+    "Allowlist":                                        "",
     "Connect":                                          "",
     "Prepare TS server":                                "",
     "Welcome":                                          "",
@@ -355,7 +356,7 @@
 
     "Almost done: {n} steps left":                      "",
     "Last step":                                        "",
-    "Step {n} of 5":                                    "",
+    "Step {n} of {total}":                              "",
     "Setup":                                            "",
     "Language":                                         "",
 
@@ -452,9 +453,6 @@
     "<b>Connected to {address}</b>, encrypted, fingerprint saved.":
                                                         "",
 
-    "<b>Add it to the allowlist.</b> Otherwise the bot asks at most once per second. Put this line into the TS server's <code>query_ip_allowlist.txt</code>, then restart it:":
-                                                        "",
-
     "The bot is connected.":                            "",
     "The TS server shows this fingerprint":             "",
 
@@ -488,6 +486,46 @@
                                                         "",
 
     "The bot checks everything before it saves.":       "",
+    "Let the bot add itself":                           "",
+
+    "The bot writes its address into the volume <code>hambot-ts-cert</code> and keeps it current after updates. Recommended.":
+                                                        "",
+
+    "Skip":                                             "",
+
+    "The bot waits a bit between commands, e.g. the trap reacts slower. You can turn it on later under Admin → Connection.":
+                                                        "",
+
+    "<b>Allowlist file:</b> the bot keeps <code>query_ip_allowlist.txt</code> current, right now with <code>{ip}</code>.":
+                                                        "",
+
+    "<b>Add this line once</b> under <code>environment:</code>, then restart the TS server. It reads the file again by itself every few seconds.":
+                                                        "",
+
+    "Started with <code>docker run</code>? Then <code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.":
+                                                        "",
+
+    "I add it myself":                                  "",
+
+    "Put the bot's address into the TS server's allowlist, see below.":
+                                                        "",
+
+    "The bot waits a bit between commands. You can do it later, Admin → Connection shows the address.":
+                                                        "",
+
+    "TS server":                                        "",
+
+    "<b>Put this line</b> into <code>query_ip_allowlist.txt</code> next to the TS server, then restart it:":
+                                                        "",
+
+    "Nothing to do. The bot works without it, only a bit slower.":
+                                                        "",
+
+    "Add the bot to the allowlist?":                    "",
+
+    "The TS server slows down addresses that send many commands. With the allowlist the bot reacts faster. Optional.":
+                                                        "",
+
     "Please choose":                                    "",
     "{n} minutes":                                      "",
     "Hi {name}, great to have you here!":               "",
@@ -555,6 +593,9 @@
                                                         "",
 
     "That took too long. Please check again.":          "",
+    "Website ({name}): allowlist {choice}.":            "",
+    "on":                                               "",
+    "skipped":                                          "",
     "Website ({name}): setup, features saved.":         "",
     "Saved.":                                           "",
     "All set. Have fun!":                               ""
@@ -1207,11 +1248,9 @@
     "Group {n} of {max}":                               "",
     "Permissions of Guest":                             "",
     "Icon (optional)":                                  "",
-    "Skip":                                             "",
     "1 permission of Guest added":                      "",
     "{n} permissions of Guest added":                   "",
     "already had all permissions of Guest":             "",
-    "skipped":                                          "",
     "Icon recognized":                                  "",
     "new icon":                                         "",
 
@@ -1620,7 +1659,6 @@
     "The AFK mover always leaves it alone":             "",
     "A channel shows the current song":                 "",
     "off":                                              "",
-    "on":                                               "",
     "Music bot: “{name}” · Home: {place}":              "",
     "What the bot does with it":                        "",
 
@@ -2061,6 +2099,13 @@
 
     "The bot no longer checks for new versions.":       "",
     "The bot now checks for new versions once a day.":  "",
+    "The bot can't write the allowlist here.":          "",
+
+    "The allowlist could not be written. The bot's console says why.":
+                                                        "",
+
+    "The bot is in the allowlist now.":                 "",
+    "The bot is no longer in the allowlist.":           "",
     "The check for new versions is off.":               "",
     "Checked just now. Try again in a minute.":         "",
     "GitHub not reachable: {error}":                    "",
@@ -2313,6 +2358,11 @@
     "If the TS server reports “too many requests”: add <code>{ip}</code> as its own line to <code>query_ip_allowlist.txt</code> of the TS server and restart it.":
                                                         "",
 
+    "Bot in the allowlist":                             "",
+
+    "The TS server then doesn't slow the bot down. Needs this line once under <code>environment:</code> of the TS server: <code>{line}</code>":
+                                                        "",
+
     "The Web Query runs unencrypted: the API key travels in plain text. Switch to “encrypted” as soon as the TS server supports https.":
                                                         "",
 
@@ -2389,7 +2439,6 @@
 
     "The bot tests the connection before saving.":      "",
     "Save and connect":                                 "",
-    "TS server":                                        "",
     "Called “{name}” in TeamSpeak":                     "",
     "Being set in a moment …":                          "",
     "That didn’t work: {reason}":                       "",
@@ -2623,6 +2672,9 @@
     "New TS server address saved, reconnecting.":       "",
     "Connecting to the new address …":                  "",
     "Connected to the TS server {server}.":             "",
+
+    "The bot is in the TS server's allowlist with {own_ip}.":
+                                                        "",
 
     "The bot reaches the TS server from address {own_ip}. Against “client is flooding”, add this address as its own line to query_ip_allowlist.txt of the TS server and restart the TS server.":
                                                         "",
@@ -2883,6 +2935,7 @@
     "Set by Docker (TS_ADDRESS in the bot's .env, or its compose file). Change it there and start the bot again.":
                                                         "",
 
+    "Allowlist {path} not written: {error}":            "",
     "{message} (error {code})":                         "",
 
     "Fingerprint does not match, the server shows {seen}":

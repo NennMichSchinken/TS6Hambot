@@ -25,6 +25,9 @@ auf die Versionsnummer.
   Docker läuft. Der Bot kommt in dessen Docker-Netz, legt das Zertifikat für die Web Query an, und dein TS-Server
   braucht nur ein paar Zeilen in seiner Compose-Datei oder ein paar Optionen bei `docker run`. Die Einrichtung im Browser
   zeigt sie und sagt, was zu tun ist, wenn der Bot deinen TS-Container nicht findet.
+- Die Einrichtung hat einen eigenen Schritt für die Allowlist, damit der TS-Server den Bot nicht bremst. Du kannst ihn
+  überspringen. Bei „Docker, nur der Bot“ trägt sich der Bot selbst ein und bleibt auch nach Updates drin, mit einem
+  Schalter unter Verwaltung → Verbindung.
 
 ### Verbessert
 - Das Menü schwebt neben der Seite mit Glas-Optik und lässt sich mit dem runden Pfeil am Rand auf Icons einklappen.

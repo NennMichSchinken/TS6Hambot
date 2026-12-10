@@ -7,7 +7,7 @@ the side drawer, Create and Confirm a dialog in the middle. Saved via the existi
 import hashlib
 import time
 
-from ..query import address_from_environment, DOCKER_SETS_ADDRESS, fingerprint_normal
+from ..query import allowlist_file, address_from_environment, DOCKER_SETS_ADDRESS, fingerprint_normal
 from .layout import avatar, e, tile, loading_card, li, pill, time_of_day, hidden
 from .accounts import PERMISSIONS, SESSIONS, LOCK
 from .game_servers import panel_short
@@ -225,6 +225,18 @@ class AdminPages:
                  + tr("If the TS server reports “too many requests”: add <code>{ip}</code> as its own line to "
                       "<code>query_ip_allowlist.txt</code> of the TS server and restart it.", ip=e(self.bot.own_ip))
                  + "</p>" if self.bot.own_ip else "")
+        if allowlist_file():
+            # docker-compose.bot.yml: the bot writes the allowlist itself, so a switch instead of the line to copy
+            on = bool(s.get("allowlist_self"))
+            toggle = (f"<form method=post action=/settings class=fast>{hidden(part='allowlist')}"
+                      f"<button class='toggle_switch button' name=active value={'0' if on else '1'} role=switch aria-checked={'true' if on else 'false'} "
+                      f"aria-label='{tr('Bot in the allowlist')}'><span class=track></span></button></form>")
+            allow = ("<div class=entries>"
+                     + entry(tr("Bot in the allowlist"),
+                             tr("The TS server then doesn't slow the bot down. Needs this line once under "
+                                "<code>environment:</code> of the TS server: <code>{line}</code>",
+                                line="TSSERVER_QUERY_ALLOW_LIST: /cert/query_ip_allowlist.txt"), toggle)
+                     + "</div>")
         warn = ("" if https else "<p class='warn-box u-m-box'>"
                 + tr("The Web Query runs unencrypted: the API key travels in plain text. Switch to “encrypted” as "
                      "soon as the TS server supports https.") + "</p>")

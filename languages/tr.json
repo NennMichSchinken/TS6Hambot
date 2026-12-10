@@ -331,6 +331,7 @@
     "Waiting for the setup in the browser …":           "Tarayıcıdaki kurulum bekleniyor …",
     "Bot stopped.":                                     "Bot durduruldu.",
     "Signature does not match":                         "İmza eşleşmiyor",
+    "Allowlist":                                        "",
     "Connect":                                          "Bağlan",
     "Prepare TS server":                                "TS sunucusunu hazırla",
     "Welcome":                                          "Hoş geldin",
@@ -353,7 +354,7 @@
 
     "Almost done: {n} steps left":                      "",
     "Last step":                                        "",
-    "Step {n} of 5":                                    "Adım {n} / 5",
+    "Step {n} of {total}":                              "",
     "Setup":                                            "Kurulum",
     "Language":                                         "Dil",
 
@@ -450,9 +451,6 @@
     "<b>Connected to {address}</b>, encrypted, fingerprint saved.":
                                                         "<b>{address} adresine bağlanıldı</b>, şifreli, parmak izi kaydedildi.",
 
-    "<b>Add it to the allowlist.</b> Otherwise the bot asks at most once per second. Put this line into the TS server's <code>query_ip_allowlist.txt</code>, then restart it:":
-                                                        "<b>İzin listesine ekle.</b> Aksi hâlde bot saniyede en fazla bir kez sorgu gönderebilir. Bu satırı TS sunucusunun <code>query_ip_allowlist.txt</code> dosyasına ekle, ardından yeniden başlat:",
-
     "The bot is connected.":                            "Bot bağlı.",
     "The TS server shows this fingerprint":             "TS sunucusu şu parmak izini gösteriyor",
 
@@ -486,6 +484,46 @@
                                                         "Adres ve port zaten dolu, yalnızca API anahtarı eksik.",
 
     "The bot checks everything before it saves.":       "Bot kaydetmeden önce her şeyi kontrol eder.",
+    "Let the bot add itself":                           "",
+
+    "The bot writes its address into the volume <code>hambot-ts-cert</code> and keeps it current after updates. Recommended.":
+                                                        "",
+
+    "Skip":                                             "Atla",
+
+    "The bot waits a bit between commands, e.g. the trap reacts slower. You can turn it on later under Admin → Connection.":
+                                                        "",
+
+    "<b>Allowlist file:</b> the bot keeps <code>query_ip_allowlist.txt</code> current, right now with <code>{ip}</code>.":
+                                                        "",
+
+    "<b>Add this line once</b> under <code>environment:</code>, then restart the TS server. It reads the file again by itself every few seconds.":
+                                                        "",
+
+    "Started with <code>docker run</code>? Then <code>-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt</code>.":
+                                                        "",
+
+    "I add it myself":                                  "",
+
+    "Put the bot's address into the TS server's allowlist, see below.":
+                                                        "",
+
+    "The bot waits a bit between commands. You can do it later, Admin → Connection shows the address.":
+                                                        "",
+
+    "TS server":                                        "TS sunucusu",
+
+    "<b>Put this line</b> into <code>query_ip_allowlist.txt</code> next to the TS server, then restart it:":
+                                                        "",
+
+    "Nothing to do. The bot works without it, only a bit slower.":
+                                                        "",
+
+    "Add the bot to the allowlist?":                    "",
+
+    "The TS server slows down addresses that send many commands. With the allowlist the bot reacts faster. Optional.":
+                                                        "",
+
     "Please choose":                                    "Lütfen seç",
     "{n} minutes":                                      "{n} dakika",
     "Hi {name}, great to have you here!":               "Merhaba {name}, aramıza hoş geldin!",
@@ -553,6 +591,9 @@
                                                         "Karşılaştırdığın iyi oldu. Bot API anahtarını göndermedi. Adresi kontrol et, belki başka bir sunucu yanıt vermiştir.",
 
     "That took too long. Please check again.":          "Bu çok uzun sürdü. Lütfen tekrar kontrol et.",
+    "Website ({name}): allowlist {choice}.":            "",
+    "on":                                               "açık",
+    "skipped":                                          "atlandı",
     "Website ({name}): setup, features saved.":         "Web sitesi ({name}): kurulum, özellikler kaydedildi.",
     "Saved.":                                           "Kaydedildi.",
     "All set. Have fun!":                               "Her şey hazır. İyi eğlenceler!"
@@ -1205,11 +1246,9 @@
     "Group {n} of {max}":                               "Grup {n} / {max}",
     "Permissions of Guest":                             "Guest izinleri",
     "Icon (optional)":                                  "Simge (isteğe bağlı)",
-    "Skip":                                             "Atla",
     "1 permission of Guest added":                      "1 Guest izni eklendi",
     "{n} permissions of Guest added":                   "{n} Guest izni eklendi",
     "already had all permissions of Guest":             "zaten tüm Guest izinlerine sahipti",
-    "skipped":                                          "atlandı",
     "Icon recognized":                                  "Simge tanındı",
     "new icon":                                         "yeni simge",
 
@@ -1618,7 +1657,6 @@
     "The AFK mover always leaves it alone":             "AFK taşıyıcı ona hiç dokunmaz",
     "A channel shows the current song":                 "Bir kanal şu an çalan şarkıyı gösterir",
     "off":                                              "kapalı",
-    "on":                                               "açık",
     "Music bot: “{name}” · Home: {place}":              "Müzik botu: “{name}” · Ana kanal: {place}",
     "What the bot does with it":                        "Bot’un onunla yaptıkları",
 
@@ -2059,6 +2097,13 @@
 
     "The bot no longer checks for new versions.":       "Bot artık yeni sürümleri kontrol etmiyor.",
     "The bot now checks for new versions once a day.":  "Bot artık günde bir kez yeni sürümleri kontrol ediyor.",
+    "The bot can't write the allowlist here.":          "",
+
+    "The allowlist could not be written. The bot's console says why.":
+                                                        "",
+
+    "The bot is in the allowlist now.":                 "",
+    "The bot is no longer in the allowlist.":           "",
     "The check for new versions is off.":               "",
     "Checked just now. Try again in a minute.":         "",
     "GitHub not reachable: {error}":                    "GitHub’a ulaşılamıyor: {error}",
@@ -2311,6 +2356,11 @@
     "If the TS server reports “too many requests”: add <code>{ip}</code> as its own line to <code>query_ip_allowlist.txt</code> of the TS server and restart it.":
                                                         "TS sunucusu “çok fazla istek” hatası verirse <code>{ip}</code> adresini TS sunucusundaki <code>query_ip_allowlist.txt</code> dosyasına ayrı bir satır olarak ekle ve sunucuyu yeniden başlat.",
 
+    "Bot in the allowlist":                             "",
+
+    "The TS server then doesn't slow the bot down. Needs this line once under <code>environment:</code> of the TS server: <code>{line}</code>":
+                                                        "",
+
     "The Web Query runs unencrypted: the API key travels in plain text. Switch to “encrypted” as soon as the TS server supports https.":
                                                         "Web Query şifresiz çalışıyor: API anahtarı düz metin olarak iletilir. TS sunucusu https destekler desteklemez “şifreli” seçeneğine geç.",
 
@@ -2387,7 +2437,6 @@
 
     "The bot tests the connection before saving.":      "Bot kaydetmeden önce bağlantıyı test eder.",
     "Save and connect":                                 "Kaydet ve bağlan",
-    "TS server":                                        "TS sunucusu",
     "Called “{name}” in TeamSpeak":                     "TeamSpeak’te “{name}” olarak görünür",
     "Being set in a moment …":                          "Birazdan ayarlanıyor …",
     "That didn’t work: {reason}":                       "Olmadı: {reason}",
@@ -2621,6 +2670,9 @@
     "New TS server address saved, reconnecting.":       "Yeni TS sunucu adresi kaydedildi, yeniden bağlanılıyor.",
     "Connecting to the new address …":                  "Yeni adrese bağlanılıyor …",
     "Connected to the TS server {server}.":             "TS sunucusuna bağlanıldı: {server}.",
+
+    "The bot is in the TS server's allowlist with {own_ip}.":
+                                                        "",
 
     "The bot reaches the TS server from address {own_ip}. Against “client is flooding”, add this address as its own line to query_ip_allowlist.txt of the TS server and restart the TS server.":
                                                         "Bot, TS sunucusuna {own_ip} adresinden ulaşıyor. “client is flooding” hatasını önlemek için bu adresi TS sunucusunun query_ip_allowlist.txt dosyasına ayrı bir satır olarak ekle ve TS sunucusunu yeniden başlat.",
@@ -2881,6 +2933,7 @@
     "Set by Docker (TS_ADDRESS in the bot's .env, or its compose file). Change it there and start the bot again.":
                                                         "",
 
+    "Allowlist {path} not written: {error}":            "",
     "{message} (error {code})":                         "{message} (hata {code})",
 
     "Fingerprint does not match, the server shows {seen}":
