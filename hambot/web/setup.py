@@ -11,7 +11,8 @@ import time
 
 from ..common import DATA_FOLDER, event, minutes, save_settings, translate_default_texts
 from ..helpers import find_channel
-from ..query import fingerprint_normal, server_fingerprint
+from ..certificate import fingerprint_from_file
+from ..query import address_from_environment, DOCKER_SETS_ADDRESS, fingerprint_normal, server_fingerprint
 from ..i18n import mark, tr
 from .layout import e, icon, li, page, SCRIPT, hidden
 from .settings import check_address
@@ -35,6 +36,17 @@ BOT_COMPOSE_TEXT = mark("Your TS server already runs in Docker, the bot joins it
 
 def bot_compose():
     return os.environ.get("HAMBOT_COMPOSE") == "bot"
+
+
+def docker_fingerprint():
+    """Docker: fingerprint of the certificate the bot made for the TS server (HAMBOT_TS_CERT), otherwise ""."""
+    cert = str(os.environ.get("HAMBOT_TS_CERT") or "").strip()
+    if not cert or not os.path.exists(cert):
+        return ""
+    try:
+        return fingerprint_normal(fingerprint_from_file(cert))
+    except (OSError, ValueError, IndexError):
+        return ""
 
 
 def cert_folder():
@@ -126,9 +138,10 @@ class SetupPages:
             ready = os.path.exists(str(os.environ.get("HAMBOT_TS_CERT") or ""))
             snippet = "\n".join(["environment:",
                                  '  TSSERVER_QUERY_HTTPS_ENABLED: "1"',
-                                 '  TSSERVER_QUERY_HTTPS_PORT: "10443"',
+                                 f'  TSSERVER_QUERY_HTTPS_PORT: "{int(self.bot.s.get("webquery_port") or 10443)}"',
                                  "  TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem",
                                  "  TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem",
+                                 f'  TSSERVER_QUERY_ADMIN_API_KEY: "{tr("the same key as TS_API_KEY in the bot’s .env")}"',
                                  "volumes:",
                                  "  - hambot-ts-cert:/cert:ro"])
             steps = (f"<li class='{'completed' if ready else ''}'>{where('code', 'docker-compose.bot.yml')}"
@@ -227,12 +240,16 @@ class SetupPages:
                  "same": tr("127.0.0.1 means: this machine."), "extern": tr("IP or name of the TS server.")}[place]
         if place == "docker" and bot_compose():
             note = tr("Name of your TS container or service, “docker ps” shows it under NAMES.")
+        fixed = address_from_environment()
+        if fixed:
+            note = tr(DOCKER_SETS_ADDRESS)
+        lock = " readonly" if fixed else ""
         has_key = bool(str(s.get("api_key") or "").strip())
         key_attr = f" placeholder='{tr('already set')}'" if has_key else " required"
         content = (f"<form method=post action=/setup id=ew-form>{hidden(op='check')}<div class=fields>"
-                  f"<label class=field><span>{tr('Address')}</span><input type=text name=address maxlength=253 required value='{e(address)}' "
+                  f"<label class=field><span>{tr('Address')}</span><input type=text name=address maxlength=253 required{lock} value='{e(address)}' "
                   f"placeholder='{'172.18.0.5' if place == 'panel' else 'teamspeak' if place == 'docker' else 'ts.example.org'}'><small>{note}</small></label>"
-                  f"<label class=field><span>{tr('Web Query port')}</span><input type=number name=port min=1 max=65535 required "
+                  f"<label class=field><span>{tr('Web Query port')}</span><input type=number name=port min=1 max=65535 required{lock} "
                   f"value='{e(s.get('webquery_port') or 10443)}'><small>{tr('Usually 10443 for https.')}</small></label></div>"
                   f"<label class=field><span>API-Key</span><input type=password name=api_key maxlength=300 autocomplete=off{key_attr}>"
                   f"<small>{tr('Secret like a password. Don’t show it in chats or screenshots.')}</small></label></form>")
@@ -356,6 +373,9 @@ class SetupPages:
                 if address.count(":") == 1:
                     address = address.split(":")[0]
                 port = form.get("port", "").strip()
+                fixed = address_from_environment()
+                if fixed:   # Docker sets them and applies them again at every start
+                    address, port = fixed[0], str(fixed[1] or port)
                 if not port.isdigit() or not 0 < int(port) < 65536:
                     return tr("The port is a number from 1 to 65535, usually 10443 for https.")
                 key = form.get("api_key", "").strip()[:300]
@@ -372,6 +392,12 @@ class SetupPages:
                                   "(step 2)?",
                                   target=f"{ip}:{port}")
                     return tr("Port {port} does not answer. Is the TS server running and the Web Query on (step 2)?", port=port)
+                expected = docker_fingerprint()
+                if expected and fingerprint_normal(fp) != expected:
+                    # Docker: the bot made the certificate itself, so another one means another server. No key for it.
+                    return tr("The TS server at {target} shows another certificate than the one the bot made for it. "
+                              "The bot did not send the API key. Does the TS server use /cert/query.pem, and is the "
+                              "address right?", target=f"{ip}:{port}")
                 # The key stays only in the memory of this session until the fingerprint is confirmed.
                 data["setup_fp"] = {"address": address, "port": port, "key": key, "fp": fp, "until": time.time() + 600}
                 return ""

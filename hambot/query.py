@@ -57,6 +57,21 @@ def docker_name_hint(host, translate=tr_bot):
     return translate(NAME_NOT_IN_NETWORK, host=host, network=network)
 
 
+# Docker sets address and port (HAMBOT_TS_ADDRESS, HAMBOT_TS_PORT) and the start applies them again every time, so a
+# change on the website would be gone after the next restart.
+DOCKER_SETS_ADDRESS = mark("Set by Docker (TS_ADDRESS in the bot's .env, or its compose file). Change it there and "
+                           "start the bot again.")
+
+
+def address_from_environment():
+    """(address, port or None) when Docker sets them, otherwise None."""
+    host = str(os.environ.get("HAMBOT_TS_ADDRESS") or "").strip()
+    if not host:
+        return None
+    port = str(os.environ.get("HAMBOT_TS_PORT") or "").strip()
+    return host, (int(port) if port.isdigit() else None)
+
+
 class _OwnNetworkConnection(http.client.HTTPConnection):
     """
     Unencrypted connection only into the own network. The name is resolved here and the connection goes to exactly one

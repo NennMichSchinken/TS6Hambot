@@ -11,7 +11,7 @@ import threading
 
 from ..common import DEFAULT_SETTINGS, event, log, minutes, save_settings, VERSION
 from ..permissions import OWNER_PERMISSIONS
-from ..query import docker_name_hint, fingerprint_normal, Query, QueryError, server_fingerprint
+from ..query import address_from_environment, DOCKER_SETS_ADDRESS, docker_name_hint, fingerprint_normal, Query, QueryError, server_fingerprint
 from ..helpers import afk_channel, find_channel
 from ..ts_icons import save_icons
 from .. import twitch, update
@@ -296,6 +296,9 @@ class SettingsPages:
                 address = address.split(":")[0]
             if not port.isdigit() or not 0 < int(port) < 65536:
                 return tr("The port is a number from 1 to 65535, usually 10443 for https.")
+            fixed = address_from_environment()
+            if fixed and (address.strip("[]") != fixed[0] or (fixed[1] and int(port) != fixed[1])):
+                return tr(DOCKER_SETS_ADDRESS)
             https = field("kind") != "http"
             ip, reason = check_address(address.strip("[]"), https)
             if reason:

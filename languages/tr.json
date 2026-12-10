@@ -382,6 +382,8 @@
     "<b>Get the API key.</b> The TS server shows it on first start, you need it in the next step.":
                                                         "<b>API anahtarını al.</b> TS sunucusu bunu ilk başlatmada gösterir, bir sonraki adımda gerekecek.",
 
+    "the same key as TS_API_KEY in the bot’s .env":     "",
+
     "<b>Certificate for the Web Query:</b> docker-compose.bot.yml creates it in the volume <code>hambot-ts-cert</code>.":
                                                         "",
 
@@ -543,6 +545,9 @@
 
     "Port {port} does not answer. Is the TS server running and the Web Query on (step 2)?":
                                                         "{port} portu yanıt vermiyor. TS sunucusu çalışıyor ve Web Query açık mı (adım 2)?",
+
+    "The TS server at {target} shows another certificate than the one the bot made for it. The bot did not send the API key. Does the TS server use /cert/query.pem, and is the address right?":
+                                                        "",
 
     "Good that you compared. The bot did not send the API key. Check the address, maybe another server answered.":
                                                         "Karşılaştırdığın iyi oldu. Bot API anahtarını göndermedi. Adresi kontrol et, belki başka bir sunucu yanıt vermiştir.",
@@ -2871,6 +2876,9 @@
                                                         "{host} artık kendi ağında değil: API anahtarı oraya yalnızca şifreli (https) olarak gönderilir.",
 
     "Can't find “{host}” in the Docker network {network}. Is TS_ADDRESS the name of your TS container? If the container is not in that network yet: docker network connect {network} {host}":
+                                                        "",
+
+    "Set by Docker (TS_ADDRESS in the bot's .env, or its compose file). Change it there and start the bot again.":
                                                         "",
 
     "{message} (error {code})":                         "{message} (hata {code})",

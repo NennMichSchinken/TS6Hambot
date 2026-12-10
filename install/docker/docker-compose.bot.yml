@@ -1,5 +1,5 @@
 # Only TS6Hambot, for a TeamSpeak 6 server you already run in Docker. How to:
-#   1. Copy bot.env.example to .env and fill it in (see the file). TS started with docker run? Then first:
+#   1. Copy bot.env.example to .env (chmod 600 .env) and fill it in. TS started with docker run? Then first:
 #        docker network create teamspeak      and in .env: TS_NETWORK=teamspeak
 #   2. docker compose -f docker-compose.bot.yml up -d      (creates the certificate in the volume hambot-ts-cert)
 #   3. Turn on the Web Query of your TS server with that certificate (lines below) and restart it.
@@ -24,10 +24,11 @@
 #     hambot-ts-cert:
 #       external: true
 #
-# TS started with docker run: remove the container and start it again with your old command plus these options
-# (keep your -v for the TS data, or the server starts empty):
+# TS started with docker run: keep the old container, "docker stop teamspeak && docker rename teamspeak teamspeak-old",
+# then start a new one with your old command plus these options. --volumes-from takes over the TS data, so leave out
+# your old -v for /var/tsserver. Remove teamspeak-old (without -v) only when the new one runs with all your channels:
 #
-#   --network teamspeak
+#   --network teamspeak --volumes-from teamspeak-old
 #   -e TSSERVER_QUERY_HTTPS_ENABLED=1 -e TSSERVER_QUERY_HTTPS_PORT=10443
 #   -e TSSERVER_QUERY_HTTPS_CERT=/cert/query.pem -e TSSERVER_QUERY_HTTPS_PRIVATE_KEY=/cert/query-key.pem
 #   -e TSSERVER_QUERY_ADMIN_API_KEY=the-same-key-as-TS_API_KEY

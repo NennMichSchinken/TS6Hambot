@@ -382,6 +382,8 @@
     "<b>Get the API key.</b> The TS server shows it on first start, you need it in the next step.":
                                                         "<b>API-Key holen.</b> Der TS-Server zeigt ihn beim ersten Start, du brauchst ihn im nächsten Schritt.",
 
+    "the same key as TS_API_KEY in the bot’s .env":     "derselbe Key wie TS_API_KEY in der .env des Bots",
+
     "<b>Certificate for the Web Query:</b> docker-compose.bot.yml creates it in the volume <code>hambot-ts-cert</code>.":
                                                         "<b>Zertifikat für die Web Query:</b> docker-compose.bot.yml legt es im Volume <code>hambot-ts-cert</code> an.",
 
@@ -543,6 +545,9 @@
 
     "Port {port} does not answer. Is the TS server running and the Web Query on (step 2)?":
                                                         "Port {port} antwortet nicht. Läuft der TS-Server und ist die Web Query an (Schritt 2)?",
+
+    "The TS server at {target} shows another certificate than the one the bot made for it. The bot did not send the API key. Does the TS server use /cert/query.pem, and is the address right?":
+                                                        "Der TS-Server unter {target} zeigt ein anderes Zertifikat als das, das der Bot für ihn angelegt hat. Der Bot hat den API-Key nicht geschickt. Nutzt der TS-Server /cert/query.pem, und stimmt die Adresse?",
 
     "Good that you compared. The bot did not send the API key. Check the address, maybe another server answered.":
                                                         "Gut, dass du verglichen hast. Der Bot hat den API-Key nicht geschickt. Prüfe die Adresse, vielleicht antwortet ein anderer Server.",
@@ -2872,6 +2877,9 @@
 
     "Can't find “{host}” in the Docker network {network}. Is TS_ADDRESS the name of your TS container? If the container is not in that network yet: docker network connect {network} {host}":
                                                         "„{host}“ ist im Docker-Netz {network} nicht zu finden. Ist TS_ADDRESS der Name deines TS-Containers? Ist der Container noch nicht in diesem Netz: docker network connect {network} {host}",
+
+    "Set by Docker (TS_ADDRESS in the bot's .env, or its compose file). Change it there and start the bot again.":
+                                                        "Kommt aus Docker (TS_ADDRESS in der .env des Bots oder seiner Compose-Datei). Dort ändern und den Bot neu starten.",
 
     "{message} (error {code})":                         "{message} (Fehler {code})",
 

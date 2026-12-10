@@ -7,7 +7,7 @@ the side drawer, Create and Confirm a dialog in the middle. Saved via the existi
 import hashlib
 import time
 
-from ..query import fingerprint_normal
+from ..query import address_from_environment, DOCKER_SETS_ADDRESS, fingerprint_normal
 from .layout import avatar, e, tile, loading_card, li, pill, time_of_day, hidden
 from .accounts import PERMISSIONS, SESSIONS, LOCK
 from .game_servers import panel_short
@@ -323,12 +323,14 @@ class AdminPages:
         kind = (f"<select class=dd name=kind aria-label='{tr('Connection')}'><option value=https{' selected' if https else ''}>"
                f"{tr('encrypted (https)')}</option><option value=http{'' if https else ' selected'}>"
                f"{tr('unencrypted, for testing only')}</option></select>")
+        fixed = " readonly" if address_from_environment() else ""
         content = ("<div class=entries>"
-                  + nested(tr("Address"), tr("Name or IP. If the TS server runs on the same computer: 127.0.0.1. Over "
-                                            "the internet only with https."),
-                          f"<input type=text name=address maxlength=253 required value='{e(s.get('ts_address') or '')}'>")
+                  + nested(tr("Address"), tr(DOCKER_SETS_ADDRESS) if fixed else
+                           tr("Name or IP. If the TS server runs on the same computer: 127.0.0.1. Over the internet only "
+                              "with https."),
+                          f"<input type=text name=address maxlength=253 required{fixed} value='{e(s.get('ts_address') or '')}'>")
                   + entry(tr("Web Query port"), tr("Usually 10443 for https."),
-                          f"<input type=number name=port min=1 max=65535 required value='{e(s.get('webquery_port') or 10443)}' class='u-w110'>")
+                          f"<input type=number name=port min=1 max=65535 required{fixed} value='{e(s.get('webquery_port') or 10443)}' class='u-w110'>")
                   + entry(tr("Connection"), "", kind)
                   + nested(tr("Fingerprint (SHA-256)"), tr("Saved: {start}… Leave empty to keep it.", start=e(pinned[:23])) if pinned and https
                           else tr("Leave empty: when saving, the page shows which one the server presents, to "

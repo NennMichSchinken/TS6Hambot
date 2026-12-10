@@ -59,7 +59,7 @@ Your TS server stays as it is. The bot joins its Docker network, so the Web Quer
    ```sh
    git clone https://github.com/NennMichSchinken/TS6Hambot.git
    cd TS6Hambot/install/docker
-   cp bot.env.example .env       # fill in TS_NETWORK and TS_ADDRESS, see the file
+   cp bot.env.example .env && chmod 600 .env   # fill in TS_NETWORK, TS_ADDRESS and TS_API_KEY, see the file
    ```
    `TS_NETWORK` depends on how you start your TS server:
    - **with `docker compose`:** the network of that project, usually `<folder>_default` (`docker network ls` lists them)
@@ -89,12 +89,12 @@ Your TS server stays as it is. The bot joins its Docker network, so the Web Quer
      hambot-ts-cert:
        external: true
    ```
-   **TS started with `docker run`:** stop and remove the container, then start it again with your old command plus
-   these options. Keep everything else from your old command, above all the `-v` for the TS data, or the server starts
-   empty:
+   **TS started with `docker run`:** keep the old container until the new one runs. Rename it, then start a new one
+   with your old command plus these options. `--volumes-from teamspeak-old` takes over the TS data, also if you never
+   used `-v`. So leave out your old `-v` for `/var/tsserver`:
    ```sh
-   docker stop teamspeak && docker rm teamspeak
-   docker run -d --name teamspeak --network teamspeak \
+   docker stop teamspeak && docker rename teamspeak teamspeak-old
+   docker run -d --name teamspeak --network teamspeak --volumes-from teamspeak-old \
      -e TSSERVER_QUERY_HTTPS_ENABLED=1 -e TSSERVER_QUERY_HTTPS_PORT=10443 \
      -e TSSERVER_QUERY_HTTPS_CERT=/cert/query.pem -e TSSERVER_QUERY_HTTPS_PRIVATE_KEY=/cert/query-key.pem \
      -e TSSERVER_QUERY_ADMIN_API_KEY=the-same-key-as-TS_API_KEY \
@@ -102,6 +102,8 @@ Your TS server stays as it is. The bot joins its Docker network, so the Web Quer
      your-other-options-from-before \
      teamspeaksystems/teamspeak6-server:latest
    ```
+   Are your channels and users all there? Then remove the old container with `docker rm teamspeak-old`, without `-v`:
+   the data stays, the new container uses it.
 
 The bot connects by itself once your TS server is back. Leave `TS_API_KEY` empty if you'd rather type the key into
 the setup in the browser.
