@@ -255,6 +255,9 @@ class ChannelPages:
         # Everyone sees who is inside. Everyone may talk, unless the channel is muted (e.g. AFK).
         wanted[channel["key"]]["i_channel_needed_subscribe_power"] = None
         silent = ("talk" not in raw) if "talk_field" in raw else ("silent" in raw)
+        # not edited: what applies now counts, not what an older tab still shows
+        if "talk_previous" in raw and raw["talk_previous"] == ["0" if silent else "1"]:
+            silent = permission_value(channel, "i_client_needed_talk_power") >= MUTED
         wanted[channel["key"]]["i_client_needed_talk_power"] = MUTED if silent else None
         # Talk power at the channel itself applies to everyone inside and overrides the limit, so always remove it.
         wanted[channel["key"]]["i_client_talk_power"] = None
@@ -266,7 +269,7 @@ class ChannelPages:
             elif password:
                 wanted[channel["key"]]["password"] = {"channel_password": password}
             places = field("places")
-            if places != field("places_previous") and (places.isdigit() and int(places) > 0 or not places):
+            if places != field("places_previous") and (places.isascii() and places.isdigit() and int(places) > 0 or not places):
                 wanted[channel["key"]]["places"] = ({"channel_maxclients": min(int(places), 1000),
                                                   "channel_flag_maxclients_unlimited": 0} if places
                                                  else {"channel_flag_maxclients_unlimited": 1})
@@ -574,7 +577,7 @@ class ChannelPages:
         note = tr("Pick the groups that may. Stronger ones are always included.")
         if channel["default"]:
             note = tr("Everyone lands in the default channel, so joining is open for all.") + " " + note
-        return (f"<form method=post action=/channels class='perm channel-form' data-draft>{hidden(op='save', k=channel['key'], talk_field='1')}"
+        return (f"<form method=post action=/channels class='perm channel-form' data-draft>{hidden(op='save', k=channel['key'], talk_field='1', talk_previous=int(talk < MUTED))}"
                 f"{head}{sect('crowd', tr('Who may join and upload'), note, who)}"
                 f"{sect('door', tr('Inside the channel'), tr('Applies to everyone, no matter which group.'), inside)}</form>")
 

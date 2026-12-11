@@ -16,7 +16,8 @@ auf die Versionsnummer.
 
 ### Neu
 - „Neue Gruppe“ unter Gruppen → Rechte: Name eintippen, aussuchen, mit wessen Rechten sie startet, und ihren Platz in
-  der Rangfolge wählen. Die Power rechnet der Bot aus, die anderen Gruppen behalten ihre Rechte.
+  der Rangfolge wählen. Die Power rechnet der Bot aus, die anderen Gruppen behalten ihre Rechte. Passen die
+  Zahlen auf deinem Server noch nicht zur Rangfolge, sagt die Seite vor dem Speichern, welche Gruppen sich mit ändern.
 - Erstellt jemand eine Gruppe im TeamSpeak-Programm, fragt die Seite, wo sie hingehört. Du kannst sie auch so lassen.
 - Die Kacheln „Online“ und „Heute da gewesen“ vergleichen mit den letzten 7 Tagen zur gleichen Uhrzeit, z. B. „↑ 2 zum
   7-Tage-Schnitt“. Weniger Leute sind kein Fehler, deshalb wird es nie rot.
@@ -41,11 +42,17 @@ auf die Versionsnummer.
   darunter sind dabei. Die Power-Zahlen stehen daneben.
 - Wer in einen Channel darf, Dateien hochladen oder eine Gruppe vergeben darf, wählst du in einer Liste zum Ankreuzen.
   Sie sagt schon vor dem Klick, welche Gruppen mitkommen, denn TeamSpeak rechnet mit Stufen.
-- Beim Speichern der Rechte ändert sich nur, was du bearbeitet hast. Von Hand gesetzte Zahlen in TeamSpeak bleiben.
+- Beim Speichern der Rechte ändert sich nur, was du bearbeitet hast, auch aus einem älteren Tab. Von Hand gesetzte
+  Zahlen in TeamSpeak bleiben. Nur Sprech-Power und wer sieht, wer drin ist, setzt das Speichern eines Channels neu. Das
+  sagt die Seite vorher.
+- Passen die Zahlen in TeamSpeak nicht zur Rangfolge, zeigt die Seite, wer wirklich was darf und wer eine Gruppe sonst
+  noch vergeben kann.
 - Das Menü schwebt neben der Seite mit Glas-Optik und lässt sich mit dem runden Pfeil am Rand auf Icons einklappen.
   Eingeklappt stehen die Namen als Hinweis neben den Icons. Der Browser merkt es sich.
 - Klarere Ebenen: Der Hintergrund ist dunkler, das Menü hebt sich besser ab, und die Karten sind ein tieferes Schwarz
   statt Grau. Das Glas vom Menü behält die Seitenfarbe dahinter.
+- Blasse Texte sind besser lesbar, in Hell und Dunkel: leere Channels, die Zeile mit den Rängen in der Gruppenliste und
+  die Buchstaben auf den Avataren.
 - Auf großen Bildschirmen wird die Seite bis 2400 px breit. Die Übersicht bekommt eine Live-Spalte für „Wer ist da“,
   und alle Kartenkanten liegen in einer Flucht. Bei Bildschirmen bis 1250 px Höhe passt die Übersicht auf einen
   Bildschirm.
@@ -73,6 +80,11 @@ auf die Versionsnummer.
 ### Behoben
 - Auf einem neuen TeamSpeak-Server hielt der Bot Guest und Normal für Admin-Gruppen. Konten ohne Admin-Rechte konnten
   deshalb niemandem die Gruppe Normal geben.
+- Gruppen, die API-Keys oder Query-Logins für andere anlegen oder den ganzen Server sichern und laden können, zählen
+  jetzt als Admin-Gruppen. Konten ohne Admin-Rechte können sie niemandem geben.
+- Die Kopie einer Gruppe, die nur die Website vergeben darf, ist jetzt auch geschützt.
+- Eine kaputte Antwort des TeamSpeak-Servers blockiert das Speichern der Rechte nicht mehr bis zum Neustart.
+- Nach dem Wechsel auf einen anderen TeamSpeak-Server liest der Bot dessen Rechte neu, statt die alten zu nehmen.
 - Beim Speichern der Rangfolge bleibt jetzt erhalten, dass eine Gruppe ihre eigene Stufe verschieben, werfen oder bannen
   darf.
 - Ist im System „Bewegung reduzieren“ an, verschwindet die Meldung nach dem Speichern jetzt wieder.

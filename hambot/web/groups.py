@@ -10,8 +10,8 @@ import urllib.parse
 from ..common import event, log, save_settings
 from ..permissions import (
     on_value, OWNER_GROUP, CHANNEL_SWITCH, FILE_LIMITS, guest_missing, is_separator, permission_value, switch_on, PROTECTION_ONLY_BOT,
-    SERVER_SWITCH, Unsuitable, ADMIN_ADD_POWER, ASSIGN_PERMISSIONS, ASSIGN_POWER, TARGET_PERMISSIONS, TOP_FIXED, check_ranking,
-    compute_assign, compute_ranking, compute_targets, grants_admin, insert_level, keep_values, level_numbers,
+    SERVER_SWITCH, Unsuitable, ADMIN_ADD_POWER, CHANNEL_LADDERS, ASSIGN_PERMISSIONS, ASSIGN_POWER, TARGET_PERMISSIONS, TOP_FIXED,
+    check_ranking, compute_assign, compute_ranking, compute_targets, grants_admin, insert_level, keep_values, level_numbers,
     like_neighbour
 )
 from ..helpers import icon_value
@@ -472,7 +472,10 @@ class GroupsPages:
                         key=lambda g: -sum(permission_value(g, needed) for _, _, _, _, needed, _ in TARGET_PERMISSIONS))
         guest = next((g for g in server if g["default"]), None)
         # “Admin” is whoever has the most group assign power (Server Admin: 75). Only the bot's Web Query has 100.
-        admin = max((w for w in (permission_value(g, "i_group_member_add_power") for g in server) if w < PROTECTION_ONLY_BOT), default=75)
+        # A group that has 100 too (set in TeamSpeak) counts like the default admin, and 1 is only what the trap gives.
+        admin = max((w if w < PROTECTION_ONLY_BOT else ADMIN_ADD_POWER
+                     for w in (permission_value(g, "i_group_member_add_power") for g in server)), default=0)
+        admin = admin if admin > 1 else ADMIN_ADD_POWER
         return {g["key"]: g for g in groups}, server, guest, admin
 
     @staticmethod
@@ -546,8 +549,14 @@ class GroupsPages:
                   | ({group["key"]} if g["key"] in chosen else set()) for g in server}
         power_is = {g["key"]: permission_value(g, ASSIGN_POWER[0]) for g in server}
         needed_is = {z["key"]: permission_value(z, ASSIGN_PERMISSIONS[0]) for z in targets}
+        # So far only on the website: compute as if only the admins could give it. With its 100 the cheapest way would be
+        # to lift the admins to 100, and that opens all other groups that are only given on the website.
+        needed_is[group["key"]] = min(needed_is[group["key"]], admin)
+        # While the trap is armed every group has assign power 1 and needs at least 2 (see trap.py).
+        least = 1 if self.bot.bait_sgid() else 0
+        power_is = {k: max(p, least) for k, p in power_is.items()}
         try:
-            power, needed = compute_assign(person, [z["key"] for z in targets], power_is, needed_is)
+            power, needed = compute_assign(person, [z["key"] for z in targets], power_is, needed_is, least)
         except Unsuitable as err:
             names = {g["key"]: g["name"] for g in targets + server}
             a, b = names[err.args[0]], names[err.args[1]]
@@ -576,10 +585,15 @@ class GroupsPages:
         is_server = group["kind"] == "Server"
 
         # The switches of the group. Only those that were flipped, so unchanged ones stay as they are.
+        # An older tab still shows old switches: only what was flipped there counts, the rest stays as it is now.
         toggle_switch = SERVER_SWITCH if is_server else CHANNEL_SWITCH
+        now = {key for key, *_, permissions in toggle_switch if switch_on(group, permissions)}
         on = set(raw.get("toggle_switch", []))
+        if "toggle_switch_previous" in raw:
+            flipped = on ^ (set(" ".join(raw["toggle_switch_previous"]).split()) - {"-"})
+            on = now - flipped | on & flipped
         for key, *_, permissions in toggle_switch:
-            if (key in on) == switch_on(group, permissions):
+            if (key in on) == (key in now):
                 continue
             for perm, value in permissions.items():
                 if key in on:
@@ -603,7 +617,7 @@ class GroupsPages:
         # How much may be uploaded (server groups only). Only changed fields, empty means unlimited.
         for perm, *_ in FILE_LIMITS if is_server else []:
             new = (raw.get("limit_" + perm) or [""])[0].strip()
-            if new != (raw.get("limit_" + perm + "_previous") or [""])[0] and (new.isdigit() or not new):
+            if new != (raw.get("limit_" + perm + "_previous") or [""])[0] and (new.isascii() and new.isdigit() or not new):
                 wanted[group["key"]][perm] = min(int(new), 10 ** 6) if new else -1
         for g in groups:
             if g.get("channel_admin"):
@@ -702,9 +716,7 @@ class GroupsPages:
             return tr("The bot is still transferring permissions. Please wait until it is done."), back
         all_items, server, guest, admin = self.permissions_parts()
         if op in ("new_group", "place_group"):
-            text, back = self.place_group(raw, op == "new_group")
-            event(tr_bot("Website ({name}): {content}", name=self.account["name"], content=text))
-            return text, back
+            return self.place_group(raw, op == "new_group")
         group = all_items.get(field("source", 20) if op == "copy" else key)
         if group is None:
             return tr("I don't know this group. Please reload the permissions."), "/groups?view=permissions"
@@ -770,6 +782,7 @@ class GroupsPages:
                 self.bot.permissions["groups"].append(copy)
                 if group["kind"] == "Server":
                     self.remember_group(new)
+                    self.remember_only_website(copy)
                     self.note_group(new, group["id"], name)
                 back = f"/groups?view=permissions&g={copy['key']}"
             elif op == "rename":
@@ -980,12 +993,61 @@ class GroupsPages:
                       f"<div class=field><span>{tr('Starts with the rights of')}</span><select class='dd l' name=source "
                       f"aria-label='{tr('Starts with the rights of')}'>{options}</select></div>")
         name = "" if group is None else f" data-name='{e(group['name'])}'"
+        others = self.changed_by_hierarchy(group)
+        if others:
+            name += f" data-others='{e(json.dumps(others))}'"
         return (f"<dialog class='confirm newg' id={did} aria-labelledby={did}-t data-levels='{e(json.dumps(rows))}'{name}>"
                 f"<form method=post action=/groups>{fields}<div class=b-content>{head}{inputs}<div class=field><span id={did}-p>"
                 f"{tr('Place in the hierarchy')}</span><div class=spots role=radiogroup aria-labelledby={did}-p></div></div>"
                 f"<p class=ng-sum>{li('info')}<span aria-live=polite></span></p></div><div class=b-footer>"
                 f"<button type=button class='btn quiet' data-dialog-close>{tr('Cancel')}</button><button class='btn primary' data-ok>"
                 f"{tr('Create group') if group is None else tr('Save')}</button></div></form></dialog>")
+
+    def effects(self, changes=()):
+        """
+        {group key: what it may do} from the loaded permissions, with changes (see ranking_changes) as if they were
+        already saved: whom it moves, kicks and bans, which channels it joins and where it uploads. Without the groups
+        the bot manages itself (ranks, room owner).
+        """
+        groups = [g for g in self.bot.permissions["groups"] if not g["protected"]]
+        channels = self.bot.channel_permissions["channels"]
+        new = {}
+        for target, perm, value in changes:
+            new.setdefault(target["key"], {})[perm] = value or 0
+
+        def value(x, perm):
+            own = new.get(x["key"], {})
+            return own[perm] if perm in own else permission_value(x, perm)
+
+        targets = [g for g in groups if g["kind"] == "Server"]
+        result = {}
+        for g in groups:
+            may = {(power, z["key"]) for _, _, _, power, needed, _ in TARGET_PERMISSIONS for z in targets
+                   if 0 < value(g, power) >= value(z, needed)}
+            if g in targets:
+                may |= {(power, c["key"]) for _, _, power, needed, _ in CHANNEL_LADDERS for c in channels
+                        if value(g, power) >= value(c, needed)}
+            result[g["key"]] = may
+        return result
+
+    def changed_by_hierarchy(self, group=None):
+        """
+        Names of the groups whose rights change when the bot recalculates all numbers: on a server whose numbers don't
+        follow the hierarchy yet, a place for a group changes others too. group: gets its place, so it doesn't count.
+        """
+        _, _, guest, _ = self.permissions_parts()
+        all_items = {g["key"]: g for g in self.bot.permissions["groups"]}
+        fixed, levels = self.ranking_parts()
+        try:
+            changes = self.ranking_changes([[g["key"] for g in st] for st in levels], all_items, fixed, guest)
+        except ValueError:
+            return []   # placing a group then fails with the same message
+        before, after = self.effects(), self.effects(changes)
+        own = group["key"] if group else None
+
+        def others(may):
+            return {x for x in may if x[1] != own}
+        return [all_items[k]["name"] for k in before if k != own and others(before[k]) != others(after[k])]
 
     def place_group(self, raw, create):
         """
@@ -1046,9 +1108,11 @@ class GroupsPages:
         self.remember_group(group["id"])
         if changes:
             self.queue_ranking(changes, name)
-        return ((tr("“{name}” created. The bot transfers its numbers in the background.", name=name) if create else
-                 tr("“{name}” has its place now. The bot transfers the numbers in the background.", name=name)),
-                f"{back}&g={group['key']}")
+        self.remember_only_website(group)   # a copy of a protected group is protected too
+        text = (tr("“{name}” created. The bot transfers its numbers in the background.", name=name) if create else
+                tr("“{name}” has its place now. The bot transfers the numbers in the background.", name=name))
+        event(tr_bot("Website ({name}): {content}", name=self.account["name"], content=text))
+        return text, f"{back}&g={group['key']}"
 
     def role(self, g, everyone, server, guest, admin):
         """
@@ -1095,6 +1159,7 @@ class GroupsPages:
 
         name = e(g["name"])
         switch_list = SERVER_SWITCH if is_server else CHANNEL_SWITCH
+        switched = " ".join(key for key, *_, r in switch_list if switch_on(g, r)) or "-"
 
         def switches(card):
             return "".join(switch_entry("toggle_switch", tr(title), tr(note), switch_on(g, r), key)
@@ -1150,7 +1215,8 @@ class GroupsPages:
                        + "".join(f"<button type=button data-pick='{e(json.dumps(v))}'>{t}</button>" for t, v in fast.items())
                        + f"<button type=button data-pick=''>{tr('Custom')}</button></div></div>")
         return (f"<form method=post action=/groups class='perm groups-form' data-draft data-name='{name}'>"
-                f"{hidden(op='save', g=g['key'])}<section class='panel flat'><div class=channel-head>{head}{warning}{quick_pick}"
+                f"{hidden(op='save', g=g['key'], toggle_switch_previous=switched)}<section class='panel flat'>"
+                f"<div class=channel-head>{head}{warning}{quick_pick}"
                 f"</div></section>{cards}</form>{outside}")
 
     def level_line(self, level, first=None):
@@ -1175,7 +1241,9 @@ class GroupsPages:
         """
         The ladder: the levels of the hierarchy from the own one down, a column each for move, kick and ban. The picked
         row and everything below it counts. Every radio button sends the keys of all groups it includes, “-” means
-        nobody; …_previous says what was picked before (permissions_plan only changes what was edited).
+        nobody; …_previous says what was picked before (permissions_plan only changes what was edited). If the real
+        numbers fit no row, none is picked and data-odd has the real power and whom it hits. So the page shows no
+        “Nobody” that isn't true, and every row, “Nobody” too, is a change.
         """
         rows = levels[level:] if level is not None else levels
         by_level = level_numbers(levels)
@@ -1193,14 +1261,20 @@ class GroupsPages:
         for key, title, verb, power, needed, _ in used:
             now = self.affects(g, power, needed, server)
             row = next((i for i in range(len(rows)) if all(z["key"] in now for st in rows[i:] for z in st)), -1)
+            extra, own_power = "", need[row] if row >= 0 else 0
             if now != {z["key"] for st in (rows[row:] if row >= 0 else []) for z in st}:
                 odd.append(tr(verb))
+                row, own_power = None, permission_value(g, power)
+                hits = {"power": own_power, "names": [z["name"] for st in levels for z in st if z["key"] in now],
+                        "rows": [i for i, st in enumerate(rows) if all(z["key"] in now for z in st)]}
+                extra = f" data-odd='{e(json.dumps(hits))}'"
             columns.append((key, tr(title), tr(verb), row))
-            head += (f"<th scope=col data-col=target_{key} data-say='{e(tr(verb))}'>{tr(title)}<small>{tr('power')} "
-                     f"<b data-own=target_{key}>{need[row] if row >= 0 else 0}</b></small></th>")
+            head += (f"<th scope=col data-col=target_{key} data-say='{e(tr(verb))}'{extra}>{tr(title)}<small>{tr('power')} "
+                     f"<b data-own=target_{key}>{own_power}</b></small></th>")
 
         def cell(key, title, row, i, value, text):
-            return (f"<td><label class='cell{' none' if i < 0 else ''}{' in' if 0 <= row <= i else ''}{' pick' if i == row else ''}' "
+            inside = row is not None and 0 <= row <= i
+            return (f"<td><label class='cell{' none' if i < 0 else ''}{' in' if inside else ''}{' pick' if i == row else ''}' "
                     f"data-c=target_{key} data-i={i}><input type=radio name=target_{key} value='{value}'"
                     f"{' checked' if i == row else ''} aria-label='{e(text)}'><span class=mk>{li('tick') if i >= 0 else ''}</span></label></td>")
 
@@ -1213,8 +1287,8 @@ class GroupsPages:
                      + "".join(cell(key, title, row, i, value, f"{title}: {names}") for key, title, _, row in columns) + "</tr>")
         body += (f"<tr><th scope=row><div class=lv><span class=dim>{tr('Nobody')}</span></div></th>"
                  + "".join(cell(key, title, row, -1, "-", f"{title}: {tr('Nobody')}") for key, title, _, row in columns) + "</tr>")
-        before = "".join(hidden(**{f"target_{key}_previous": " ".join(z["key"] for st in rows[row:] for z in st) if row >= 0 else "-"})
-                         for key, _, _, row in columns)
+        before = "".join(hidden(**{f"target_{key}_previous": "odd" if row is None else "-" if row < 0 else
+                                   " ".join(z["key"] for st in rows[row:] for z in st)}) for key, _, _, row in columns)
         data = json.dumps([[z["name"] for z in st] for st in rows])
         hint = (f"<p class='warn-box reach-hint'>{tr('In TeamSpeak this does not follow the hierarchy yet: {what}. Pick a row to set it cleanly, without a change it stays as it is.', what=e(', '.join(odd)))}</p>"
                 if odd else "")
@@ -1244,9 +1318,13 @@ class GroupsPages:
             if not all(self.may_assign_group(x, g) for x in st):
                 break
             now = i
+        shown = {x["key"] for st in levels[:now + 1] for x in st}
+        more = [x["name"] for x in server if x["key"] not in shown and self.may_assign_group(x, g)]
+        hint = (f"<p class='warn-box reach-hint'>{tr('In TeamSpeak these groups may give it too, although it does not follow the hierarchy: {names}.', names=e(', '.join(more)))}</p>"
+                if more else "")
         return picker_entry("givers", title, levels, now, lowest=-1, label=tr("Who may give the group"),
                             note=tr("Here on the website, admins always can."),
-                            nobody=tr("Nobody there, only admins here on the website."))
+                            nobody=tr("Nobody there, only admins here on the website.")) + hint
 
     # --- Ranking: levels of the server groups, the bot computes all numbers from them (permissions.compute_ranking) ---
 

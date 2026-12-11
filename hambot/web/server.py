@@ -319,7 +319,7 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
             answer = b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         else:
             answer = (f"HTTP/1.1 301 Moved Permanently\r\nLocation: https://{host}{path}\r\nContent-Length: 0\r\n"
-                       f"Server: {self.version_string()}\r\nConnection: close\r\n\r\n").encode("latin-1")
+                       f"Connection: close\r\n\r\n").encode("latin-1")
         try:
             socket.socket.sendall(self.request, answer)
         except OSError:

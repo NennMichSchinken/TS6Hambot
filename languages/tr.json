@@ -1223,6 +1223,10 @@
                                                         "Başka kimsenin Channel Admin dağıtmaması için sabitlenmiştir.",
 
     "admins only":                                      "sadece yöneticiler",
+
+    "In TeamSpeak these groups may give it too, although it does not follow the hierarchy: {names}.":
+                                                        "",
+
     "Who may give the group":                           "",
     "Here on the website, admins always can.":          "",
     "Nobody there, only admins here on the website.":   "",
@@ -3416,10 +3420,11 @@
     "Adds {what} and 1 stronger group.":                "",
     "Adds {what} and {n} stronger groups.":             "",
     "Adds {what}.":                                     "",
-    "{name} may not {verb} anyone.":                    "",
 
     "<b>{name} may {verb} {whom}.</b> That takes power {n}.":
                                                         "",
+
+    "{name} may not {verb} anyone.":                    "",
 
     "{others} need less, so TeamSpeak always includes them.":
                                                         "",
@@ -3463,6 +3468,9 @@
 
     "It can’t move, kick or ban anyone yet.":           "",
     "It gets the same switches as {source}.":           "",
+
+    "The numbers on this server don’t follow the hierarchy yet, so the bot works all of them out anew. That also changes the rights of {names}.":
+                                                        "",
 
     "The bot works out the power by itself, the other groups keep their rights.":
                                                         "",

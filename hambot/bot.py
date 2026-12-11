@@ -348,6 +348,11 @@ class Bot(Bait):
         self.wechsel = True
         self.alarm.set()
 
+    def forget_server(self):
+        """Another address can be another server: its groups and channels have other IDs, so read them again."""
+        self.permissions = self.channel_permissions = None
+        self.s["known_groups"] = None
+
     def pause(self, seconds):
         self.alarm.wait(seconds)
         self.alarm.clear()
@@ -370,6 +375,7 @@ class Bot(Bait):
                     self.disconnected(tr_bot("Connecting to the new address …"))
                 self.q = None
                 self.snapshot = None
+                self.forget_server()
             if self.q is None:
                 self.q, reason = find_server(self.s)
                 if self.q is None:

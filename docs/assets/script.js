@@ -610,8 +610,9 @@ function picker(select){
 // The ladder (table.reach, see reach in groups.py): the picked row and everything below it counts, always in this
 // direction. Hover and keyboard focus show the whole bar a click would give.
 function ladder(f,table){var data=JSON.parse(table.dataset.rows),need=JSON.parse(table.dataset.need),
-    cols=all(table,'th[data-col]').map(function(h){return {name:h.dataset.col,say:h.dataset.say}});
-  function at(c){var x=table.querySelector('input[name='+c.name+']:checked');return x?+x.closest('.cell').dataset.i:-1}
+    cols=all(table,'th[data-col]').map(function(h){return {name:h.dataset.col,say:h.dataset.say,odd:h.dataset.odd?JSON.parse(h.dataset.odd):null}});
+  // -2: nothing picked, the numbers from TeamSpeak fit no row (data-odd)
+  function at(c){var x=table.querySelector('input[name='+c.name+']:checked');return x?+x.closest('.cell').dataset.i:c.odd?-2:-1}
   function cells(name){return all(table,'.cell[data-c='+name+']')}
   function clear(){all(table,'.cell.pre').forEach(function(x){x.classList.remove('pre','from')})}
   function preview(ev){var e=ev.target.closest('.cell');clear();if(!e||e.matches('.none'))return;
@@ -620,9 +621,12 @@ function ladder(f,table){var data=JSON.parse(table.dataset.rows),need=JSON.parse
   var l={cols:cols,rows:data.length,at:at,last:cols.find(function(c){return at(c)>=0})||cols[0],
     set:function(name,i){var x=table.querySelector('.cell[data-c='+name+'][data-i="'+i+'"] input');
       if(x&&!x.checked){x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))}},
-    draw:function(){cols.forEach(function(c){var v=at(c);table.querySelector('[data-own='+c.name+']').textContent=v<0?0:need[v];
-        cells(c.name).forEach(function(e){var i=+e.dataset.i;e.classList.toggle('in',i>=0&&v>=0&&i>=v);e.classList.toggle('pick',i===v)})});
+    draw:function(){cols.forEach(function(c){var v=at(c),hits=v===-2?c.odd.rows:null;
+        table.querySelector('[data-own='+c.name+']').textContent=hits?c.odd.power:v<0?0:need[v];
+        cells(c.name).forEach(function(e){var i=+e.dataset.i,on=hits?hits.indexOf(i)>=0:i>=0&&v>=0&&i>=v;
+          e.classList.toggle('in',on);e.classList.toggle('pick',hits?on&&hits.indexOf(i-1)<0:i===v)})});
       var c=l.last,v=at(c),w={name:esc(f.dataset.name),verb:esc(c.say)},e=f.querySelector('[data-why]');
+      if(v===-2){w.whom=esc(some(c.odd.names,2));w.n=c.odd.power;e.innerHTML=TR('<b>{name} may {verb} {whom}.</b> That takes power {n}.',w);return}
       if(v<0){e.innerHTML=TR('{name} may not {verb} anyone.',w);return}
       var below=flat(data.slice(v+1));w.whom=esc(some(data[v],2));w.n=need[v];w.others=esc(some(below,2));
       e.innerHTML=TR('<b>{name} may {verb} {whom}.</b> That takes power {n}.',w)+' '+(below.length>1?TR('{others} need less, so TeamSpeak always includes them.',w):
@@ -681,7 +685,7 @@ document.querySelectorAll('.kbaum .tree-search').forEach(function(i){i.addEventL
 // TeamSpeak program. spot: “with:key” on the level of a group, “above:key” on a level of its own right above it.
 document.querySelectorAll('dialog[data-levels]').forEach(function(d){
   var rows=JSON.parse(d.dataset.levels),box=d.querySelector('.spots'),name=d.querySelector('input[name=name]'),source=d.querySelector('select[name=source]'),
-    sum=d.querySelector('.ng-sum span'),lowest=rows[rows.length-1],spot='above:'+lowest.key;
+    sum=d.querySelector('.ng-sum span'),others=JSON.parse(d.dataset.others||'[]'),lowest=rows[rows.length-1],spot='above:'+lowest.key;
   function line(r){var n=r.names;return '<span class="nm">'+esc(n.slice(0,2).join(', '))+'</span>'+(n.length>2?'<small title="'+esc(n.slice(2).join(', '))+'">'+TR('+{n} more',{n:n.length-2})+'</small>':'')}
   function title(){return name?name.value.trim()||TR('New group'):d.dataset.name}
   function draw(){var mine='<span class="mine">'+li('plus')+esc(title())+'</span>',h='';
@@ -701,7 +705,8 @@ document.querySelectorAll('dialog[data-levels]').forEach(function(d){
         TR('<b>{name}</b> gets its own level below {above} and joins the channels that {other} may join.',w):
         TR('<b>{name}</b> gets its own level at the top and joins the channels that {other} may join.',w))+' '
       +(o?(o.dataset.hits==='1'?TR('It gets the same switches as {source}.',{source:esc(o.textContent)}):TR('It can’t move, kick or ban anyone yet.'))+' ':'')
-      +TR('The bot works out the power by itself, the other groups keep their rights.')}
+      +(others.length?TR('The numbers on this server don’t follow the hierarchy yet, so the bot works all of them out anew. That also changes the rights of {names}.',{names:esc(some(others,3))}):
+        TR('The bot works out the power by itself, the other groups keep their rights.'))}
   d.addEventListener('change',function(ev){if(ev.target.name==='spot'){spot=ev.target.value;draw();var x=box.querySelector('input:checked');if(x)x.focus({preventScroll:true})}
     if(ev.target===source){var r=rows.find(function(r){return (r.keys||[]).indexOf(source.value)>=0});spot=r&&!r.fix?'with:'+r.key:'above:'+lowest.key;draw()}});
   if(name)name.addEventListener('input',draw);

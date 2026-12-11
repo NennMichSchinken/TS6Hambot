@@ -61,6 +61,7 @@ class Page(Website):
         self.bot.permissions = {"time": 0, "groups": self.groups}
         self.bot.channel_permissions = {"time": 0, "channels": self.channels, "spacer": []}
         self.bot.groups_wizard = None
+        self.bot.bait_sgid.return_value = ""   # no trap
         self.bot.snapshot = {}
         self.bot.permissions_job = self.bot.read_job = self.bot.permissions_error = None
         self.bot.groups_state = {"items": [], "members": {}}
@@ -171,6 +172,38 @@ class Ladder(Base):
         self.save("Moderator")   # without a change nothing happens
         self.assertEqual(self.page.sent, [])
 
+    def test_rights_that_fit_no_row_are_shown_and_can_be_taken_away(self):
+        kick = ("i_client_kick_from_server_power", "i_client_needed_kick_from_server_power")
+        self.page.get("Guest")["permissions"][kick[1]] = {"permsid": kick[1], "permvalue": "60"}
+        self.page.get("Moderator")["permissions"][kick[0]] = {"permsid": kick[0], "permvalue": "25"}
+        self.assertEqual(self.page.who("Moderator", *kick), {"Member", "DJ", "Clan"})
+        html = self.page.role(self.page.get("Moderator"), *self.page.permissions_parts())
+        self.assertIn("<b data-own=target_kick_server>25</b>", html)
+        self.assertNotRegex(html, r"name=target_kick_server [^>]*checked")
+        self.save("Moderator")   # other things saved: stays as it is
+        self.assertEqual(self.page.who("Moderator", *kick), {"Member", "DJ", "Clan"})
+        self.save("Moderator", target_kick_server="-")
+        self.assertEqual(self.page.who("Moderator", *kick), set())
+
+    def test_older_tab_does_not_turn_a_switch_back_on(self):
+        moderator = self.page.get("Moderator")
+        for perm in ("b_client_remoteaddress_view", "b_client_is_priority_speaker", "b_client_use_priority_speaker"):
+            moderator["permissions"][perm] = {"permsid": perm, "permvalue": "1"}
+        old, new = self.form("Moderator"), self.form("Moderator")
+        self.assertIn("see_ip", new["toggle_switch"])
+        new["toggle_switch"].remove("see_ip")
+        self.page.change_groups(new)
+        self.assertEqual(permission_value(moderator, "b_client_remoteaddress_view"), 0)
+        self.page.change_groups(dict(old, limit_i_ft_max_file_size_mb=["5"]))
+        self.assertEqual(permission_value(moderator, "b_client_remoteaddress_view"), 0)
+        old["toggle_switch"].remove("see_ip")   # turned off in both
+        self.page.change_groups(old)
+        self.assertEqual(permission_value(moderator, "b_client_remoteaddress_view"), 0)
+
+    def test_odd_digit_in_a_limit_is_no_error(self):
+        self.assertNotIn("invalid literal", self.save("Moderator", limit_i_ft_max_file_size_mb="²"))
+        self.assertEqual(self.page.sent, [])
+
     def test_foreign_keys_are_ignored(self):
         self.save("Moderator", target_move="s8 s20 s999 k1")
         self.assertEqual(self.page.who("Moderator"), {"Guest"})
@@ -222,6 +255,57 @@ class Givers(Base):
         self.assertEqual(self.page.givers("DJ"), {"Admin"})
         self.assertEqual(self.page.bot.s["security"]["only_website"], [])
         self.assertEqual(permission_value(self.page.get("DJ"), "i_group_needed_modify_power"), 75)
+
+
+    def protect(self, *names):
+        """Like after “Nobody”: only the website may give these groups."""
+        for name in names:
+            self.save(name, givers="-")
+            self.assertEqual(self.page.givers(name), set())
+
+    def test_opening_one_protected_group_keeps_the_others_protected(self):
+        for name in ("Operator", "Room owner"):   # like on a real server: everything needs 75
+            for perm in ASSIGN_PERMISSIONS:
+                self.page.get(name)["permissions"][perm] = {"permsid": perm, "permvalue": "75"}
+        self.protect("Admin", "DJ", "Clan")
+        self.save("DJ", givers="s2")
+        self.assertEqual(self.page.givers("DJ"), {"Admin"})
+        self.assertEqual(self.page.givers("Admin"), set())
+        self.assertEqual(self.page.givers("Clan"), set())
+        self.assertEqual(permission_value(self.page.get("Admin"), ASSIGN_POWER[0]), 75)
+        self.assertEqual(self.page.bot.s["security"]["only_website"], ["2", "6"])
+        self.save("Clan", givers="s2 s3")
+        self.assertEqual(self.page.givers("Clan"), {"Admin", "Moderator"})
+        self.assertEqual(self.page.givers("Admin"), set())
+
+    def test_trap_keeps_its_power_and_opens_no_group(self):
+        self.page.bot.bait_sgid.return_value = "99"
+        self.protect("DJ")   # the page still has the numbers from before the trap
+        self.page.get("Operator")["permissions"].pop(ASSIGN_PERMISSIONS[0], None)
+        for chosen in ("s2", "s2 s3", "s2 s3 s4", "s2"):
+            self.save("DJ", givers=chosen)
+            self.assertGreaterEqual(permission_value(self.page.get("DJ"), ASSIGN_PERMISSIONS[0]), 2, chosen)
+            self.assertNotIn("Guest", self.page.givers("DJ"))
+        self.assertNotIn((ASSIGN_POWER[0], None), [(perm, value) for _, perm, value in self.page.sent])
+
+    def test_admins_with_100_do_not_lower_the_protection_of_new_groups(self):
+        for perm in ASSIGN_POWER:
+            self.page.get("Admin")["permissions"][perm]["permvalue"] = "100"
+            for g in self.page.groups:
+                if g["kind"] == "Server" and g["name"] != "Admin":
+                    g["permissions"][perm] = {"permsid": perm, "permvalue": "1"}   # the trap
+        self.assertEqual(self.page.permissions_parts()[3], 75)
+
+    def test_groups_the_list_can_not_show_are_named(self):
+        html = self.page.role(self.page.get("Member"), *self.page.permissions_parts())
+        self.assertNotIn("may give it too", html)
+        for perm in ASSIGN_POWER:
+            self.page.get("Clan")["permissions"][perm] = {"permsid": perm, "permvalue": "74"}
+        for perm in ASSIGN_PERMISSIONS:
+            self.page.get("Member")["permissions"][perm] = {"permsid": perm, "permvalue": "50"}
+        self.assertEqual(self.page.givers("Member"), {"Admin", "Clan"})
+        html = self.page.role(self.page.get("Member"), *self.page.permissions_parts())
+        self.assertRegex(html, "may give it too[^<]*: Clan\\.")
 
 
 class NewGroup(Base):
@@ -276,6 +360,36 @@ class NewGroup(Base):
         for name, before in join.items():
             self.assertEqual(new_join[name] - {"VIP"}, before, name)
         self.assertEqual(new_hits["Moderator"] - {"VIP"}, hits["Moderator"])
+
+    def test_dialog_says_when_other_groups_change_too(self):
+        self.assertNotIn("data-others", self.page.place_dialog("new-group"))
+        perm = "i_client_needed_ban_power"   # Clan can't be banned, set by hand in TeamSpeak
+        self.page.get("Clan")["permissions"][perm] = {"permsid": perm, "permvalue": "60"}
+        self.page.get("Moderator")["permissions"]["i_client_ban_power"]["permvalue"] = "30"
+        before = self.state()
+        said = re.search(r"data-others='([^']*)'", self.page.place_dialog("new-group"))
+        self.create()
+        hits, join = self.state()
+        ban = ("i_client_ban_power", perm)
+        self.assertIn("Clan", self.page.who("Moderator", *ban))
+        self.assertIsNotNone(said)
+        self.assertIn("Moderator", said.group(1))
+        self.assertEqual(join["Staff"] - {"VIP"}, before[1]["Staff"])
+
+    def test_copy_of_a_protected_group_is_protected_too(self):
+        self.page.change_groups(dict(self.form("Member"), givers=["-"]))
+        self.create(source="s4", spot="with:s4")
+        self.assertEqual(sorted(self.page.bot.s["security"]["only_website"]), ["4", "50"])
+        self.page.bot.q.cmd.side_effect = lambda command, *_: [{"sgid": "51"}]
+        self.page.change_groups({"op": ["copy"], "source": ["s4"], "name": ["Copy"]})
+        self.assertEqual(sorted(self.page.bot.s["security"]["only_website"]), ["4", "50", "51"])
+
+    def test_only_what_worked_is_under_activity(self):
+        self.create(name="")
+        self.create(spot="with:s8")
+        groups_module.event.assert_not_called()
+        self.create()
+        groups_module.event.assert_called_once()
 
     def test_bad_input_creates_nothing(self):
         for raw in ({"name": ""}, {"name": "member"}, {"source": "s2"}, {"source": "s20"}, {"source": "x"}, {"spot": "with:s8"},
@@ -332,6 +446,17 @@ class FreshServer(Base):
                      "b_virtualserver_servergroup_delete", "b_virtualserver_channelgroup_create",
                      "b_virtualserver_modify_name", "b_virtualserver_stop"):
             self.assertTrue(grants_admin(rights(name, *self.GUEST)), name)
+
+    def test_rights_that_lead_to_the_whole_server_are_admin_rights(self):
+        """From the manual of the TS server (6.0.0-beta15): keys and logins of others, the server as a file."""
+        for name in ("b_virtualserver_apikey_manage", "b_virtualserver_snapshot_create", "b_virtualserver_snapshot_deploy",
+                     "b_serverquery_login_create", "b_serverquery_login_delete", "b_serverquery_login_list",
+                     "b_permission_modify_power_ignore", "b_virtualserver_create", "b_virtualserver_start",
+                     "b_virtualserver_change_template", "b_virtualserver_change_machine_id"):
+            self.assertTrue(grants_admin({name: {"permsid": name, "permvalue": "1"}}), name)
+        for name in ("b_serverquery_login", "b_virtualserver_apikey_add", "b_client_create_modify_serverquery_login",
+                     "b_virtualserver_short_urls_create"):   # only for the own account, Normal has some of them
+            self.assertFalse(grants_admin({name: {"permsid": name, "permvalue": "1"}}), name)
 
     def test_new_group_works(self):
         self.assertEqual([g["name"] for g in self.page.sources()], ["Guest", "Normal"])
@@ -400,6 +525,22 @@ class Channels(Base):
         self.plan("Members", join="s2 s3 s4 s5 s6")
         self.assertEqual(self.page.may_join("Members"), {"Admin", "Moderator", "Member", "DJ", "Clan"})
         self.assertEqual(self.page.may_join("Staff"), {"Admin", "Moderator"})
+
+    def test_older_tab_does_not_open_talking_again(self):
+        target, old = self.form("Members")
+        self.assertEqual(old["talk_previous"], ["1"])
+        new = {k: v for k, v in old.items() if k != "talk"}
+        self.page.queue(self.page.channel_plan(target, new), "Members")
+        self.assertEqual(permission_value(target, "i_client_needed_talk_power"), 100)
+        self.page.queue(self.page.channel_plan(target, dict(old, places=["5"])), "Members")
+        self.assertEqual(permission_value(target, "i_client_needed_talk_power"), 100)
+        _, raw = self.form("Members")
+        self.page.queue(self.page.channel_plan(target, dict(raw, talk=["1"])), "Members")
+        self.assertEqual(permission_value(target, "i_client_needed_talk_power"), 0)
+
+    def test_odd_digit_in_max_people_is_no_error(self):
+        self.plan("Members", places="²")
+        self.assertEqual(self.page.sent, [])
 
     def test_default_channel_stays_open(self):
         target = self.page.channels[0]

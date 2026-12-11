@@ -16,7 +16,8 @@ bottom of the menu.
 
 ### New
 - “New group” under Groups → Permissions: pick a name, whose rights it starts with and its place in the hierarchy. The
-  bot works out the power, the other groups keep their rights.
+  bot works out the power, the other groups keep their rights. If the numbers on your server don't follow the hierarchy
+  yet, the page says before saving which groups change too.
 - If someone makes a group in the TeamSpeak program, the page asks where it belongs. You can also leave it as it is.
 - The tiles “Online” and “Here today” compare with the last 7 days at the same time of day, e.g. “↑ 2 vs. 7-day
   average”. Fewer people is not an error, so it never turns red.
@@ -39,11 +40,16 @@ bottom of the menu.
   is included. The power numbers stand next to it.
 - Who may join a channel, upload files or give a group to people is a list to tick. It says before the click which
   groups come along, because TeamSpeak works with levels.
-- Saving permissions changes only what you edited. Numbers set by hand in TeamSpeak stay as they are.
+- Saving permissions changes only what you edited, also from an older tab. Numbers set by hand in TeamSpeak stay as
+  they are. Only talk power and who sees who is inside are set anew when you save a channel, the page says so before.
+- If the numbers in TeamSpeak don't follow the hierarchy, the page shows who can really do what and who else may give a
+  group.
 - The menu floats beside the page with a glass look and can be folded to icons with the round arrow on its edge.
   Folded, the names show as a tip next to the icons. Your browser remembers it.
 - Clearer levels: the background is darker, the menu stands out more, and the cards are a deeper black instead of gray.
   The glass of the menu keeps the page color behind it.
+- Quiet texts are easier to read, in light and dark: empty channels, the ranks line in the group list and the letters
+  on the avatars.
 - On big screens the page grows up to 2400 px wide. The overview gets a live column for “Who is here” and every card
   edge lines up. On screens up to 1250 px high the overview fits on one screen.
 - Settings pages show their cards in columns of 480 to 720 px, so text and switch stay close.
@@ -68,6 +74,11 @@ bottom of the menu.
 ### Fixed
 - On a new TeamSpeak server the bot took Guest and Normal for admin groups, so accounts without admin rights could not
   give people the group Normal.
+- Groups that can create API keys or query logins for others, or save and load the whole server, count as admin groups
+  now. Accounts without admin rights can't give them to anyone.
+- A copy of a group that only the website may give is protected too.
+- A broken answer from the TeamSpeak server no longer blocks saving permissions until a restart.
+- After switching to another TeamSpeak server the bot reads its permissions anew instead of using the old ones.
 - Saving the hierarchy no longer takes away that a group may move, kick or ban its own level.
 - With “reduce motion” turned on in the system, the message after saving now goes away again.
 

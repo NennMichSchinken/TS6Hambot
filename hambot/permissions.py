@@ -80,10 +80,14 @@ ASSIGN_POWER = ("i_group_member_add_power", "i_group_member_remove_power")
 # settings). The bot assigns groups as serveradmin, so TeamSpeak doesn't check any power then: only the admin account
 # may give or take such a group on the website, never a friend account.
 ADMIN_POWERS = ("i_permission_modify_power", "i_group_modify_power", "i_client_permission_modify_power",
-                "i_channel_permission_modify_power", "i_server_group_modify_power")
+                "i_channel_permission_modify_power", "i_server_group_modify_power", "b_permission_modify_power_ignore")
 ADMIN_RIGHTS = ("b_serverinstance_", "b_virtualserver_modify_", "b_virtualserver_token_", "b_virtualserver_servergroup_",
-                "b_virtualserver_channelgroup_", "b_virtualserver_permission_", "b_virtualserver_stop",
-                "b_virtualserver_delete")
+                "b_virtualserver_channelgroup_", "b_virtualserver_permission_", "b_virtualserver_start",
+                "b_virtualserver_stop", "b_virtualserver_create", "b_virtualserver_delete", "b_virtualserver_change_",
+                # API keys and query logins of other people, admins too. The whole server as a file: reading it back in
+                # checks no permission at all (manual of the TS server). Addresses of the server.
+                "b_virtualserver_apikey_manage", "b_serverquery_login_", "b_virtualserver_snapshot_",
+                "b_virtualserver_homebase_", "b_virtualserver_canonical_name_", "b_virtualserver_short_urls_manage")
 # Start like the ones above, but only read or redeem a key someone already has. A fresh TS server gives them to Guest and
 # Normal. b_virtualserver_token_list is not here on purpose: it shows the admin keys.
 HARMLESS_RIGHTS = {"b_virtualserver_token_use"} | {f"b_virtualserver_{kind}_{what}" for kind in ("servergroup", "channelgroup")
@@ -299,17 +303,22 @@ def compute_targets(person, power_is, needed_is, by_level, room=None):
     return power, needed, None if room is None else surely(needed)
 
 
-def compute_assign(person, targets, power_is, needed_is):
+def compute_assign(person, targets, power_is, needed_is, least=0):
     """
-    Who may give which group to people (person: group -> set of groups it may give), as TeamSpeak numbers. Only admins
-    get ADMIN_ADD_POWER or more, all others stay below it. Returns (power per group, needed power per group).
+    Who may give which group to people (person: group -> set of groups it may give), as TeamSpeak numbers. Nobody gets
+    ADMIN_ADD_POWER or more, and whoever has that much already never gets more: with 100 an admin could hand out the
+    groups that are only assigned on the website. least: assign power every group keeps (the trap needs 1 everywhere).
+    Returns (power per group, needed power per group).
     """
     power, needed = compute_ladder(person, targets, power_is, needed_is, ADMIN_ADD_POWER - 1)
-    if any(power[g] >= ADMIN_ADD_POWER > power_is[g] for g in person):
+    power = {g: max(p, least) for g, p in power.items()}
+    if (any(power[g] >= ADMIN_ADD_POWER and power[g] > power_is[g] for g in person)
+            or any({z for z in targets if 0 < power[g] >= needed[z]} != set(m) for g, m in person.items())):
         power, needed = compute_levels(targets, person, ADMIN_ADD_POWER - 1)
         for g, m in person.items():
             if power_is[g] > power[g] and {z for z in targets if power_is[g] >= needed[z]} == m:
                 power[g] = power_is[g]
+        power = {g: max(p, least) for g, p in power.items()}
     return power, needed
 
 

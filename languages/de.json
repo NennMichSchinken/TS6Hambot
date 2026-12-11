@@ -1223,6 +1223,10 @@
                                                         "Fest eingestellt, damit niemand sonst Channel Admin verteilt.",
 
     "admins only":                                      "nur Admins",
+
+    "In TeamSpeak these groups may give it too, although it does not follow the hierarchy: {names}.":
+                                                        "In TeamSpeak dürfen diese Gruppen sie auch vergeben, obwohl das nicht zur Rangfolge passt: {names}.",
+
     "Who may give the group":                           "Wer darf die Gruppe vergeben",
     "Here on the website, admins always can.":          "Hier auf der Webseite können Admins das immer.",
     "Nobody there, only admins here on the website.":   "Dort niemand, nur Admins hier auf der Webseite.",
@@ -3416,10 +3420,11 @@
     "Adds {what} and 1 stronger group.":                "Nimmt {what} und 1 stärkere Gruppe dazu.",
     "Adds {what} and {n} stronger groups.":             "Nimmt {what} und {n} stärkere Gruppen dazu.",
     "Adds {what}.":                                     "Nimmt {what} dazu.",
-    "{name} may not {verb} anyone.":                    "{name} darf niemanden {verb}.",
 
     "<b>{name} may {verb} {whom}.</b> That takes power {n}.":
                                                         "<b>{name} darf {whom} {verb}.</b> Das braucht Power {n}.",
+
+    "{name} may not {verb} anyone.":                    "{name} darf niemanden {verb}.",
 
     "{others} need less, so TeamSpeak always includes them.":
                                                         "{others} brauchen weniger, deshalb nimmt TeamSpeak sie immer mit.",
@@ -3463,6 +3468,9 @@
 
     "It can’t move, kick or ban anyone yet.":           "Verschieben, werfen oder bannen darf sie noch niemanden.",
     "It gets the same switches as {source}.":           "Sie bekommt die gleichen Schalter wie {source}.",
+
+    "The numbers on this server don’t follow the hierarchy yet, so the bot works all of them out anew. That also changes the rights of {names}.":
+                                                        "Die Zahlen auf diesem Server passen noch nicht zur Rangfolge, deshalb rechnet der Bot alle neu aus. Dadurch ändern sich auch die Rechte von {names}.",
 
     "The bot works out the power by itself, the other groups keep their rights.":
                                                         "Die Power rechnet der Bot selbst aus, die anderen Gruppen behalten ihre Rechte.",

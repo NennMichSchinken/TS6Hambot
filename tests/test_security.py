@@ -640,6 +640,59 @@ class NoSoftwareName(unittest.TestCase):
         page.send_header.assert_called_once()
         self.assertEqual(page.send_header.call_args[0][0], "Date")
 
+    def test_redirect_to_https_has_none_either(self):
+        from hambot.web.server import Website
+        here, there = socket.socketpair()
+        self.addCleanup(here.close)
+        self.addCleanup(there.close)
+        here.sendall(b"GET /groups HTTP/1.1\r\nHost: bot.example.org\r\n\r\n")
+        page = Website.__new__(Website)
+        page.request = there
+        page.after_https()
+        answer = here.recv(4096).decode()
+        self.assertIn("Location: https://bot.example.org/groups\r\n", answer)
+        self.assertNotIn("Server:", answer)
+        self.assertNotIn("Python", answer)
+
+
+class BrokenTeamSpeakAnswers(unittest.TestCase):
+    """An answer that is cut off or no HTTP at all counts as a lost connection, the bot reports it and goes on."""
+
+    def query(self, answer):
+        from hambot.query import Query
+        port = MinecraftAnswers.serve(self, answer)
+        with mock.patch.object(Query, "GAP", 0):
+            return Query("127.0.0.1", port, "test", 1, https=False).cmd("serverinfo")
+
+    def test_broken_answers(self):
+        for answer in (b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n20\r\n{\"body\":[", b"garbage\r\n\r\n",
+                       b"HTTP/1.1 200 OK\r\nContent-Length: 50\r\n\r\n{"):
+            with self.assertRaises((OSError, ValueError)):
+                self.query(answer)
+
+
+class OldPermissions(unittest.TestCase):
+    """The permissions read for the website follow what the bot itself changes."""
+
+    def setUp(self):
+        from hambot.bot import Bot
+        self.bot = Bot(common.merge(common.DEFAULT_SETTINGS, {}))
+        self.bot.permissions = {"groups": [{"kind": "Server", "id": "5", "permissions": {}}]}
+
+    def test_trap_notes_what_it_sets(self):
+        q, permissions = mock.Mock(), self.bot.permissions["groups"][0]["permissions"]
+        self.bot.bait_permission(q, "5", "i_group_member_add_power", 1)
+        self.assertEqual(permissions["i_group_member_add_power"]["permvalue"], "1")
+        self.bot.note_permission("5", "i_group_member_add_power", None)
+        self.assertEqual(permissions, {})
+
+    def test_another_server_starts_without_them(self):
+        self.bot.s["known_groups"], self.bot.channel_permissions = ["5"], {"channels": []}
+        self.bot.forget_server()
+        self.assertIsNone(self.bot.permissions)
+        self.assertIsNone(self.bot.channel_permissions)
+        self.assertIsNone(self.bot.s["known_groups"])
+
 
 class Passwords(unittest.TestCase):
     def test_rules_for_new_passwords(self):

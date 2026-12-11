@@ -311,6 +311,10 @@ class Query:
                 if resp.status >= 400:
                     raise QueryError(resp.status, resp.reason) from None
                 raise
+        except http.client.HTTPException as err:   # cut off or no HTTP at all: for the bot the same as a lost connection
+            if isinstance(err, OSError):
+                raise
+            raise ConnectionError(f"{type(err).__name__}: {err}") from err
         finally:
             conn.close()
         status = data.get("status") or {}
@@ -342,11 +346,11 @@ class Query:
             return (tr_bot("The TS server's certificate has a different fingerprint ({seen}) than the saved one. The "
                            "API key was not sent. If the TS server got a new certificate, enter the new fingerprint "
                            "from its console under Admin → Connection.", seen=e.seen))
-        except (OSError, ValueError, http.client.HTTPException) as e:
+        except (OSError, ValueError) as e:
             if isinstance(e, ssl.SSLError) and "WRONG_VERSION_NUMBER" in str(e).upper():
                 return tr_bot("The TS server does not speak https on this port. Turn on the Web Query with https on "
                               "the TS server (TSSERVER_QUERY_HTTPS_ENABLED, with a certificate) and restart it.")
-            if isinstance(e, (http.client.BadStatusLine, ConnectionResetError)) and not self.https:
+            if (isinstance(e, ConnectionResetError) or isinstance(e.__cause__, http.client.BadStatusLine)) and not self.https:
                 return (tr_bot("Connection closed right away. Does the Web Query there already run with https? Then "
                                "choose “encrypted” under Admin → Connection. Otherwise the TS server is probably "
                                "blocking the bot for too many requests, restarting the TS server lifts the block."))

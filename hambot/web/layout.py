@@ -138,7 +138,7 @@ def style_classes():
                      f".bb-{n}{{bottom:calc({n}% + 6px)!important}}"
                      f".dw-{n}{{width:{n}%!important;background-size:{10000 / n if n else 100:.0f}% 100%!important}}")
     parts += [f".t-{n}{{--t:{n}!important}}" for n in range(31)]
-    parts += [f".av-h{h}{{background:hsl({h} 38% 38%)!important}}" for h in range(0, 360, 10)]
+    parts += [f".av-h{h}{{background:hsl({h} 38% 34%)!important}}" for h in range(0, 360, 10)]
     parts += [f".hpx-{n}{{height:{n}px!important}}" for n in (8, 9, 10, 11, 12, 13, 14, 16, 18, 22, 30, 36)]
     parts += [f".pw-{n}{{width:{n}px!important}}" for n in (14, 16, 38, 70, 74, 80, 82, 96, 104, 110, 160)]
     return "\n/* Erzeugt in aussehen.py (stil_klassen) */\n" + "".join(parts) + "\n"

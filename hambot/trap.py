@@ -114,9 +114,21 @@ class Bait:
             log(tr_bot("Trap: Could not save the group ID in manage.json: {error}", error=e))
         self.groups_time = 0   # fetch again right away, so bot and website know the group
 
-    @staticmethod
-    def bait_permission(q, sgid, perm, value):
+    def bait_permission(self, q, sgid, perm, value):
         q.cmd("servergroupaddperm", {"sgid": sgid, "permsid": perm, "permvalue": value, "permnegated": 0, "permskip": 0})
+        self.note_permission(sgid, perm, value)
+
+    def note_permission(self, sgid, perm, value):
+        """
+        Puts what the trap changed into the permissions read for the website too (None: deleted). Otherwise the Groups
+        page computes with old numbers and could give a group the needed power 1, which the trap opens to everyone.
+        """
+        for g in (self.permissions or {}).get("groups") or []:
+            if g["kind"] == "Server" and str(g["id"]) == str(sgid):
+                if value is None:
+                    g["permissions"].pop(perm, None)
+                else:
+                    g["permissions"][perm] = {"permsid": perm, "permvalue": str(value), "permnegated": "0", "permskip": "0"}
 
     def sort_bait(self, q, sgid, items=None):
         """
@@ -200,6 +212,7 @@ class Bait:
                 if value_from(permissions, "i_group_member_add_power") == BAIT_POWER:
                     time.sleep(1)
                     q.cmd("servergroupdelperm", {"sgid": g["sgid"], "permsid": "i_group_member_add_power"})
+                    self.note_permission(g["sgid"], "i_group_member_add_power", None)
         except QueryError as e:
             log(tr_bot("Trap: Could not delete the bait group: {error}", error=e))
         except (OSError, ValueError) as e:
