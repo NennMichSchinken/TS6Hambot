@@ -3421,10 +3421,10 @@
     "Adds {what} and {n} stronger groups.":             "",
     "Adds {what}.":                                     "",
 
-    "<b>{name} may {verb} {whom}.</b> That takes power {n}.":
+    "<b>{name} may {verb}: {whom}.</b> That takes power {n}.":
                                                         "",
 
-    "{name} may not {verb} anyone.":                    "",
+    "{name} may {verb}: nobody.":                       "",
 
     "{others} need less, so TeamSpeak always includes them.":
                                                         "",

@@ -14,7 +14,7 @@ Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/screenshots/groups.png"><img src="docs/screenshots/groups.png" alt="Gruppen"></a><br><sub>Gruppen</sub></td>
+    <td width="50%"><a href="docs/screenshots/groups.png"><img src="docs/screenshots/groups.png" alt="Gruppen: wer wen verschieben, kicken und bannen darf"></a><br><sub>Gruppen: wer wen verschieben, kicken und bannen darf</sub></td>
     <td width="50%"><a href="docs/screenshots/ranks.png"><img src="docs/screenshots/ranks.png" alt="Ränge"></a><br><sub>Ränge</sub></td>
   </tr>
   <tr>

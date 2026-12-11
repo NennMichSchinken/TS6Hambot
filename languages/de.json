@@ -3421,10 +3421,10 @@
     "Adds {what} and {n} stronger groups.":             "Nimmt {what} und {n} stärkere Gruppen dazu.",
     "Adds {what}.":                                     "Nimmt {what} dazu.",
 
-    "<b>{name} may {verb} {whom}.</b> That takes power {n}.":
+    "<b>{name} may {verb}: {whom}.</b> That takes power {n}.":
                                                         "<b>{name} darf {whom} {verb}.</b> Das braucht Power {n}.",
 
-    "{name} may not {verb} anyone.":                    "{name} darf niemanden {verb}.",
+    "{name} may {verb}: nobody.":                       "{name} darf niemanden {verb}.",
 
     "{others} need less, so TeamSpeak always includes them.":
                                                         "{others} brauchen weniger, deshalb nimmt TeamSpeak sie immer mit.",

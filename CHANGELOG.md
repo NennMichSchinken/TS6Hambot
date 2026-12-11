@@ -6,9 +6,9 @@ bottom of the menu.
 ## 1.3.0 (Beta) · not released yet
 
 ### Thanks
-- TS6Hambot speaks Turkish now: [Kaan Baha Sever](https://github.com/KaanBahaSever) translated all texts. Thank you,
-  Kaan! Pick `Türkçe` under My account. Kaan also makes [Panda](https://github.com/KaanBahaSever/panda), the music bot
-  for TeamSpeak 6 we recommend.
+- TS6Hambot speaks Turkish now, translated by [Kaan Baha Sever](https://github.com/KaanBahaSever). Thank you, Kaan! Pick
+  `Türkçe` under My account. A few new texts are still in English, they follow in 1.3.1. Kaan also makes
+  [Panda](https://github.com/KaanBahaSever/panda), the music bot for TeamSpeak 6 we recommend.
 - [DonLuxa](https://community.teamspeak.com/u/donluxa) from the
   [TeamSpeak forum](https://community.teamspeak.com/t/hambot-aurora-a-dark-theme-for-teamspeak-6-6-colours/65966)
   asked for more of the theme and for a way to add only the bot to his TeamSpeak in Docker. Thanks to him the theme

@@ -626,10 +626,10 @@ function ladder(f,table){var data=JSON.parse(table.dataset.rows),need=JSON.parse
         cells(c.name).forEach(function(e){var i=+e.dataset.i,on=hits?hits.indexOf(i)>=0:i>=0&&v>=0&&i>=v;
           e.classList.toggle('in',on);e.classList.toggle('pick',hits?on&&hits.indexOf(i-1)<0:i===v)})});
       var c=l.last,v=at(c),w={name:esc(f.dataset.name),verb:esc(c.say)},e=f.querySelector('[data-why]');
-      if(v===-2){w.whom=esc(some(c.odd.names,2));w.n=c.odd.power;e.innerHTML=TR('<b>{name} may {verb} {whom}.</b> That takes power {n}.',w);return}
-      if(v<0){e.innerHTML=TR('{name} may not {verb} anyone.',w);return}
+      if(v===-2){w.whom=esc(some(c.odd.names,2));w.n=c.odd.power;e.innerHTML=TR('<b>{name} may {verb}: {whom}.</b> That takes power {n}.',w);return}
+      if(v<0){e.innerHTML=TR('{name} may {verb}: nobody.',w);return}
       var below=flat(data.slice(v+1));w.whom=esc(some(data[v],2));w.n=need[v];w.others=esc(some(below,2));
-      e.innerHTML=TR('<b>{name} may {verb} {whom}.</b> That takes power {n}.',w)+' '+(below.length>1?TR('{others} need less, so TeamSpeak always includes them.',w):
+      e.innerHTML=TR('<b>{name} may {verb}: {whom}.</b> That takes power {n}.',w)+' '+(below.length>1?TR('{others} need less, so TeamSpeak always includes them.',w):
         below.length?TR('{others} needs less, so TeamSpeak always includes them.',w):TR('No group is below that.'))}};
   return l}
 

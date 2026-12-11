@@ -6,9 +6,9 @@ auf die Versionsnummer.
 ## 1.3.0 (Beta) · noch nicht veröffentlicht
 
 ### Danke
-- TS6Hambot kann jetzt Türkisch: [Kaan Baha Sever](https://github.com/KaanBahaSever) hat alle Texte übersetzt. Danke,
-  Kaan! Auswählen unter Mein Konto mit `Türkçe`. Von Kaan ist auch [Panda](https://github.com/KaanBahaSever/panda), der
-  Musikbot für TeamSpeak 6, den wir empfehlen.
+- TS6Hambot kann jetzt Türkisch, übersetzt von [Kaan Baha Sever](https://github.com/KaanBahaSever). Danke, Kaan! Auswählen
+  unter Mein Konto mit `Türkçe`. Ein paar neue Texte sind noch englisch, sie folgen in 1.3.1. Von Kaan ist auch
+  [Panda](https://github.com/KaanBahaSever/panda), der Musikbot für TeamSpeak 6, den wir empfehlen.
 - [DonLuxa](https://community.teamspeak.com/u/donluxa) aus dem
   [TeamSpeak-Forum](https://community.teamspeak.com/t/hambot-aurora-a-dark-theme-for-teamspeak-6-6-colours/65966)
   wollte mehr vom Theme und den Bot allein zu seinem TeamSpeak in Docker dazustellen. Dank ihm hat das Theme jetzt drei

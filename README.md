@@ -14,7 +14,7 @@ Admin bot with a web dashboard for your **TeamSpeak 6** server.
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/screenshots/groups.png"><img src="docs/screenshots/groups.png" alt="Groups"></a><br><sub>Groups</sub></td>
+    <td width="50%"><a href="docs/screenshots/groups.png"><img src="docs/screenshots/groups.png" alt="Groups: who may move, kick and ban whom"></a><br><sub>Groups: who may move, kick and ban whom</sub></td>
     <td width="50%"><a href="docs/screenshots/ranks.png"><img src="docs/screenshots/ranks.png" alt="Ranks"></a><br><sub>Ranks</sub></td>
   </tr>
   <tr>
