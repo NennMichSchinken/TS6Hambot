@@ -6,7 +6,7 @@ Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
 [![Lizenz OSL-3.0](docs/badges/license.svg)](LICENSE)
 [![Python 3.10+](docs/badges/python.svg)](https://www.python.org/downloads/)
 [![Keine Abhängigkeiten](docs/badges/dependencies.svg)](https://docs.python.org/3/library/)
-[![TeamSpeak 6](docs/badges/teamspeak.svg)](https://github.com/teamspeak/teamspeak6-server)
+[![Getestet mit TeamSpeak 6.0.0-beta15](docs/badges/teamspeak.svg)](https://github.com/teamspeak/teamspeak6-server)
 
 **[▶ Live-Demo](https://nennmichschinken.github.io/TS6Hambot/)** (Englisch) · 🇬🇧 [English](README.md)
 
@@ -31,7 +31,7 @@ Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
 - **AFK-Mover**, **Begrüßung**, **eigene Räume** pro Person, Vorlage für neue Channels
 - **Ränge** nach Online-Zeit, mit Abzeichen, eingerichtet über einen Assistenten
 - **Rechte in Klartext**: was jede Gruppe darf, Rangfolge der Gruppen und wer einen Channel betreten, darin sprechen
-  oder Dateien hochladen darf, ohne Rechte-Werte oder Power-Zahlen
+  oder Dateien hochladen darf. Die Power-Zahlen rechnet der Bot aus
 - **Spieleserver**: Status-Channel, Starten, Neustarten und Stoppen per TeamSpeak oder Dashboard
   ([Pterodactyl](https://pterodactyl.io), [Pelican](https://pelican.dev), [Kinetic](https://kineticpanel.net) oder eigenes Skript)
 - **Musikbot-Regeln** und **Twitch-Meldungen**
@@ -40,6 +40,11 @@ Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
 ## Installieren
 
 Du brauchst einen [TeamSpeak-6-Server](https://github.com/teamspeak/teamspeak6-server) mit eingeschalteter Web Query. Ein Weg reicht.
+
+**TeamSpeak-Version:** TS6Hambot 1.3.0 ist mit dem TeamSpeak-6-Server **6.0.0-beta15** getestet, 6.0.0-beta14 geht auch.
+Wir empfehlen beta15: Es behebt Abstürze, die jemand von außen auslösen konnte, und Antworten der Web Query, die manchmal
+ohne Daten ankamen. Mach vor dem Update eine Sicherung von deinem TS-Server: Eine ältere Version startet mit der neuen
+Datenbank nicht mehr.
 
 ### Docker Compose (TeamSpeak und Bot zusammen)
 

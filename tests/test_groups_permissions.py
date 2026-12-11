@@ -13,7 +13,7 @@ sys.path.insert(0, ROOT)
 os.environ.setdefault("HAMBOT_DATA", tempfile.mkdtemp(prefix="hambot-test-"))
 
 from hambot.permissions import (  # noqa: E402
-    ASSIGN_PERMISSIONS, ASSIGN_POWER, compute_ranking, insert_level, keep_values, permission_value, TARGET_PERMISSIONS)
+    ASSIGN_PERMISSIONS, ASSIGN_POWER, compute_ranking, grants_admin, insert_level, keep_values, permission_value, TARGET_PERMISSIONS)
 from hambot.web import groups as groups_module  # noqa: E402
 from hambot.web.server import Website  # noqa: E402
 
@@ -306,6 +306,39 @@ class NewGroup(Base):
     def test_known_groups_unknown_after_an_update_ask_nothing(self):
         self.page.bot.s["known_groups"] = None
         self.assertNotIn("is new", self.page.permissions_page())
+
+
+class FreshServer(Base):
+    """A TS server nobody changed yet: Guest and Normal as TeamSpeak delivers them (read from 6.0.0-beta14 and beta15)."""
+
+    GUEST = ("b_virtualserver_token_use", "b_channel_create_temporary", "b_client_info_view")
+    NORMAL = GUEST + ("b_virtualserver_servergroup_list", "b_virtualserver_servergroup_client_list",
+                      "b_virtualserver_channelgroup_list", "b_virtualserver_channelgroup_client_list")
+
+    def setUp(self):
+        super().setUp()
+        needed = {needed: 25 for _, _, _, _, needed, _ in TARGET_PERMISSIONS}
+        self.page.groups[:] = [g for g in self.page.groups if g["name"] in ("Admin", "Guest", "Operator")]
+        self.page.get("Guest")["permissions"] = {p: {"permsid": p, "permvalue": str(v)} for p, v in
+                                                 dict(needed, **dict.fromkeys(self.GUEST, 1)).items()}
+        self.page.groups.append(group("7", "Normal", 50, perms=dict.fromkeys(self.NORMAL, 1)))
+
+    def test_reading_and_redeeming_a_key_is_no_admin_right(self):
+        def rights(*names):
+            return {n: {"permsid": n, "permvalue": "1"} for n in names}
+        self.assertFalse(grants_admin(rights(*self.GUEST)))
+        self.assertFalse(grants_admin(rights(*self.NORMAL)))
+        for name in ("b_virtualserver_token_list", "b_virtualserver_token_add", "b_virtualserver_servergroup_create",
+                     "b_virtualserver_servergroup_delete", "b_virtualserver_channelgroup_create",
+                     "b_virtualserver_modify_name", "b_virtualserver_stop"):
+            self.assertTrue(grants_admin(rights(name, *self.GUEST)), name)
+
+    def test_new_group_works(self):
+        self.assertEqual([g["name"] for g in self.page.sources()], ["Guest", "Normal"])
+        text, _ = self.page.change_groups({"op": ["new_group"], "name": ["Member"], "source": ["s8"], "spot": ["above:s8"]})
+        self.assertIn("created", text)
+        self.assertEqual(self.page.who("Member"), set())
+        self.assertIn("Member", self.page.who("Admin"))
 
 
 class Ranking(Base):

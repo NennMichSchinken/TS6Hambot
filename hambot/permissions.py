@@ -84,6 +84,10 @@ ADMIN_POWERS = ("i_permission_modify_power", "i_group_modify_power", "i_client_p
 ADMIN_RIGHTS = ("b_serverinstance_", "b_virtualserver_modify_", "b_virtualserver_token_", "b_virtualserver_servergroup_",
                 "b_virtualserver_channelgroup_", "b_virtualserver_permission_", "b_virtualserver_stop",
                 "b_virtualserver_delete")
+# Start like the ones above, but only read or redeem a key someone already has. A fresh TS server gives them to Guest and
+# Normal. b_virtualserver_token_list is not here on purpose: it shows the admin keys.
+HARMLESS_RIGHTS = {"b_virtualserver_token_use"} | {f"b_virtualserver_{kind}_{what}" for kind in ("servergroup", "channelgroup")
+                                                   for what in ("list", "client_list", "permission_list")}
 ADMIN_ADD_POWER = 75   # assigning groups from here on: as strong as the default Server Admin
 
 
@@ -96,7 +100,7 @@ def grants_admin(permissions):
             return 0
     if any(value(p) > 0 for p in ADMIN_POWERS) or value("i_group_member_add_power") >= ADMIN_ADD_POWER:
         return True
-    return any(p.startswith(ADMIN_RIGHTS) and value(p) > 0 for p in permissions)
+    return any(p.startswith(ADMIN_RIGHTS) and p not in HARMLESS_RIGHTS and value(p) > 0 for p in permissions)
 
 # Channel permissions (Channels page): who may enter which channel and where uploading is allowed. Here too TeamSpeak
 # only compares numbers, power of the group against needed power of the channel. The bot converts the ticks of all

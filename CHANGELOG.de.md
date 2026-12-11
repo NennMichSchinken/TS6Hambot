@@ -34,6 +34,8 @@ auf die Versionsnummer.
   Schalter unter Verwaltung → Verbindung.
 
 ### Verbessert
+- Getestet mit dem TeamSpeak-6-Server 6.0.0-beta15 (10. Dezember 2026). beta14 geht auch, wir empfehlen beta15. Mach vor
+  dem Update eine Sicherung von deinem TS-Server: Eine ältere Version startet mit der neuen Datenbank nicht mehr.
 - Die Rechte der Gruppen sind in Karten nach Thema sortiert, und bei jedem Schalter steht in einer Zeile, was er macht.
 - Verschieben, werfen und bannen ist jetzt eine Leiter: Klick die stärkste Gruppe an, bei der es noch erlaubt ist, alle
   darunter sind dabei. Die Power-Zahlen stehen daneben.
@@ -67,6 +69,8 @@ auf die Versionsnummer.
 - Eine Sprachdatei mit seltsamem Namen (zu lang, Steuerzeichen oder Markup) zeigt stattdessen ihr Kürzel.
 
 ### Behoben
+- Auf einem neuen TeamSpeak-Server hielt der Bot Guest und Normal für Admin-Gruppen. Konten ohne Admin-Rechte konnten
+  deshalb niemandem die Gruppe Normal geben.
 - Beim Speichern der Rangfolge bleibt jetzt erhalten, dass eine Gruppe ihre eigene Stufe verschieben, werfen oder bannen
   darf.
 - Ist im System „Bewegung reduzieren“ an, verschwindet die Meldung nach dem Speichern jetzt wieder.

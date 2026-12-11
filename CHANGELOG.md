@@ -32,6 +32,8 @@ bottom of the menu.
 - The setup has its own step for the allowlist, so the TS server doesn't slow the bot down. You can skip it. With
   Docker, only the bot, the bot adds itself and stays in it after updates, with a switch under Admin → Connection.
 ### Improved
+- Tested with the TeamSpeak 6 server 6.0.0-beta15 (10 December 2026). beta14 works too, we recommend beta15. Back up your
+  TS server before you update it: an older version can't start with the updated database.
 - The permissions of groups are sorted into cards by topic, and every switch says in one line what it does.
 - Move, kick and ban are one ladder now: click the strongest group someone may still move, kick or ban, everyone below
   is included. The power numbers stand next to it.
@@ -62,6 +64,8 @@ bottom of the menu.
 - A language file with a strange name (too long, control characters or markup) shows its code instead.
 
 ### Fixed
+- On a new TeamSpeak server the bot took Guest and Normal for admin groups, so accounts without admin rights could not
+  give people the group Normal.
 - Saving the hierarchy no longer takes away that a group may move, kick or ban its own level.
 - With “reduce motion” turned on in the system, the message after saving now goes away again.
 

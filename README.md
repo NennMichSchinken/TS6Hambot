@@ -6,7 +6,7 @@ Admin bot with a web dashboard for your **TeamSpeak 6** server.
 [![License OSL-3.0](docs/badges/license.svg)](LICENSE)
 [![Python 3.10+](docs/badges/python.svg)](https://www.python.org/downloads/)
 [![No dependencies](docs/badges/dependencies.svg)](https://docs.python.org/3/library/)
-[![TeamSpeak 6](docs/badges/teamspeak.svg)](https://github.com/teamspeak/teamspeak6-server)
+[![Tested with TeamSpeak 6.0.0-beta15](docs/badges/teamspeak.svg)](https://github.com/teamspeak/teamspeak6-server)
 
 **[▶ Live demo](https://nennmichschinken.github.io/TS6Hambot/)** · 🇩🇪 [Deutsche Anleitung](README.de.md)
 
@@ -30,8 +30,8 @@ Admin bot with a web dashboard for your **TeamSpeak 6** server.
 - **Dashboard** for you and your friends: who is online, statistics, activity log
 - **AFK mover**, **welcome message**, **own rooms** per person, template for new channels
 - **Ranks** by online time, with badges, set up by a wizard
-- **Permissions in plain words**: what each group may do, group order, and who may join, talk or upload in a channel,
-  without permission values or power numbers
+- **Permissions in plain words**: what each group may do, group order, and who may join, talk or upload in a channel.
+  The bot works out the power numbers
 - **Game servers**: status channel, start, restart and stop from TeamSpeak or the dashboard
   ([Pterodactyl](https://pterodactyl.io), [Pelican](https://pelican.dev), [Kinetic](https://kineticpanel.net) or your own script)
 - **Music bot rules** and **Twitch live announcements**
@@ -40,6 +40,10 @@ Admin bot with a web dashboard for your **TeamSpeak 6** server.
 ## Install
 
 You need a [TeamSpeak 6 server](https://github.com/teamspeak/teamspeak6-server) with the Web Query switched on. Pick one way.
+
+**TeamSpeak version:** TS6Hambot 1.3.0 is tested with the TeamSpeak 6 server **6.0.0-beta15**, and 6.0.0-beta14 works
+too. We recommend beta15: it fixes crashes someone could trigger from outside and Web Query replies that sometimes came
+without data. Back up your TS server before you update it: an older version can't start with the updated database.
 
 ### Docker Compose (TeamSpeak and bot together)
 
