@@ -13,7 +13,7 @@ from ..permissions import (CHANNEL_LADDERS, ALWAYS, CHANNEL_TEMPLATES, compute_l
 from ..query import patient, QueryError
 from ..helpers import channel_ref, is_spacer, num
 from .accounts import LOCK
-from .widgets import page_tabs
+from .widgets import page_tabs, picker_entry, sect, switch_entry
 from .layout import avatar, CHANNEL_ICONS, duration, e, loading_card, icon, icon_for, li, pill, ts_icon, time_of_day, hidden
 from ..i18n import mark, tr, tr_bot
 
@@ -212,7 +212,7 @@ class ChannelPages:
 
     def channel_plan(self, channel, raw):
         """
-        Works out from the ticks of a channel which permissions have to change: at the channel itself, but also at the
+        Works out from the chosen groups of a channel which permissions have to change: at the channel itself, but also at the
         groups and other channels, because the levels have to fit across all channels. The ranks always get the values
         of Guest. Returns a list of (group or channel, permission, value or None). If the ticks don't fit, ValueError.
         """
@@ -227,11 +227,12 @@ class ChannelPages:
         targets = [k["key"] for k in channels]
         for key, text, power, needed, at_most in CHANNEL_LADDERS:
             chosen = {x for value in raw.get(key, []) for x in value.split()}
+            same = key + "_previous" in raw and raw.get(key) == raw[key + "_previous"]   # not edited: stays as it is
             who = {}
             for g in server:
-                who[g["key"]] = {k["key"] for k in channels if k is not channel and self.may_in(g, k, power, needed)}
+                who[g["key"]] = {k["key"] for k in channels if (k is not channel or same) and self.may_in(g, k, power, needed)}
                 # Admins may always, and everyone who joins the server gets into the default channel.
-                if g["key"] in chosen or permission_value(g, power) >= ALWAYS or key == "join" and channel["default"]:
+                if not same and g["key"] in chosen or permission_value(g, power) >= ALWAYS or key == "join" and channel["default"]:
                     who[g["key"]].add(channel["key"])
             try:
                 levels, need = compute_ladder(who, targets, {g["key"]: permission_value(g, power) for g in server},
@@ -383,54 +384,30 @@ class ChannelPages:
                 f"<div class=wide-scroll><table class='table matrix'><thead><tr><th>Spacer</th><th>{tr('State')}</th><th></th>"
                 f"</tr></thead><tbody>{lines}</tbody></table></div></section>")
 
-    # --- Channel permissions: tree like in TeamSpeak on the left, on the right a sentence in plain text, quick pick and
-    # entries ---
+    # --- Channel permissions: tree like in TeamSpeak on the left, on the right quick pick and cards ---
 
     @staticmethod
     def levels_from(server, power):
         """
         The groups as a ladder for one permission (join or upload): by their power descending, same power means same
         level. What a channel allows is always such a level and everything above (TeamSpeak only compares numbers).
-        That's why the chips only allow that, and there can't be a contradiction.
+        That's why the list only allows that, and there can't be a contradiction.
         """
         levels = collections.OrderedDict()
         for g in sorted(server, key=lambda g: -permission_value(g, power)):
             levels.setdefault(permission_value(g, power), []).append(g)
         return list(levels.values())
 
-    def ladder_chips(self, channel, server, key, power, needed):
-        fixed_all = key == "join" and channel["default"]
-        chips = []
-        for level in self.levels_from(server, power):
-            value = permission_value(level[0], power)
-            fixed = value >= ALWAYS or fixed_all
-            on = fixed or self.may_in(level[0], channel, power, needed)
-            names = " · ".join(g["name"] for g in level) + (tr(" + ranks") if any(g["default"] for g in level) else "")
-            keyname = " ".join(g["key"] for g in level)
-            title = tr("Always allowed") if value >= ALWAYS else (tr("Everyone gets into the default channel") if fixed else "")
-            chips.append(f"<label class='lchip{' fixed' if fixed else ''}'{f' title={chr(39)}{title}{chr(39)}' if title else ''}>"
-                         f"<input type=checkbox name={key} value='{e(keyname)}' data-name='{e(names)}'"
-                         f"{' checked' if on else ''}{' disabled' if fixed else ''}>{li('lock') if fixed else ''}"
-                         f"{e(names)}</label>")
-        return f"<div class=lchips data-ladder=up data-field={key}>{''.join(chips)}</div>"
-
-    def channel_sentence(self, channel, server):
-        """What applies right now, in one sentence (the script rewrites it on change)."""
-        def groups(power, needed):
-            n = [g["name"] + (tr(" (with ranks)") if g["default"] else "") for g in server if self.may_in(g, channel, power, needed)]
-            return n, len(n) == len(server)
-
-        join, all_items = groups("i_channel_join_power", "i_channel_needed_join_power")
-        up, up_all = groups("i_ft_file_upload_power", "i_ft_needed_file_upload_power")
-        and_text = lambda n: (", ".join(n[:-1]) + tr(" and ") + n[-1]) if len(n) > 1 else (n[0] if n else tr("nobody"))
-        parts = [tr("Everyone may join") if all_items or channel["default"] else tr("Only <b>{join}</b> may join", join=e(and_text(join)))]
-        extra = [x for x in (tr("with password") if channel["password"] else "",
-                             tr("at most {slots} people", slots=channel['places']) if channel["places"] is not None else "") if x]
-        if extra:
-            parts[0] += f" ({', '.join(extra)})"
-        talk = tr("nobody may talk") if permission_value(channel, "i_client_needed_talk_power") >= MUTED else tr("everyone may talk")
-        up_text = tr("Everyone may upload files") if up_all else tr("Uploading files: {upload}", upload=e(and_text(up)))
-        return f"{parts[0]}, {talk}. {up_text}."
+    def who_entry(self, channel, server, key, power, needed, title, note):
+        """Who may join or upload: a list of groups to tick, stronger ones come along."""
+        levels = self.levels_from(server, power)
+        open_all = key == "join" and channel["default"]
+        always = max((i for i, st in enumerate(levels) if permission_value(st[0], power) >= ALWAYS), default=0)
+        now = max((i for i, st in enumerate(levels) if self.may_in(st[0], channel, power, needed)), default=-1)
+        return picker_entry(key, title, levels, len(levels) - 1 if open_all else now, lowest=always, label=title, note=note,
+                            nobody=tr("Nobody right now, the channel needs more power than any group has."),
+                            everyone=tr("Open for all, guests too."), power=lambda g: permission_value(g, power),
+                            locked=open_all)
 
     def channel_tree(self, channels, channel, d):
         """
@@ -532,51 +509,43 @@ class ChannelPages:
             for t, a, w in ((0, "k", 42), (0, "k", 55), (1, "c", 38), (1, "k", 50), (2, "c", 30), (0, "k", 36),
                             (1, "c", 32), (0, "k", 64), (1, "c", 28), (0, "k", 40), (0, "k", 56)))
         def entry(title, right):
-            return f"<div class=entry><div class=txt><b>{title}</b>{sk('70%', 8, 'u-mt8')}</div>{right}</div>"
-        chips = "<div class=lchips>" + "".join(sk(f"{w}px", 30, "u-rounded8") for w in (74, 82, 70, 110)) + "</div>"
+            return f"<div class=entry><div class=txt><b>{title}</b>{sk('70%', 8, 'u-mt8')}</div><div class=ctrl>{right}</div></div>"
+        field, switch = sk("200px", 36, "u-rounded8"), sk("38px", 22, "u-rounded11")
         return (f"<div class=grid-channel aria-busy=true><nav class='panel kbaum'><div class=ts-srv>{sk('16px', 16)}"
-                f"{sk('80px', 11)}</div>{tree}</nav><section class='panel flat'><div class=channel-head>{sk('160px', 18)}"
-                f"<div class=sentence>{sk('100%', 12)}</div></div><div class=entries>{entry(tr('Who may join'), chips)}"
-                f"{entry(tr('Password'), sk('96px', 36, 'u-rounded8'))}{entry(tr('Max. people'), sk('104px', 36, 'u-rounded8'))}"
-                f"{entry(tr('Talk'), sk('38px', 22, 'u-rounded11'))}{entry(tr('Upload files'), chips)}</div></section></div>")
+                f"{sk('80px', 11)}</div>{tree}</nav><div class=perm><section class='panel flat'><div class=channel-head>"
+                f"{sk('160px', 18)}{sk('320px', 36, 'u-rounded8')}</div></section>"
+                + sect("crowd", tr("Who may join and upload"), sk("90%", 8), entry(tr("Join"), field) + entry(tr("Upload files"), field))
+                + sect("door", tr("Inside the channel"), sk("90%", 8),
+                       entry(tr("Everyone may talk"), switch) + entry(tr("Password"), field) + entry(tr("Max. people"), sk("104px", 36, "u-rounded8")))
+                + "</div></div>")
 
     def channel_form(self, channel, server, channels):
-        """The settings of a channel: sentence, quick pick, entries. Saved via the bar at the bottom."""
-        def entry(title, note, ctrl, css_class=""):
-            return (f"<div class='entry{css_class}'><div class=txt><b>{title}</b><small>{note}</small></div>"
-                    f"<div class=ctrl>{ctrl}</div></div>")
-
-        fast = "".join(f"<button type=button data-fast='{e(json.dumps(v))}'>{e(t)}</button>"
+        """The settings of a channel: quick pick, who may join and upload, what applies inside. Saved via the bar."""
+        fast = "".join(f"<button type=button data-pick='{e(json.dumps(v) if v else '')}'>{e(t)}</button>"
                           for t, v in [(tr(t), v) for t, v in CHANNEL_TEMPLATES] + [(tr("Custom"), {})])
-        join = self.ladder_chips(channel, server, "join", "i_channel_join_power", "i_channel_needed_join_power")
-        up = self.ladder_chips(channel, server, "upload", "i_ft_file_upload_power", "i_ft_needed_file_upload_power")
-        hint_join = (tr("Default channel: everyone who comes to the server lands here.") if channel["default"] else
-                        tr("Whoever ranks higher may join too. You set the order under Groups → Hierarchy."))
-        lines = [entry(tr("Who may join"), hint_join, join)]
+        who = (self.who_entry(channel, server, "join", "i_channel_join_power", "i_channel_needed_join_power", tr("Join"),
+                              tr("Who gets into the channel."))
+               + self.who_entry(channel, server, "upload", "i_ft_file_upload_power", "i_ft_needed_file_upload_power",
+                                tr("Upload files"), tr("Who may put files here."))
+               + f"<p class=why>{li('info')}<span data-why aria-live=polite></span></p>")
+        talk = permission_value(channel, "i_client_needed_talk_power")
+        inside = switch_entry("talk", tr("Everyone may talk"), tr("Off means nobody, e.g. in an AFK channel."), talk < MUTED)
         if not channel["default"]:
             if channel["password"]:
                 pw = ("<input type=password name=password maxlength=100 autocomplete=new-password class=pw-field "
                       f"placeholder='{tr('new password')}' aria-label='{tr('New password')}'>"
                       f"<label class='lchip remove'><input type=checkbox name=password_gone>{tr('Remove')}</label>")
-                pw_help = tr("Is set. Whoever knows it gets in even without a tick. Leave empty to keep it.")
+                pw_help = tr("Is set. Leave empty to keep it.")
             else:
                 pw = ("<input type=password name=password maxlength=100 autocomplete=new-password class=pw-field "
                       f"placeholder='{tr('no password')}' aria-label='{tr('Set password')}'>")
-                pw_help = tr("No password. Typing one sets it.")
+                pw_help = tr("None set. Typing one sets it.")
             places = "" if channel["places"] is None else str(channel["places"])
-            lines.append(entry(tr("Password"), pw_help, pw))
-            lines.append(entry(tr("Max. people"), tr("This many fit in at the same time. ∞ means no limit."),
-                                f"<span class=stepper><button type=button data-step=-1 aria-label='{tr('Less')}'>−</button>"
-                                f"<input type=text inputmode=numeric name=places value='{places}' placeholder=∞ "
-                                f"aria-label='{tr('Max. people')}'><button type=button data-step=1 aria-label='{tr('More')}'>+</button></span>"
-                                + hidden(places_previous=places)))
-        talk = permission_value(channel, "i_client_needed_talk_power")
-        lines.append(entry(tr("Talk"), tr("Everyone in the channel may talk. Off means: nobody, e.g. in the AFK "
-                                            "channel. Everyone can always see who is inside."),
-                            f"<label class=toggle_switch><input type=checkbox name=talk{' checked' if talk < MUTED else ''} "
-                            f"aria-label='{tr('Everyone may talk')}'><span class=track></span></label>{hidden(talk_field='1')}"))
-        lines.append(entry(tr("Upload files"), tr("Higher ones may join too. Anyone inside can browse."),
-                            up))
+            inside += (f"<div class='entry wrap'><div class=txt><b>{tr('Password')}</b><small>{pw_help}</small></div><div class=ctrl>{pw}</div></div>"
+                       f"<div class=entry><div class=txt><b>{tr('Max. people')}</b><small>{tr('This many fit in at the same time. ∞ means no limit.')}"
+                       f"</small></div><div class=ctrl><span class=stepper><button type=button data-step=-1 aria-label='{tr('Less')}'>−</button>"
+                       f"<input type=text inputmode=numeric name=places value='{places}' placeholder=∞ aria-label='{tr('Max. people')}'>"
+                       f"<button type=button data-step=1 aria-label='{tr('More')}'>+</button></span>{hidden(places_previous=places)}</div></div>")
         hints = []
         if permission_value(channel, "i_client_talk_power") > 0:
             hints.append(tr("The channel itself gives everyone inside talk power {channel_power} "
@@ -598,13 +567,16 @@ class ChannelPages:
         if order != [g["key"] for s in self.levels_from(server, "i_ft_file_upload_power") for g in s]:
             hints.append(tr("For uploading, the groups are in a different order than for joining. You can align "
                                "this under Groups → Hierarchy."))
-        warn = "".join(f"<div class=entry><p class='warn-box u-m0 u-flex1'>{e(h)}</p></div>" for h in hints)
-        head = (f"<div class=channel-head><div class=channel-title><h2>{e(channel['name'])}</h2>"
+        warn = "".join(f"<p class='warn-box u-m0'>{e(h)}</p>" for h in hints)
+        head = (f"<section class='panel flat'><div class=channel-head><div class=channel-title><h2>{e(channel['name'])}</h2>"
                 f"{'<span class=pill>' + tr('Default channel') + '</span>' if channel['default'] else ''}</div>{self.control_hint(channel)}"
-                f"<div class=sentence>{li('info')}<p data-sentence>{self.channel_sentence(channel, server)}</p></div>"
-                f"<div class=templates><span class=dim>{tr('Quick pick')}</span><div class=seg data-quick_pick>{fast}</div></div></div>")
-        return (f"<form method=post action=/channels class='panel flat channel-form' data-draft data-pw={1 if channel['password'] else 0}>"
-                f"{hidden(op='save', k=channel['key'])}{head}<div class=entries>{''.join(lines)}{warn}</div></form>")
+                f"{warn}<div class=templates><span class=dim>{tr('Quick pick')}</span><div class=seg data-quick>{fast}</div></div></div></section>")
+        note = tr("Pick the groups that may. Stronger ones are always included.")
+        if channel["default"]:
+            note = tr("Everyone lands in the default channel, so joining is open for all.") + " " + note
+        return (f"<form method=post action=/channels class='perm channel-form' data-draft>{hidden(op='save', k=channel['key'], talk_field='1')}"
+                f"{head}{sect('crowd', tr('Who may join and upload'), note, who)}"
+                f"{sect('door', tr('Inside the channel'), tr('Applies to everyone, no matter which group.'), inside)}</form>")
 
     def channel_overview(self, server, channels):
         """All at a glance: who may enter, who may upload, talk, password, maximum. A click opens the channel."""

@@ -23,54 +23,58 @@ OWNER_PERMISSIONS = [
     ("kick", mark("Kick people from the room (not admins)"), {"i_client_kick_from_channel_power": ROOM_KICK_POWER}),
 ]
 
-# Permissions like on Discord (Groups page). Switches: key, text, area and the TS permissions set when turning on.
-# Whether a switch is on is decided by its first permission (at least this value). Turning off removes its permissions
-# again, unless another switch that is on needs them too. If the value has LIKE_GUEST with it, turning off sets the
-# value of Guest, because without the permission nothing would work anymore (e.g. seeing nobody).
+# Permissions like on Discord (Groups page). Switches: key, title, short explanation, card and the TS permissions set when
+# turning on. Whether a switch is on is decided by its first permission (at least this value). Turning off removes its
+# permissions again, unless another switch that is on needs them too. If the value has LIKE_GUEST with it, turning off
+# sets the value of Guest, because without the permission nothing would work anymore (e.g. seeing nobody).
 LIKE_GUEST = "wie Guest"
 SERVER_SWITCH = [
-    ("poke", mark("Poke others and send private messages"), "crowd",
+    ("poke", mark("Poke and private messages"), mark("Can poke others and write to them privately."), "people",
      {"i_client_poke_power": 25, "i_client_private_textmessage_power": 25}),
-    ("prio", mark("Priority speaker: when they talk, everyone else gets quieter"), "crowd",
+    ("prio", mark("Priority speaker"), mark("When they talk, everyone else gets quieter."), "people",
      {"b_client_is_priority_speaker": 1}),
-    ("see_ip", mark("Sees other people's IP addresses (in the connection info)"), "crowd",
+    ("see_ip", mark("See IP addresses"), mark("Shows the IP address of others in the connection info."), "people",
      {"b_client_remoteaddress_view": 1}),
-    ("channel_short", mark("Create temporary channels (they vanish when empty)"), "channels",
+    ("see_all", mark("See every channel"), mark("Also sees who is inside, everywhere."), "join",
+     {"i_channel_subscribe_power": (100, LIKE_GUEST), "i_channel_description_view_power": (100, LIKE_GUEST)}),
+    ("everywhere_join", mark("Join every channel"), mark("Gets in even with a password or when it is full."), "join",
+     {"b_channel_join_ignore_password": 1, "b_channel_join_ignore_maxclients": 1, "i_channel_join_power": (75, LIKE_GUEST)}),
+    ("channel_short", mark("Create temporary channels"), mark("They vanish when empty."), "create",
      {"b_channel_create_temporary": 1, "b_channel_create_child": 1}),
-    ("channel_fixed", mark("Create permanent channels"), "channels",
+    ("channel_fixed", mark("Create permanent channels"), mark("They stay until someone deletes them."), "create",
      {"b_channel_create_permanent": 1, "b_channel_create_semi_permanent": 1, "b_channel_create_child": 1}),
-    ("edit", mark("Edit other channels (name, topic, password, slots, order)"), "channels",
+    ("edit", mark("Edit other channels"), mark("Name, topic, password, slots and order."), "create",
      {"b_channel_modify_name": 1, "i_channel_modify_power": 75, "b_channel_modify_topic": 1,
       "b_channel_modify_description": 1, "b_channel_modify_password": 1, "b_channel_modify_maxclients": 1,
       "b_channel_modify_sortorder": 1, "b_channel_modify_parent": 1}),
-    ("delete", mark("Delete channels"), "channels",
+    ("delete", mark("Delete channels"), mark("Works on every channel, even with people inside."), "create",
      {"b_channel_delete_permanent": 1, "i_channel_delete_power": 75, "b_channel_delete_semi_permanent": 1,
       "b_channel_delete_temporary": 1, "b_channel_delete_flag_force": 1}),
-    ("see_all", mark("Sees all channels and who is in them (subscribes to every channel)"), "channels",
-     {"i_channel_subscribe_power": (100, LIKE_GUEST), "i_channel_description_view_power": (100, LIKE_GUEST)}),
-    ("everywhere_join", mark("Gets into every channel, even with a password or when it is full"), "channels",
-     {"b_channel_join_ignore_password": 1, "b_channel_join_ignore_maxclients": 1, "i_channel_join_power": (75, LIKE_GUEST)}),
 # Who may upload where is in the channel permissions (Channels page), see CHANNEL_LADDERS.
 ]
 # How much someone may upload, per server group in MB. Empty means unlimited (-1).
-FILE_LIMITS = [("i_ft_max_file_size_mb", mark("Largest file")), ("i_ft_quota_mb_upload_per_client", mark("Total upload"))]
-# Channel groups get the same switches as the room owner. Kicking is in the ticks below.
-CHANNEL_TEXTS = {"rename": mark("Rename the channel, change topic and description")}
-CHANNEL_SWITCH = [(k, CHANNEL_TEXTS.get(k, text), "channel", permissions) for k, text, permissions in OWNER_PERMISSIONS
-                    if k != "kick"]
-# Who may move, kick or ban whom: at every group the groups it hits are ticked. TeamSpeak only knows numbers for that (A
-# hits B if A's power >= needed power of B), the bot computes them. Key, text, verb for messages, power, needed power,
-# permissions that belong to it as long as the group hits someone.
+FILE_LIMITS = [("i_ft_max_file_size_mb", mark("Largest file"), mark("Limit for a single file.")),
+               ("i_ft_quota_mb_upload_per_client", mark("Total upload"), mark("Limit per person, all files together."))]
+# Channel groups get the same switches as the room owner. Kicking is in the ladder (TARGET_PERMISSIONS).
+CHANNEL_TEXTS = {"rename": (mark("Edit the channel"), mark("Name, topic and description.")),
+                 "password": (mark("Set a password"), mark("Can set, change and remove it.")),
+                 "places": (mark("Limit the people"), mark("Sets how many fit into the channel."))}
+CHANNEL_SWITCH = [(k, *CHANNEL_TEXTS[k], "channel", permissions) for k, _, permissions in OWNER_PERMISSIONS if k != "kick"]
+# Who may move, kick or ban whom: the ladder on the Groups page. A row is picked there, everyone below is included.
+# TeamSpeak only knows numbers for that (A hits B if A's power >= needed power of B), the bot computes them. Key, text,
+# verb for messages, power, needed power, permissions that belong to it as long as the group hits someone.
 TARGET_PERMISSIONS = [
-    ("move", mark("Move people"), mark("move"), "i_client_move_power", "i_client_needed_move_power", {}),
-    ("kick_channel", mark("Kick from the channel"), mark("kick from the channel"), "i_client_kick_from_channel_power",
+    ("move", mark("move"), mark("move"), "i_client_move_power", "i_client_needed_move_power", {}),
+    ("kick_channel", mark("kick from channel"), mark("kick from the channel"), "i_client_kick_from_channel_power",
      "i_client_needed_kick_from_channel_power", {}),
-    ("kick_server", mark("Kick from the server"), mark("kick from the server"), "i_client_kick_from_server_power",
+    ("kick_server", mark("kick from server"), mark("kick from the server"), "i_client_kick_from_server_power",
      "i_client_needed_kick_from_server_power", {}),
-    ("ban", mark("Ban"), mark("ban"), "i_client_ban_power", "i_client_needed_ban_power",
+    ("ban", mark("ban"), mark("ban"), "i_client_ban_power", "i_client_needed_ban_power",
      {"b_client_ban_create": 1, "b_client_ban_list": 1}),
 ]
+# Who may give a group to people: needed power at the group (give, take away) and the power of the groups that may.
 ASSIGN_PERMISSIONS = ("i_group_needed_member_add_power", "i_group_needed_member_remove_power")
+ASSIGN_POWER = ("i_group_member_add_power", "i_group_member_remove_power")
 
 # Server groups with one of these rights can change the server itself (permissions, groups, privilege keys, server
 # settings). The bot assigns groups as serveradmin, so TeamSpeak doesn't check any power then: only the admin account
@@ -248,6 +252,63 @@ def compute_ladder(person, targets, power_is, needed_is, at_most):
     return power, needed
 
 
+def compute_targets(person, power_is, needed_is, by_level, room=None):
+    """
+    Who may hit whom (person: group -> set of targets) as TeamSpeak numbers, changing as little as possible. First with
+    the needed power the targets already have, so only the power of a group changes. Then with one number per level of
+    the hierarchy (by_level), and only if that doesn't fit either with numbers from compute_levels. room: the targets
+    the room owner may hit or None; if no number fits that exactly, only those it may surely hit. Returns (power per
+    group, needed power per target, power of the room owner or None). Raises Unsuitable.
+    """
+    def hits(power, needed):
+        return {z for z in needed if power > 0 and power >= needed[z]}
+
+    def power_for(goal, needed):
+        """Smallest power that hits exactly these targets, 0 for nobody, None if there is none."""
+        if not goal:
+            return 0
+        power = max(1, max(needed[z] for z in goal))
+        return power if power <= 100 and hits(power, needed) == goal else None
+
+    def surely(needed):
+        """Highest power that hits none but the targets of the room owner."""
+        return max((n for n in (max(1, w) for w in needed.values()) if hits(n, needed) <= room), default=0)
+
+    for exact in (True, False) if room is not None else (True,):
+        for needed in (needed_is, by_level):
+            power = {k: power_is[k] if hits(power_is[k], needed) == set(m) else power_for(set(m), needed)
+                     for k, m in person.items()}
+            room_power = None if room is None else power_for(room, needed) if exact else surely(needed)
+            if None in power.values() or room is not None and room_power is None:
+                continue
+            return power, dict(needed), room_power
+        if not exact:
+            break
+    targets = list(needed_is)
+    if room is not None:
+        try:
+            power, needed = compute_levels(targets, dict(person, **{"": room}))
+            return {k: p for k, p in power.items() if k}, needed, power[""]
+        except Unsuitable:
+            pass   # doesn't fit the others: then only those the room owner may surely hit
+    power, needed = compute_levels(targets, person)
+    return power, needed, None if room is None else surely(needed)
+
+
+def compute_assign(person, targets, power_is, needed_is):
+    """
+    Who may give which group to people (person: group -> set of groups it may give), as TeamSpeak numbers. Only admins
+    get ADMIN_ADD_POWER or more, all others stay below it. Returns (power per group, needed power per group).
+    """
+    power, needed = compute_ladder(person, targets, power_is, needed_is, ADMIN_ADD_POWER - 1)
+    if any(power[g] >= ADMIN_ADD_POWER > power_is[g] for g in person):
+        power, needed = compute_levels(targets, person, ADMIN_ADD_POWER - 1)
+        for g, m in person.items():
+            if power_is[g] > power[g] and {z for z in targets if power_is[g] >= needed[z]} == m:
+                power[g] = power_is[g]
+    return power, needed
+
+
 # ---------------------------------------------------------------------------------------------
 # Ranking: the server groups are in levels (strong on top, Guest at the bottom). From that the bot computes all numbers:
 # joining and uploading apply to a level and everything above, moving, kicking and banning only to lower levels. Groups
@@ -266,15 +327,77 @@ def levels_values(count):
     return [step * (count - 1 - i) for i in range(count)]
 
 
-def compute_ranking(levels, groups, channels, fixed, room=None):
+def level_numbers(levels):
+    """
+    Needed power per group from the hierarchy as it is now (lists of groups, top first): the fixed groups on top from
+    TOP_FIXED on, below them one value per level, the lowest 0.
+    """
+    top = [st for st in levels if permission_value(st[0], "i_channel_join_power") >= TOP_FIXED]
+    rest = levels[len(top):]
+    values = [min(100, TOP_FIXED + 5 * (len(top) - 1 - i)) for i in range(len(top))] + levels_values(len(rest))
+    return {g["key"]: n for st, n in zip(top + rest, values) for g in st}
+
+
+def insert_level(levels, key, place):
+    """
+    Levels (lists of group keys, without the fixed groups) with the group key at a place: "with:<group>" on the level of
+    that group, "above:<group>" on a level of its own right above it. Returns (new levels, key of the group whose rights
+    it gets for channels). None if the place does not exist or is the lowest level (Guest).
+    """
+    kind, _, other = place.partition(":")
+    levels = [st for st in ([k for k in st if k != key] for st in levels) if st]
+    at = next((i for i, st in enumerate(levels) if other in st), None)
+    if at is None or kind not in ("with", "above") or kind == "with" and at == len(levels) - 1:
+        return None
+    if kind == "with":
+        return levels[:at] + [levels[at] + [key]] + levels[at + 1:], other
+    return levels[:at] + [[key]] + levels[at:], other
+
+
+def like_neighbour(group, other):
+    """
+    The group for compute_ranking with what other has for joining, uploading and being hit. So a new group takes its
+    place without opening a channel for others or changing who hits whom.
+    """
+    perms = [power for _, _, power, _, _ in CHANNEL_LADDERS] + [needed for _, _, _, _, needed, _ in TARGET_PERMISSIONS]
+    permissions = {p: w for p, w in group["permissions"].items() if p not in perms}
+    permissions.update({p: other["permissions"][p] for p in perms if p in other["permissions"]})
+    return dict(group, permissions=permissions)
+
+
+def keep_values(levels, groups, new):
+    """
+    Values per level where only the group new gets a number, between its neighbours. So the bot changes a few
+    permissions instead of those of all groups. None if there is no free number in between or the groups don't have the
+    numbers of a saved hierarchy (every group one number for joining, uploading and being hit).
+    """
+    perms = [power for _, _, power, _, _ in CHANNEL_LADDERS] + [needed for _, _, _, _, needed, _ in TARGET_PERMISSIONS]
+    values = []
+    for st in levels:
+        numbers = {permission_value(groups[k], p) for k in st if k != new for p in perms}
+        if len(numbers) > 1:
+            return None
+        values.append(numbers.pop() if numbers else None)
+    for i, value in enumerate(values):
+        if value is None:
+            if i + 1 == len(values) or values[i + 1] is None:
+                return None
+            values[i] = (values[i + 1] + values[i - 1]) // 2 if i else min(LEVELS_MAX, values[1] + 10)
+    falling = all(a > b for a, b in zip(values, values[1:]))
+    return values if falling and values and values[0] <= LEVELS_MAX and values[-1] == 0 else None
+
+
+def compute_ranking(levels, groups, channels, fixed, room=None, new=None, values=None):
     """
     levels: list of lists with group keys, top first (without the fixed groups). groups: key -> group (read, with
     "permissions"), channel groups too. channels: read channels. fixed: keys of the fixed groups. Returns {key:
     {permission: value or None}}. What a channel or group allowed or hit so far stays as close as possible: a channel
     applies from the lowest level that could enter so far (whoever is above it now may come along). A group hits from
-    the highest level below it that it could hit so far.
+    the highest level below it that it could hit so far, or its own level if it could hit that and nobody above. new:
+    key of a group that gets its place right now (see like_neighbour). values: numbers per level, otherwise
+    levels_values.
     """
-    values = levels_values(len(levels))
+    values = values or levels_values(len(levels))
     level_from = {k: i for i, st in enumerate(levels) for k in st}
     wanted = {}
 
@@ -313,7 +436,10 @@ def compute_ranking(levels, groups, channels, fixed, room=None):
             if g["kind"] == "Server" and k not in level_from:
                 continue
             own = level_from.get(k, -1)
-            traf = [level_from[z] for z in level_from if p > 0 and p >= value(groups[z], needed) and level_from[z] > own]
+            hit = {z for z in [*level_from, *fixed] if p > 0 and p >= value(groups[z], needed)}
+            above = [z for z in hit if z != new and (z in fixed or level_from[z] < own)]
+            traf = [level_from[z] for z in hit if z in level_from
+                    and (level_from[z] > own or level_from[z] == own and not above and new not in (k, z))]
             if g["kind"] == "Channel" and not p:
                 continue
             to_set(k, power, max(values[min(traf)], 1) if traf else 0)
@@ -335,7 +461,7 @@ def compute_ranking(levels, groups, channels, fixed, room=None):
 def check_ranking(levels, wanted, groups, channels, fixed):
     """
     Checks a result of compute_ranking and returns a list of errors (empty = all fine): values fall from top to bottom,
-    no level hits its own or a higher or a fixed group, and every channel lets in exactly one level and everything
+    no level hits a higher or a fixed group, and every channel lets in exactly one level and everything
     above.
     """
     error = []
@@ -355,7 +481,7 @@ def check_ranking(levels, wanted, groups, channels, fixed):
         for k, i in level_from.items():
             p = w(k, power)
             for z, j in level_from.items():
-                if p > 0 and p >= w(z, needed) and j <= i:
+                if p > 0 and p >= w(z, needed) and j < i:
                     error.append(f"{groups[k]['name']} hits {groups[z]['name']} ({power}) but is not below it")
             for z in fixed:
                 if p > 0 and p >= w(z, needed):

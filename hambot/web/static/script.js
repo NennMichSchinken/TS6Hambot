@@ -9,7 +9,7 @@ if(f.tagName=='SELECT'){var d=0;[].forEach.call(f.options,function(o,i){if(o.def
 return f.value!==f.defaultValue}
 // Reload, but not while a menu or a setting is open or someone is typing. Loading cards (data-reload) ask more often,
 // the side panel (details.grp) does not count as an open menu, an open dialog (wizard) does.
-function calm(){return !document.querySelector('details[open]:not(.grp),select:focus,input:focus,textarea:focus,.dialog,.question,dialog[open],.dd-k.opened,.tray:not([hidden]),.menu-open')&&
+function calm(){return !document.querySelector('details[open]:not(.grp),select:focus,input:focus,textarea:focus,.dialog,.question,dialog[open],.dd-k.opened,.hp-k.opened,.peek-list,.tray:not([hidden]),.menu-open')&&
 ![].some.call(document.querySelectorAll('input,select,textarea'),changed)}
 setInterval(function(){if(calm())location.reload()},30000);
 (function(){var l=document.querySelector('[data-reload]');if(!l)return;
@@ -416,7 +416,7 @@ function room(k){var top=0,bottom=innerHeight,left=0,right=innerWidth,p=k.parent
     if(cs.overflowY!=='visible'||cs.overflowX!=='visible'){var r=p.getBoundingClientRect();
       top=Math.max(top,r.top);bottom=Math.min(bottom,r.bottom);left=Math.max(left,r.left);right=Math.min(right,r.right);break}}
   return {top:top,bottom:bottom,left:left,right:right}}
-function place(k,l,trigger){var b=(trigger||k.querySelector('.dd-button')).getBoundingClientRect(),a=room(k),edge=8,gap=4;
+function place(k,l,trigger){var b=(trigger||k.querySelector('.dd-button')).getBoundingClientRect(),a=room(k),edge=8,gap=8;
   l.classList.remove('up','left');l.style.maxHeight='';
   var want=Math.min(320,l.scrollHeight),below=a.bottom-edge-(b.bottom+gap),above=b.top-gap-(a.top+edge),up=below<want&&above>below;
   l.classList.toggle('up',up);l.style.maxHeight=Math.max(120,Math.min(320,up?above:below))+'px';
@@ -492,17 +492,222 @@ document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var
   if(d){ev.preventDefault();d.open=false;d.querySelector('summary').focus()}});
 })();
 
-// Chips as a ladder (data-ladder="up": a group takes all above it along, "down": all below). A click on the outermost
-// chosen one only removes that one. This way there is never a selection TeamSpeak can't do.
+// ---- Permission pages (Groups and Channels) ----
 (function(){
-document.addEventListener('click',function(ev){var chip=ev.target.closest('.lchip');if(!chip)return;
-  var entry=chip.closest('[data-ladder]');if(!entry)return;ev.preventDefault();if(chip.classList.contains('fixed'))return;
-  var chips=[].slice.call(entry.querySelectorAll('.lchip')),down=entry.dataset.ladder==='down';
-  if(down)chips.reverse();
-  var i=chips.indexOf(chip),on=chips.map(function(c){var x=c.querySelector('input');return x&&x.checked}),
-      lowest=on.lastIndexOf(true);
-  chips.forEach(function(c,j){var x=c.querySelector('input');if(!x||c.classList.contains('fixed'))return;
-    var wanted=i===lowest?j<i:j<=i;if(x.checked!==wanted){x.checked=wanted;x.dispatchEvent(new Event('change',{bubbles:true}))}})});
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function li(n){return '<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}
+function flat(list){return [].concat.apply([],list)}
+function and(n){return n.length>1?n.slice(0,-1).join(', ')+' '+TR('and')+' '+n[n.length-1]:n[0]||''}
+// Long lists: the first names, the rest as a number, so no sentence gets endless.
+function some(n,max){return n.length>max+1?TR('{names} and {n} more',{names:n.slice(0,max).join(', '),n:n.length-max}):and(n)}
+function all(box,q){return [].slice.call(box.querySelectorAll(q))}
+
+// “+6 more”: the other groups of a level, on hover, focus or click.
+(function(){var now=null,timer=0;
+function hide(){clearTimeout(timer);if(!now)return;now.box.remove();now.btn.setAttribute('aria-expanded','false');now=null}
+function show(b){if(now&&now.btn===b)return;hide();var names=JSON.parse(b.dataset.names),x=document.createElement('div');
+  if(b.querySelector('.w').offsetWidth)names=names.slice(1);   // wide: two names are in the row, on phones only one
+  x.className='peek-list';x.setAttribute('role','status');
+  x.innerHTML='<small>'+TR('Also on this level')+'</small>'+names.map(function(n){return '<span>'+esc(n)+'</span>'}).join('');
+  b.parentNode.appendChild(x);b.setAttribute('aria-expanded','true');now={btn:b,box:x};
+  if(x.getBoundingClientRect().right>innerWidth-8)x.classList.add('left');if(x.getBoundingClientRect().bottom>innerHeight-8)x.classList.add('up')}
+document.addEventListener('pointerover',function(ev){if(ev.pointerType!=='mouse')return;var k=ev.target.closest('.peek-k');clearTimeout(timer);
+  if(k){var b=k.querySelector('.peek');if(!now||now.btn!==b)timer=setTimeout(function(){show(b)},now?0:200)}
+  else if(now)timer=setTimeout(hide,120)});
+document.addEventListener('click',function(ev){var b=ev.target.closest('.peek');
+  if(b){ev.preventDefault();if(now&&now.btn===b&&ev.detail&&!matchMedia('(hover:hover)').matches)hide();else show(b)}
+  else if(!ev.target.closest('.peek-list'))hide()});
+document.addEventListener('focusout',function(ev){if(now&&ev.target===now.btn)hide()});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&now){ev.stopPropagation();ev.preventDefault();hide()}},true);
+})();
+
+// Groups to tick (select[data-picker], see picker_entry in widgets.py): a tick brings the stronger groups along, taking
+// one out takes the weaker ones out too, because power in TeamSpeak works only that way. Groups with the same power can
+// only change together: they stand in one block with a heading and light up as one. The footer says before the click what
+// it does. The list stays open, the real <select> below is what gets submitted.
+var open=null;
+function shut(focus){if(!open)return;var p=open;open=null;p.box.remove();p.btn.setAttribute('aria-expanded','false');p.host.classList.remove('opened');
+  if(focus)p.btn.focus({preventScroll:true})}
+document.addEventListener('pointerdown',function(ev){if(open&&!open.host.contains(ev.target))shut()});
+function picker(select){
+  var levels=[].filter.call(select.options,function(o){return o.dataset.groups}).map(function(o){
+      return {i:o.index,power:+o.dataset.power||0,g:JSON.parse(o.dataset.groups)}}),
+    entry=select.closest('.entry'),small=entry.querySelector('[data-who]'),d=select.dataset,lowest=+d.lowest,unfolded=false,
+    host=document.createElement('span'),btn=document.createElement('button'),chips=document.createElement('div');
+  var p={select:select,levels:levels,at:function(){return levels.findIndex(function(l){return l.i===select.selectedIndex})},
+    set:function(at){at=Math.max(at,lowest);var o=at<0?0:levels[at].i;if(select.disabled||select.selectedIndex===o)return;
+      select.selectedIndex=o;select.dispatchEvent(new Event('change',{bubbles:true}))},
+    names:function(at){return levels[at].g.map(function(g){return g[0]})},draw:draw};
+  host.className='hp-k';btn.type='button';btn.className='hp-button';btn.disabled=select.disabled;btn.innerHTML='<span class="nm"></span>'+li('down');
+  btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');host.appendChild(btn);
+  select.hidden=true;select.parentNode.insertBefore(host,select);chips.className='who chips';entry.appendChild(chips);
+  btn.addEventListener('click',unfold);
+  btn.addEventListener('keydown',function(ev){if(!open&&(ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();unfold()}});
+  // Below the title: a short explanation and, from three groups on, “Show all 11”. A click lists them as chips below the
+  // field; they stay and follow every change until “Show less”.
+  small.addEventListener('click',function(ev){if(!ev.target.closest('[data-all]'))return;unfolded=!unfolded;draw();
+    small.querySelector('[data-all]').focus({preventScroll:true})});
+  function draw(){var at=p.at(),everyone=d.everyone&&at===levels.length-1,
+      list=at<0||everyone?[]:flat(levels.slice(0,at+1).reverse().map(function(l){return l.g.map(function(g){return g[0]})})),
+      text=at<0?TR('Nobody'):everyone?TR('Everyone'):some(list,2),many=list.length>2,on=many&&unfolded,nm=btn.firstChild;
+    nm.textContent=text;nm.classList.toggle('dim',at<0);btn.setAttribute('aria-label',select.getAttribute('aria-label')+': '+text);
+    small.innerHTML=esc(at<0&&d.nobody?d.nobody:everyone?d.everyone:d.note)+(many?' <button type="button" class="linkknopf" data-all aria-expanded="'+on+'">'
+      +(on?TR('Show less'):TR('Show all {n}',{n:list.length}))+'</button>':'');
+    chips.hidden=!on;chips.innerHTML=on?list.map(function(n){return '<span class="chip plain">'+esc(n)+'</span>'}).join(''):''}
+  function unfold(){if(open&&open.btn===btn){shut();return}shut();
+    var items=flat(levels.map(function(l,i){return l.g.map(function(){return i})})),long=items.length>10,box=document.createElement('div'),told=null;
+    box.className='dd-list hp';
+    box.innerHTML=(long?'<div class="search dd-search">'+li('search')+'<input type="search" autocomplete="off" placeholder="'+esc(TR('Search groups'))+'" aria-label="'+esc(TR('Search groups'))+'"></div>':'')
+      +'<div class="hp-list dd-options" role="listbox" aria-multiselectable="true" aria-label="'+esc(select.getAttribute('aria-label'))+'">'
+      +levels.map(function(l,i){var n=l.g.length,h=l.g.map(function(g){return '<button type="button" role="option" class="hp-row" data-i="'+i+'">'+li('tick')
+          +'<span class="nm">'+esc(g[0])+'</span>'+(g[1]?'<small>'+TR('everyone')+'</small>':'')+'</button>'}).join('');
+        return n<2?h:'<div class="hp-block" role="group" aria-label="'+esc(TR('Same power · {n} groups',{n:n}))+'"><p class="hp-same" aria-hidden="true">'
+          +TR('Same power · {n} groups',{n:n})+'</p>'+h+'</div>'}).join('')
+      +'<p class="dd-none" hidden>'+TR('Nothing found')+'</p></div><p class="hp-foot" aria-live="polite"></p>';
+    host.appendChild(box);host.classList.add('opened');btn.setAttribute('aria-expanded','true');open={box:box,btn:btn,host:host};
+    var list=box.querySelector('.hp-list'),foot=box.querySelector('.hp-foot'),b=btn.getBoundingClientRect(),below=innerHeight-b.bottom-16,
+      above=b.top-16,want=Math.min(400,box.scrollHeight),up=below<want&&above>below,rest=TR('Groups above always come along.');
+    function rows(){return all(list,'.hp-row')}
+    function shown(){return rows().filter(function(x){return !x.hidden})}
+    function count(from,to){return items.filter(function(i){return i>from&&i<=to}).length}
+    function show(){rows().forEach(function(x){x.setAttribute('aria-selected',+x.dataset.i<=p.at())})}
+    function own(i){return levels[i].g.length}
+    function fixed(i){return i<=p.at()&&i<=lowest}
+    function top(i){return own(i)>1?TR('These {n} are on top and always may.',{n:own(i)}):TR('{name} is on top and always may.',{name:levels[i].g[0][0]})}
+    show();foot.textContent=rest;box.classList.toggle('up',up);box.style.maxHeight=Math.max(200,Math.min(400,up?above:below))+'px';
+    if(box.getBoundingClientRect().right>innerWidth-8)box.classList.add('left');
+    var on=rows().filter(function(x){return +x.dataset.i<=p.at()}),now=on[on.length-1]||shown()[0];
+    if(now){now.focus({preventScroll:true});list.scrollTop=now.offsetTop-list.clientHeight/2}
+    function toggle(x){var i=+x.dataset.i,was=p.at(),out=i<=was;if(fixed(i)){foot.textContent=top(i);return}
+      p.set(out?i-1:i);show();told=null;
+      var k=own(i),w={name:levels[i].g[0][0],k:k,n:(out?count(i-1,was):count(was,i))-k};
+      foot.textContent=k>1?(out?(w.n?TR('These {k} are out, {n} more with them.',w):TR('These {k} are out.',w)):(w.n?TR('These {k} are in, {n} more with them.',w):TR('These {k} are in.',w)))
+        :(out?(w.n?TR('{name} is out, {n} more with it.',w):TR('{name} is out.',w)):(w.n?TR('{name} is in, {n} more with it.',w):TR('{name} is in.',w)))}
+    function tell(x){var i=x?+x.dataset.i:null;if(i===told)return;told=i;if(i===null){foot.textContent=rest;return}
+      if(fixed(i)){foot.textContent=top(i);return}
+      var out=i<=p.at(),k=own(i),n=(out?count(i-1,p.at()):count(p.at(),i))-k,w={what:k>1?TR('these {n}',{n:k}):levels[i].g[0][0],n:n};
+      foot.textContent=out?(n>1?TR('Removes {what} and {n} weaker groups.',w):n?TR('Removes {what} and 1 weaker group.',w):TR('Removes {what}.',w))
+        :(n>1?TR('Adds {what} and {n} stronger groups.',w):n?TR('Adds {what} and 1 stronger group.',w):TR('Adds {what}.',w))}
+    function hit(t){var x=t.closest('.hp-row'),k=t.closest('.hp-block');return x||(k&&k.querySelector('.hp-row'))}
+    list.addEventListener('pointerover',function(ev){tell(hit(ev.target))});
+    list.addEventListener('pointerleave',function(){tell(null)});
+    list.addEventListener('focusin',function(ev){if(ev.target.matches(':focus-visible'))tell(hit(ev.target))});
+    // the script of the other dropdowns listens on the whole page and must not see clicks and keys from this list
+    box.addEventListener('click',function(ev){ev.stopPropagation()});
+    list.addEventListener('click',function(ev){var x=hit(ev.target);if(x)toggle(x)});
+    if(long)box.querySelector('input').addEventListener('input',function(ev){ev.stopPropagation();var q=this.value.trim().toLowerCase(),n=0;
+      rows().forEach(function(x){x.hidden=!!q&&x.querySelector('.nm').textContent.toLowerCase().indexOf(q)<0;if(!x.hidden)n++});
+      all(list,'.hp-block').forEach(function(k){k.hidden=!k.querySelector('.hp-row:not([hidden])')});list.querySelector('.dd-none').hidden=n>0});
+    box.addEventListener('keydown',function(ev){ev.stopPropagation();var a=shown(),i=a.indexOf(document.activeElement),k=ev.key,
+        to=k==='ArrowDown'?i+1:k==='ArrowUp'?i-1:k==='Home'&&i>=0?0:k==='End'&&i>=0?a.length-1:null;
+      if(k==='Escape'){ev.preventDefault();shut(true)}else if(k==='Tab')shut(true);
+      else if(k==='Enter'&&i<0){ev.preventDefault();if(a[0])a[0].click()}
+      else if(to!==null){ev.preventDefault();if(to<0&&long)box.querySelector('input').focus();else if(a[to])a[to].focus()}
+      else if(i>=0&&k.length===1&&k!==' '&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){if(long){box.querySelector('input').focus();return}
+        var h=a.concat(a).slice(i+1).find(function(x){return x.textContent.trim().toLowerCase().indexOf(k.toLowerCase())===0});if(h)h.focus()}})}
+  draw();return p}
+
+// The ladder (table.reach, see reach in groups.py): the picked row and everything below it counts, always in this
+// direction. Hover and keyboard focus show the whole bar a click would give.
+function ladder(f,table){var data=JSON.parse(table.dataset.rows),need=JSON.parse(table.dataset.need),
+    cols=all(table,'th[data-col]').map(function(h){return {name:h.dataset.col,say:h.dataset.say}});
+  function at(c){var x=table.querySelector('input[name='+c.name+']:checked');return x?+x.closest('.cell').dataset.i:-1}
+  function cells(name){return all(table,'.cell[data-c='+name+']')}
+  function clear(){all(table,'.cell.pre').forEach(function(x){x.classList.remove('pre','from')})}
+  function preview(ev){var e=ev.target.closest('.cell');clear();if(!e||e.matches('.none'))return;
+    cells(e.dataset.c).forEach(function(x){if(+x.dataset.i>=+e.dataset.i){x.classList.add('pre');if(x===e)x.classList.add('from')}})}
+  table.addEventListener('pointerover',preview);table.addEventListener('pointerleave',clear);
+  var l={cols:cols,rows:data.length,at:at,last:cols.find(function(c){return at(c)>=0})||cols[0],
+    set:function(name,i){var x=table.querySelector('.cell[data-c='+name+'][data-i="'+i+'"] input');
+      if(x&&!x.checked){x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))}},
+    draw:function(){cols.forEach(function(c){var v=at(c);table.querySelector('[data-own='+c.name+']').textContent=v<0?0:need[v];
+        cells(c.name).forEach(function(e){var i=+e.dataset.i;e.classList.toggle('in',i>=0&&v>=0&&i>=v);e.classList.toggle('pick',i===v)})});
+      var c=l.last,v=at(c),w={name:esc(f.dataset.name),verb:esc(c.say)},e=f.querySelector('[data-why]');
+      if(v<0){e.innerHTML=TR('{name} may not {verb} anyone.',w);return}
+      var below=flat(data.slice(v+1));w.whom=esc(some(data[v],2));w.n=need[v];w.others=esc(some(below,2));
+      e.innerHTML=TR('<b>{name} may {verb} {whom}.</b> That takes power {n}.',w)+' '+(below.length>1?TR('{others} need less, so TeamSpeak always includes them.',w):
+        below.length?TR('{others} needs less, so TeamSpeak always includes them.',w):TR('No group is below that.'))}};
+  return l}
+
+// Quick pick: marks the button whose values are set right now, otherwise the last one (Custom).
+function quick(f,fits,use){var box=f.querySelector('[data-quick]');if(!box)return function(){};var bs=all(box,'button');
+  function value(b){return b.dataset.pick?JSON.parse(b.dataset.pick):null}
+  box.addEventListener('click',function(ev){var b=ev.target.closest('button'),v=b&&value(b);if(v)use(v)});
+  return function(){var hit=bs.find(function(b){var v=value(b);return v&&fits(v)})||bs[bs.length-1];
+    bs.forEach(function(b){if(b===hit)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}}
+function flip(x,on){if(x&&x.checked!==on){x.checked=on;x.dispatchEvent(new Event('change',{bubbles:true}))}}
+
+document.querySelectorAll('form.groups-form').forEach(function(f){var table=f.querySelector('table.reach');if(!table)return;
+  var l=ladder(f,table),pickers=all(f,'select[data-picker]').map(picker),switches=all(f,'input[name=toggle_switch]');
+  // “everyone below this group”: the row below the own level
+  var below=l.rows>1&&table.hasAttribute('data-own')?1:0;
+  function targets(){return l.cols.map(function(c){return [c.name.slice(7),l.at(c)]})}
+  var mark=quick(f,function(v){return switches.every(function(x){return x.checked===(v.switches.indexOf(x.value)>=0)})
+      &&targets().every(function(t){return t[1]===(v.targets.indexOf(t[0])>=0?below:-1)})},
+    function(v){switches.forEach(function(x){flip(x,v.switches.indexOf(x.value)>=0)});
+      targets().forEach(function(t){l.set('target_'+t[0],v.targets.indexOf(t[0])>=0?below:-1)})});
+  function draw(ev){var c=ev&&l.cols.find(function(c){return c.name===ev.target.name});if(c)l.last=c;l.draw();pickers.forEach(function(p){p.draw()});mark()}
+  f.addEventListener('change',draw);f.addEventListener('back',draw);draw()});
+
+document.querySelectorAll('form.channel-form').forEach(function(f){var ps=all(f,'select[data-picker]').map(picker),
+    talk=f.querySelector('input[name=talk]'),why=f.querySelector('[data-why]'),last=ps.find(function(p){return !p.select.disabled})||ps[0];
+  var say={join:TR('join'),upload:TR('upload files')};
+  // everyone, without_guest (everyone but the lowest level) or none (only who always may)
+  function row(p,kind){var n=p.levels.length-1;return Math.max(+p.select.dataset.lowest,kind==='everyone'?n:kind==='without_guest'?n-1:0)}
+  var mark=quick(f,function(v){return ps.every(function(p){return p.select.disabled||p.at()===row(p,v[p.select.name])})&&talk.checked===!v.silent},
+    function(v){ps.forEach(function(p){p.set(row(p,v[p.select.name]))});flip(talk,!v.silent)});
+  function draw(ev){var hit=ev&&ps.find(function(p){return p.select===ev.target});if(hit)last=hit;ps.forEach(function(p){p.draw()});mark();
+    var at=last.at(),w={verb:esc(say[last.select.name])};
+    if(at<0){why.innerHTML=TR('Nobody may {verb} right now.',w);return}
+    if(at===last.levels.length-1){why.innerHTML=TR('<b>Everyone may {verb}.</b> The channel needs no power for it.',w);return}
+    var above=flat(last.levels.slice(0,at).reverse().map(function(l){return l.g.map(function(g){return g[0]})}));
+    w.names=esc(some(last.names(at),2));w.n=last.levels[at].power;w.others=esc(some(above,2));
+    why.innerHTML=TR('<b>{names} may {verb}.</b> That is power {n}.',w)+' '+(above.length>1?TR('{others} have more, so TeamSpeak always includes them.',w):
+      above.length?TR('{others} has more, so TeamSpeak always includes them.',w):TR('Every other group has less.'))}
+  f.addEventListener('change',draw);f.addEventListener('back',draw);draw()});
+
+// outside of the two pages (components page): only the list
+document.querySelectorAll('select[data-picker]:not([hidden])').forEach(function(x){var p=picker(x);x.form.addEventListener('change',p.draw);x.form.addEventListener('back',p.draw)});
+
+// Search in the group list (from 11 groups on) and in the channel tree.
+document.querySelectorAll('.gsearch').forEach(function(i){i.addEventListener('input',function(){var q=i.value.trim().toLowerCase(),nav=i.closest('nav');
+  all(nav,'a').forEach(function(a){a.hidden=!!q&&a.querySelector('span').textContent.toLowerCase().indexOf(q)<0});
+  all(nav,'.gl-st').forEach(function(s){s.hidden=!!q&&!s.querySelector('a:not([hidden])')})})});
+document.querySelectorAll('.kbaum .tree-search').forEach(function(i){i.addEventListener('input',function(){var q=i.value.trim().toLowerCase();
+  all(document,'.tree-list .kz').forEach(function(a){var show=!q||a.dataset.name.indexOf(q)>=0;a.hidden=!show;
+    var n=a.nextElementSibling;while(n&&n.classList.contains('cl')){n.hidden=!show;n=n.nextElementSibling}})})});
+
+// Place in the hierarchy (dialog[data-levels], see place_dialog in groups.py): for a new group or one made in the
+// TeamSpeak program. spot: “with:key” on the level of a group, “above:key” on a level of its own right above it.
+document.querySelectorAll('dialog[data-levels]').forEach(function(d){
+  var rows=JSON.parse(d.dataset.levels),box=d.querySelector('.spots'),name=d.querySelector('input[name=name]'),source=d.querySelector('select[name=source]'),
+    sum=d.querySelector('.ng-sum span'),lowest=rows[rows.length-1],spot='above:'+lowest.key;
+  function line(r){var n=r.names;return '<span class="nm">'+esc(n.slice(0,2).join(', '))+'</span>'+(n.length>2?'<small title="'+esc(n.slice(2).join(', '))+'">'+TR('+{n} more',{n:n.length-2})+'</small>':'')}
+  function title(){return name?name.value.trim()||TR('New group'):d.dataset.name}
+  function draw(){var mine='<span class="mine">'+li('plus')+esc(title())+'</span>',h='';
+    rows.forEach(function(r,i){
+      // a level of its own above this one, not above what is fixed at the top
+      if(r.key){var b='above:'+r.key,at=spot===b,over=rows[i-1];
+        h+='<label class="spot between'+(at?' on':'')+'"><input type="radio" name="spot" value="'+b+'"'+(at?' checked':'')+' aria-label="'
+          +esc(over?TR('New level between {a} and {b}',{a:and(over.names),b:and(r.names)}):TR('New level above {b}',{b:and(r.names)}))+'">'
+          +(at?'<span class="lv-g">'+mine+'</span><small>'+TR('own level')+'</small>':'<span class="ln"></span>'+li('plus')+'<span class="ln"></span>')+'</label>'}
+      var w='with:'+r.key,on=spot===w;
+      h+='<label class="spot'+(r.fix?' fix':'')+(on?' on':'')+'">'+(r.fix?'':'<input type="radio" name="spot" value="'+w+'"'+(on?' checked':'')+' aria-label="'
+        +esc(TR('Same level as {a}',{a:and(r.names)}))+'">')+'<span class="lv-g">'+line(r)+(on?mine:'')+'</span><small>'+esc(r.fix||(on?TR('same level'):''))+'</small></label>'});
+    box.innerHTML=h;
+    var same=spot.slice(0,5)==='with:',key=spot.slice(spot.indexOf(':')+1),i=rows.findIndex(function(r){return r.key===key}),o=source&&source.options[source.selectedIndex],
+      w={name:esc(title()),other:esc(some(rows[i].names,2)),above:i?esc(some(rows[i-1].names,2)):''};
+    sum.innerHTML=(same?TR('<b>{name}</b> shares the level of {other} and joins the same channels.',w):w.above?
+        TR('<b>{name}</b> gets its own level below {above} and joins the channels that {other} may join.',w):
+        TR('<b>{name}</b> gets its own level at the top and joins the channels that {other} may join.',w))+' '
+      +(o?(o.dataset.hits==='1'?TR('It gets the same switches as {source}.',{source:esc(o.textContent)}):TR('It can’t move, kick or ban anyone yet.'))+' ':'')
+      +TR('The bot works out the power by itself, the other groups keep their rights.')}
+  d.addEventListener('change',function(ev){if(ev.target.name==='spot'){spot=ev.target.value;draw();var x=box.querySelector('input:checked');if(x)x.focus({preventScroll:true})}
+    if(ev.target===source){var r=rows.find(function(r){return (r.keys||[]).indexOf(source.value)>=0});spot=r&&!r.fix?'with:'+r.key:'above:'+lowest.key;draw()}});
+  if(name)name.addEventListener('input',draw);
+  // opens at the chosen place
+  new MutationObserver(function(){var x=box.querySelector('.on');if(d.open&&x)box.scrollTop=x.offsetTop-box.offsetTop-80}).observe(d,{attributes:true,attributeFilter:['open']});
+  draw()});
 })();
 
 // Stepper: − and + on a number field, empty means ∞. Takes decimals with a point or a comma (0,5) and keeps the comma;
@@ -577,8 +782,8 @@ document.querySelectorAll('form[data-draft]').forEach(function(f){
   drawer.innerHTML='<span></span><button type=button class="btn quiet">'+TR('Discard')+'</button><button type=button class="btn primary">'+TR('Save')+'</button>';
   document.body.appendChild(drawer);
   function count(){var names={};[].forEach.call(f.elements,function(x){if(!x.name||!changed(x))return;
-    // Switches with the same name count separately, a ladder of chips counts as one field.
-    names[x.type==='checkbox'&&!x.closest('[data-ladder]')?x.name+'='+x.value:x.name]=1});
+    // Switches with the same name count separately.
+    names[x.type==='checkbox'?x.name+'='+x.value:x.name]=1});
     var n=Object.keys(names).length;drawer.hidden=!n;drawer.querySelector('span').textContent=n===1?TR('1 change not saved'):TR('{n} changes not saved',{n:n});
     return n}
   f.addEventListener('input',count);f.addEventListener('change',count);
@@ -631,60 +836,6 @@ var f=document.querySelector('form[data-draft]');if(f)f.addEventListener('back',
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-dialog]');
   if(b){var d=document.getElementById(b.dataset.dialog);if(d&&d.showModal){d.showModal();var i=d.querySelector('input:not([type=hidden])');if(i)i.focus()}return}
   var z=ev.target.closest('[data-dialog-close]');if(z)z.closest('dialog').close()});
-
-// Channel permissions: search in the tree, quick pick, plain-text sentence on change.
-(function(){
-var such=document.querySelector('.tree-search');
-if(such)such.addEventListener('input',function(){var q=such.value.trim().toLowerCase();
-  document.querySelectorAll('.tree-list .kz').forEach(function(a){var show=!q||a.dataset.name.indexOf(q)>=0;a.hidden=!show;
-    var n=a.nextElementSibling;while(n&&n.classList.contains('cl')){n.hidden=!show;n=n.nextElementSibling}})});
-var f=document.querySelector('form.channel-form');if(!f)return;
-function chips(field){return [].slice.call(f.querySelectorAll('[data-field='+field+'] input'))}
-function put(field,kind){var cs=chips(field);cs.forEach(function(c,i){if(c.disabled)return;
-  var wanted=kind==='everyone'||(kind==='without_guest'&&i<cs.length-1);if(c.checked!==wanted){c.checked=wanted;c.dispatchEvent(new Event('change',{bubbles:true}))}})}
-function snapshot(field){var cs=chips(field),on=cs.filter(function(c){return c.checked});
-  if(on.length===cs.length)return 'everyone';if(on.every(function(c){return c.disabled}))return 'none';
-  if(on.length===cs.length-1&&!cs[cs.length-1].checked)return 'without_guest';return ''}
-function talk(){var r=f.querySelector('input[name=talk]');return r?r.checked:true}
-function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function and_text(n){return n.length>1?n.slice(0,-1).join(', ')+' '+TR('and')+' '+n[n.length-1]:(n[0]||TR('nobody'))}
-function sentence(){var p=f.querySelector('[data-sentence]');if(!p)return;
-  var r=chips('join'),ra=r.filter(function(c){return c.checked}),h=chips('upload'),ha=h.filter(function(c){return c.checked});
-  var t=ra.length===r.length?TR('Everyone may join'):TR('Only <b>{join}</b> may join',{join:esc(and_text(ra.map(function(c){return c.dataset.name})))});
-  var pw=f.querySelector('input[name=password]'),gone=f.querySelector('input[name=password_gone]'),pl=f.querySelector('input[name=places]');
-  var withPw=(pw&&pw.value)||(f.dataset.pw==='1'&&!(gone&&gone.checked)),extra=[];
-  if(withPw)extra.push(TR('with password'));if(pl&&parseInt(pl.value,10)>0)extra.push(TR('at most {slots} people',{slots:parseInt(pl.value,10)}));
-  if(extra.length)t+=' ('+extra.join(', ')+')';
-  t+=talk()?TR(', everyone may talk.')+' ':TR(', nobody may talk.')+' ';
-  t+=ha.length===h.length?TR('Everyone may upload files.'):TR('Uploading files: {up}',{up:esc(and_text(ha.map(function(c){return c.dataset.name})))})+'.';
-  p.innerHTML=t}
-function choice(){var sw=f.querySelector('[data-quick_pick]');if(!sw)return;var now={join:snapshot('join'),upload:snapshot('upload'),silent:!talk()},hits=null;
-  sw.querySelectorAll('button').forEach(function(b){var v=JSON.parse(b.dataset.fast);b.removeAttribute('aria-current');
-    if(hits||!v.join)return;if(v.join===now.join&&v.upload===now.upload&&!!v.silent===now.silent)hits=b});
-  (hits||sw.querySelector('button:last-child')).setAttribute('aria-current','true')}
-f.addEventListener('click',function(ev){var b=ev.target.closest('[data-fast]');if(!b)return;var v=JSON.parse(b.dataset.fast);if(!v.join)return;
-  put('join',v.join);put('upload',v.upload);var r=f.querySelector('input[name=talk]');
-  if(r&&r.checked===!!v.silent){r.checked=!v.silent;r.dispatchEvent(new Event('change',{bubbles:true}))}sentence();choice()});
-['input','change','back'].forEach(function(t){f.addEventListener(t,function(){sentence();choice()})});
-choice();
-})();
-
-// Groups: quick pick (Like Guest, Member, Moderator, Everything). Targets means: all groups below this one.
-(function(){var f=document.querySelector('form.groups-form');if(!f)return;var sw=f.querySelector('[data-gfast]');if(!sw)return;
-function snapshot(){var s=[].slice.call(f.querySelectorAll('input[name=toggle_switch]')).filter(function(x){return x.checked}).map(function(x){return x.value}).sort(),z=[];
-  f.querySelectorAll('[data-target]').forEach(function(r){var cs=[].slice.call(r.querySelectorAll('input')),on=cs.filter(function(c){return c.checked});
-    if(!on.length)return;if(on.length===cs.filter(function(c){return c.dataset.nested}).length&&on.every(function(c){return c.dataset.nested}))z.push(r.dataset.target);else z.push('?'+r.dataset.target)});
-  return {s:s,z:z.sort()}}
-function mark(){var j=snapshot(),t=null;sw.querySelectorAll('button').forEach(function(b){b.removeAttribute('aria-current');var v=JSON.parse(b.dataset.gvorlage);
-  if(t||!v.toggle_switch)return;if(JSON.stringify(v.toggle_switch.slice().sort())===JSON.stringify(j.s)&&JSON.stringify(v.targets.slice().sort())===JSON.stringify(j.z))t=b});
-  (t||sw.querySelector('button:last-child')).setAttribute('aria-current','true')}
-sw.addEventListener('click',function(ev){var b=ev.target.closest('[data-gvorlage]');if(!b)return;var v=JSON.parse(b.dataset.gvorlage);if(!v.toggle_switch)return;
-  function set(x,wanted){if(x.checked!==wanted){x.checked=wanted;x.dispatchEvent(new Event('change',{bubbles:true}))}}
-  f.querySelectorAll('input[name=toggle_switch]').forEach(function(x){set(x,v.toggle_switch.indexOf(x.value)>=0)});
-  f.querySelectorAll('[data-target]').forEach(function(r){var on=v.targets.indexOf(r.dataset.target)>=0;
-    r.querySelectorAll('input').forEach(function(x){set(x,on&&!!x.dataset.nested)})});mark()});
-['change','back'].forEach(function(t){f.addEventListener(t,mark)});mark();
-})();
 
 // Ranking: drag groups between levels (or ⋮), + adds an empty level. The field “levels” holds the result.
 (function(){var f=document.querySelector('form.ranking');if(!f)return;var ol=f.querySelector('.levels-list'),field=f.querySelector('input[name=levels]'),drag=null;
@@ -785,7 +936,7 @@ document.addEventListener('click',function(ev){var a=ev.target.closest('[data-dr
     document.querySelectorAll('[data-drawer-card].on').forEach(function(k){k.classList.remove('on')});
     if(s&&s.dataset.withoutScript&&history.replaceState)history.replaceState(null,'',location.pathname+location.search.replace(/([?&])open=[^&]*&?/,'$1').replace(/[?&]$/,''))}});
 document.addEventListener('keydown',function(ev){if(ev.key!=='Escape'||ev.defaultPrevented)return;var s=openOnes();
-  if(!s||s.id==='rank-tray'||document.querySelector('.dd-k.opened,dialog[open]'))return;
+  if(!s||s.id==='rank-tray'||document.querySelector('.dd-k.opened,.hp-k.opened,dialog[open]'))return;
   drawer(s,false);document.querySelectorAll('[data-drawer-card].on').forEach(function(k){k.classList.remove('on')})});
 // Below 1320 px the drawer lies above the page: a dark layer behind it, a click there closes it like Cancel. The layer
 // sits right before the drawers (same stacking context, main), otherwise it would cover them.

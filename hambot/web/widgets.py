@@ -6,6 +6,7 @@ existing, dialog in the middle = create or confirm with 1 to 3 fields.
 """
 
 import html
+import json
 import re
 import urllib.parse
 
@@ -42,6 +43,42 @@ def toggle_switch(name, on, label, value=""):
     w = f" value='{e(value)}'" if value else ""
     return (f"<label class=toggle_switch><input type=checkbox name={name}{w}{' checked' if on else ''} "
             f"aria-label='{e(label)}'><span class=track></span></label>")
+
+
+def sect(symbol, title, note, content):
+    """Card of a permission page: title and explanation, next to it (wide) or below it (narrow) the settings."""
+    return (f"<section class='panel flat sect'><div class=ch>{li(symbol)}<div><h2>{title}</h2><p>{note}</p></div></div>"
+            f"<div class=entries>{content}</div></section>")
+
+
+def switch_entry(name, title, note, on, value="1"):
+    """Switch with a title and a short explanation. The whole row can be clicked."""
+    return (f"<label class=entry><span class=txt><b>{title}</b><small>{note}</small></span><span class=ctrl>"
+            f"<span class=toggle_switch><input type=checkbox role=switch name={name} value='{e(value)}'{' checked' if on else ''} "
+            f"aria-label='{title}'><span class=track></span></span></span></label>")
+
+
+def picker_entry(name, title, levels, now, lowest, label, note, nobody="", everyone="", power=None, locked=False):
+    """
+    Groups to tick, from the hierarchy (levels: lists of groups, strongest first): a tick brings the stronger ones along.
+    now: weakest level that may (-1 = nobody), lowest: up to this level nobody can be taken out (-1 = all can). The real
+    field is a <select>, the script puts its own list on top (script.js, data-picker). Every option sends the keys of all
+    groups that may, “-” means nobody; …_previous says what was chosen before. note, nobody, everyone: text below the
+    title. power: permission_value function for the number in the explanation.
+    """
+    def keys(i):
+        return " ".join(g["key"] for st in levels[:i + 1] for g in st) if i >= 0 else "-"
+
+    options = "" if lowest >= 0 and now >= 0 else f"<option value='-'{' selected' if now < 0 else ''}>{tr('Nobody')}</option>"
+    for i, st in enumerate(levels):
+        names = [[g["name"], bool(g["default"])] for g in st]
+        options += (f"<option value='{keys(i)}'{' selected' if i == now else ''} data-groups='{e(json.dumps(names))}'"
+                    f"{f' data-power={power(st[0])}' if power else ''}>{e(', '.join(g['name'] for x in levels[:i + 1] for g in x))}</option>")
+    text = nobody if now < 0 and nobody else everyone if everyone and now == len(levels) - 1 else note
+    return (f"<div class='entry wrap'><div class=txt><b>{title}</b><small data-who>{text}</small></div><div class=ctrl>"
+            f"<select class='dd-plain' data-picker name={name} data-lowest={lowest} data-note='{e(html.unescape(note))}' "
+            f"data-nobody='{e(html.unescape(nobody))}' data-everyone='{e(html.unescape(everyone))}' aria-label='{e(html.unescape(label))}'"
+            f"{' disabled' if locked else ''}>{options}</select>{hidden(**{name + '_previous': keys(now)})}</div></div>")
 
 
 def stepper(name, value, label, blank="0"):

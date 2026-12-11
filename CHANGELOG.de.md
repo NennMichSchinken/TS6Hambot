@@ -15,22 +15,31 @@ auf die Versionsnummer.
   Versionen und 13 Farben, und es gibt ein Docker-Setup nur für den Bot (siehe unten).
 
 ### Neu
+- „Neue Gruppe“ unter Gruppen → Rechte: Name eintippen, aussuchen, mit wessen Rechten sie startet, und ihren Platz in
+  der Rangfolge wählen. Die Power rechnet der Bot aus, die anderen Gruppen behalten ihre Rechte.
+- Erstellt jemand eine Gruppe im TeamSpeak-Programm, fragt die Seite, wo sie hingehört. Du kannst sie auch so lassen.
 - Die Kacheln „Online“ und „Heute da gewesen“ vergleichen mit den letzten 7 Tagen zur gleichen Uhrzeit, z. B. „↑ 2 zum
   7-Tage-Schnitt“. Weniger Leute sind kein Fehler, deshalb wird es nie rot.
-- „Jetzt prüfen“ unter Verwaltung → Verbindung fragt GitHub sofort nach einer neuen Version, statt auf die tägliche Prüfung
-  zu warten.
+- „Jetzt prüfen“ unter Verwaltung → Verbindung fragt GitHub sofort nach einer neuen Version, statt auf die tägliche
+  Prüfung zu warten.
 - Theme Hambot Aurora 1.9: drei Versionen in einer Zip. Standard wie bisher, Vollbild (Baum und Chat als eine Fläche)
   und Überall (Punkte und Schein auch in Seitenleiste und Kopfleiste). 13 Farben statt 6. Jeder Ordner in der Zip hat
   seine Lizenz dabei.
-- Docker, nur der Bot: `install/docker/docker-compose.bot.yml` bringt den Bot zu einem TeamSpeak, der schon in
-  Docker läuft. Der Bot kommt in dessen Docker-Netz, legt das Zertifikat für die Web Query an, und dein TS-Server
-  braucht nur ein paar Zeilen in seiner Compose-Datei oder ein paar Optionen bei `docker run`. Die Einrichtung im Browser
-  zeigt sie und sagt, was zu tun ist, wenn der Bot deinen TS-Container nicht findet.
+- Docker, nur der Bot: `install/docker/docker-compose.bot.yml` bringt den Bot zu einem TeamSpeak, der schon in Docker
+  läuft. Der Bot kommt in dessen Docker-Netz, legt das Zertifikat für die Web Query an, und dein TS-Server braucht nur
+  ein paar Zeilen in seiner Compose-Datei oder ein paar Optionen bei `docker run`. Die Einrichtung im Browser zeigt sie
+  und sagt, was zu tun ist, wenn der Bot deinen TS-Container nicht findet.
 - Die Einrichtung hat einen eigenen Schritt für die Allowlist, damit der TS-Server den Bot nicht bremst. Du kannst ihn
   überspringen. Bei „Docker, nur der Bot“ trägt sich der Bot selbst ein und bleibt auch nach Updates drin, mit einem
   Schalter unter Verwaltung → Verbindung.
 
 ### Verbessert
+- Die Rechte der Gruppen sind in Karten nach Thema sortiert, und bei jedem Schalter steht in einer Zeile, was er macht.
+- Verschieben, werfen und bannen ist jetzt eine Leiter: Klick die stärkste Gruppe an, bei der es noch erlaubt ist, alle
+  darunter sind dabei. Die Power-Zahlen stehen daneben.
+- Wer in einen Channel darf, Dateien hochladen oder eine Gruppe vergeben darf, wählst du in einer Liste zum Ankreuzen.
+  Sie sagt schon vor dem Klick, welche Gruppen mitkommen, denn TeamSpeak rechnet mit Stufen.
+- Beim Speichern der Rechte ändert sich nur, was du bearbeitet hast. Von Hand gesetzte Zahlen in TeamSpeak bleiben.
 - Das Menü schwebt neben der Seite mit Glas-Optik und lässt sich mit dem runden Pfeil am Rand auf Icons einklappen.
   Eingeklappt stehen die Namen als Hinweis neben den Icons. Der Browser merkt es sich.
 - Auf großen Bildschirmen wird die Seite bis 2400 px breit. Die Übersicht bekommt eine Live-Spalte für „Wer ist da“,
@@ -58,6 +67,8 @@ auf die Versionsnummer.
 - Eine Sprachdatei mit seltsamem Namen (zu lang, Steuerzeichen oder Markup) zeigt stattdessen ihr Kürzel.
 
 ### Behoben
+- Beim Speichern der Rangfolge bleibt jetzt erhalten, dass eine Gruppe ihre eigene Stufe verschieben, werfen oder bannen
+  darf.
 - Ist im System „Bewegung reduzieren“ an, verschwindet die Meldung nach dem Speichern jetzt wieder.
 
 ## 1.2.0 (Beta) · 2026-12-05

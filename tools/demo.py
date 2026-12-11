@@ -98,6 +98,7 @@ with open(os.path.join(DATA_FOLDER, "data.json"), "w", encoding="utf-8") as f:
 
 from hambot import common, i18n  # noqa: E402
 from hambot.bot import Bot  # noqa: E402
+from hambot.permissions import ASSIGN_PERMISSIONS, ASSIGN_POWER, on_value, SERVER_SWITCH, TARGET_PERMISSIONS  # noqa: E402
 from hambot.web import channels as channels_module, groups as groups_module  # noqa: E402
 from hambot.web.layout import PAGES  # noqa: E402
 from hambot.web.server import Website, start_website  # noqa: E402
@@ -119,9 +120,48 @@ CHANNELS = [channel(1, "Lobby"), channel(2, "[cspacer]━━ Talk ━━", order
             channel(10, "Robin's room", 8, 9), channel(11, "[cspacer]━━ Game servers ━━", order=8),
             channel(12, "✅ Minecraft: 6/20", order=11), channel(13, "✅ Valheim: 3/10", order=12),
             channel(14, "🔴 Counter-Strike 2: offline", order=13), channel(15, "AFK", order=14)]
-GROUPS = [("2", "Admin", 75), ("6", "Member", 30), ("7", "Friends", 25), ("8", "Guest", 0), ("9", "Bot", 70),
-          ("10", "DJ", 26)] + [(str(20 + i), f"{n} · {h} h", 10) for i, (n, h) in enumerate(RANKS)]
+GROUPS = [("2", "Admin", 75), ("11", "Moderator", 50), ("6", "Member", 30), ("7", "Friends", 25), ("8", "Guest", 0),
+          ("9", "Bot", 70), ("10", "DJ", 26)] + [(str(20 + i), f"{n} · {h} h", 10) for i, (n, h) in enumerate(RANKS)]
 CLIENTS = []
+
+# Permissions like the bot sets them with the hierarchy: level of the group (joining, uploading, being hit), whom it hits
+# (move, kick from channel, kick from server, ban) and its switches.
+LEVEL = {"2": 75, "11": 40, "6": 30, "9": 30, "10": 20, "7": 10}
+HITS = {"2": (75, 75, 75, 75), "11": (30, 30, 20, 0), "6": (0, 0, 0, 0), "9": (30, 0, 0, 0), "10": (1, 0, 0, 0)}
+SWITCHES = {"2": ["poke", "prio", "see_ip", "see_all", "everywhere_join", "channel_short", "channel_fixed", "edit", "delete"],
+            "11": ["poke", "prio", "channel_short", "edit", "see_all"], "6": ["poke", "channel_short"], "7": ["poke"],
+            "9": ["see_all", "everywhere_join"], "10": ["poke", "prio"]}
+
+
+def group_permissions(sgid):
+    level = LEVEL.get(sgid, 0)
+    perms = {"b_client_info_view": 1, "i_group_needed_modify_power": 75, "i_group_needed_member_add_power": 75,
+             "i_group_needed_member_remove_power": 75, "i_channel_subscribe_power": 75, "i_channel_description_view_power": 75}
+    for key, _, _, _, permissions in SERVER_SWITCH:
+        if key in SWITCHES.get(sgid, []):
+            perms.update({p: on_value(v) for p, v in permissions.items()})
+    for (_, _, _, power, needed, extra), hits in zip(TARGET_PERMISSIONS, HITS.get(sgid, (0, 0, 0, 0))):
+        if hits:
+            perms.update({power: hits, **extra})
+        perms[needed] = level
+    perms["i_channel_join_power"] = 100 if sgid == "2" else level
+    perms["i_ft_file_upload_power"] = 100 if sgid == "2" else level
+    if sgid in ("2", "11"):   # who may give groups: Admin all, Moderator only DJ and Friends
+        perms.update({p: 75 if sgid == "2" else 10 for p in ASSIGN_POWER})
+    if sgid in ("7", "10"):
+        perms.update({p: 10 for p in ASSIGN_PERMISSIONS})
+    return [{"permsid": k, "permvalue": str(v)} for k, v in perms.items() if v]
+
+
+# Channels: join from this level on, upload from this level on (41: only admins), 100 talk power: nobody may talk
+CHANNEL_NEEDS = {"1": (0, 41), "4": (10, 30), "5": (10, 41), "6": (10, 41), "7": (0, 20), "15": (0, 41)}
+
+
+def channel_permissions(cid):
+    join, upload = CHANNEL_NEEDS.get(cid, (0, 41))
+    perms = {"i_channel_needed_join_power": join, "i_ft_needed_file_upload_power": upload,
+             "i_client_needed_talk_power": 100 if cid == "15" else 0}
+    return [{"permsid": k, "permvalue": str(v)} for k, v in perms.items() if v]
 
 
 def client(clid, name, cid, groups, dbid, **more):
@@ -172,13 +212,11 @@ class FakeQuery:
                      "virtualserver_default_server_group": "8", "virtualserver_default_channel_group": "8",
                      "virtualserver_default_channel_admin_group": "5", "virtualserver_uptime": "864000"}]
         if command == "servergrouppermlist":
-            power = next((pw for s, _, pw in GROUPS if s == str(p.get("sgid"))), 0)
-            perms = [("i_group_needed_modify_power", power), ("i_group_member_add_power", power),
-                     ("i_client_move_power", power), ("i_client_needed_move_power", power), ("b_client_info_view", 1),
-                     ("i_channel_join_power", 50 if power >= 25 else 10)]
-            if power >= 70:
-                perms += [("b_client_kick_from_server", 1), ("b_channel_create_permanent", 1)]
-            return [{"permsid": k, "permvalue": str(v)} for k, v in perms]
+            return group_permissions(str(p.get("sgid")))
+        if command == "channelgrouppermlist":
+            return ([{"permsid": "i_client_kick_from_channel_power", "permvalue": "25"}] if str(p.get("cgid")) in ("5", "6", "9") else [])
+        if command == "channelpermlist":
+            return channel_permissions(str(p.get("cid")))
         if command == "clientdblist":
             if int(p.get("start", 0)) > 0:
                 return []

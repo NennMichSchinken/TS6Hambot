@@ -56,6 +56,7 @@
                                                         "Bu sayfa https olmadan çalışıyor. Parolalar şifrelenmeden iletiliyor. Sorunun ne olduğu botun konsolunda yazar.",
 
     "Close":                                            "Kapat",
+    "Nobody":                                           "",
     "Less":                                             "Daha az",
     "More":                                             "Daha fazla",
     "Cancel":                                           "İptal",
@@ -820,20 +821,11 @@
                                                         "Kilitli demek: kimse giremez, kimse silemez. Silmek için önce kilidini aç.",
 
     "State":                                            "Durum",
-    " + ranks":                                         " + rütbeler",
-    "Always allowed":                                   "Her zaman izinli",
-    "Everyone gets into the default channel":           "Varsayılan kanala herkes girebilir",
-    " (with ranks)":                                    " (rütbelerle)",
-    " and ":                                            " ve ",
-    "nobody":                                           "kimse",
-    "Everyone may join":                                "Herkes girebilir",
-    "Only <b>{join}</b> may join":                      "Sadece <b>{join}</b> girebilir",
-    "with password":                                    "parolalı",
-    "at most {slots} people":                           "en fazla {slots} kişi",
-    "everyone may talk":                                "herkes konuşabilir",
-    "nobody may talk":                                  "kimse konuşamaz",
-    "Everyone may upload files":                        "Herkes dosya yükleyebilir",
-    "Uploading files: {upload}":                        "Dosya yükleme: {upload}",
+
+    "Nobody right now, the channel needs more power than any group has.":
+                                                        "",
+
+    "Open for all, guests too.":                        "",
     "Default channel":                                  "Varsayılan kanal",
     "Nobody may talk":                                  "Kimse konuşamaz",
     "Max. people":                                      "En fazla kişi",
@@ -859,37 +851,24 @@
 
     "Permissions loaded at {time}":                     "İzinler {time} saatinde yüklendi",
     "reload":                                           "yeniden yükle",
-    "Who may join":                                     "Kimler girebilir",
-    "Talk":                                             "Konuşma",
+    "Join":                                             "Giriş",
     "Upload files":                                     "Dosya yükleme",
+    "Who may join and upload":                          "",
+    "Inside the channel":                               "",
+    "Everyone may talk":                                "Herkes konuşabilir",
     "Custom":                                           "Özel",
-
-    "Default channel: everyone who comes to the server lands here.":
-                                                        "Varsayılan kanal: sunucuya giren herkes önce buraya gelir.",
-
-    "Whoever ranks higher may join too. You set the order under Groups → Hierarchy.":
-                                                        "Daha üst seviyedekiler de girebilir. Sıralamayı Gruplar → Hiyerarşi bölümünden ayarlarsın.",
-
+    "Who gets into the channel.":                       "",
+    "Who may put files here.":                          "",
+    "Off means nobody, e.g. in an AFK channel.":        "",
     "new password":                                     "yeni parola",
     "Remove":                                           "Kaldır",
-
-    "Is set. Whoever knows it gets in even without a tick. Leave empty to keep it.":
-                                                        "Ayarlı. Parolayı bilen kişi onay işareti olmadan da girebilir. Korumak için boş bırak.",
-
+    "Is set. Leave empty to keep it.":                  "",
     "Set password":                                     "Parola belirle",
     "no password":                                      "parola yok",
-    "No password. Typing one sets it.":                 "Parola yok. Bir parola yazarsan ayarlanır.",
+    "None set. Typing one sets it.":                    "",
 
     "This many fit in at the same time. ∞ means no limit.":
                                                         "Aynı anda bu kadar kişi girebilir. ∞ sınır yok demektir.",
-
-    "Everyone in the channel may talk. Off means: nobody, e.g. in the AFK channel. Everyone can always see who is inside.":
-                                                        "Kanaldaki herkes konuşabilir. Kapalı olursa kimse konuşamaz, örneğin AFK kanalında. İçeride kimlerin olduğunu herkes her zaman görebilir.",
-
-    "Everyone may talk":                                "Herkes konuşabilir",
-
-    "Higher ones may join too. Anyone inside can browse.":
-                                                        "Daha üst gruplar da yükleyebilir. Kanaldaki herkes dosyaları görebilir.",
 
     "The channel itself gives everyone inside talk power {channel_power} (i_client_talk_power on the channel). So everyone can talk here despite the limit. Saving removes it.":
                                                         "Kanalın kendisi içerideki herkese {channel_power} konuşma gücü veriyor (kanalda i_client_talk_power). Bu yüzden sınıra rağmen herkes burada konuşabiliyor. Kaydettiğinde bu kaldırılır.",
@@ -907,9 +886,18 @@
                                                         "Dosya yüklemede gruplar, giriş iznindekinden farklı bir sırada. Bunu Gruplar → Hiyerarşi bölümünden eşitleyebilirsin.",
 
     "Quick pick":                                       "Hızlı seçim",
+
+    "Pick the groups that may. Stronger ones are always included.":
+                                                        "",
+
+    "Everyone lands in the default channel, so joining is open for all.":
+                                                        "",
+
+    "Applies to everyone, no matter which group.":      "",
     "everyone":                                         "herkes",
-    "Join":                                             "Giriş",
+    "nobody":                                           "kimse",
     "Slots":                                            "Kapasite",
+    "Talk":                                             "Konuşma",
     "Upload":                                           "Yükleme",
     "All channels":                                     "Tüm kanallar",
     "Click a name to edit":                             "Düzenlemek için bir isme tıkla"
@@ -1037,6 +1025,9 @@
     "Rows: who may do something, columns: to whom. Ranks count as Guest. Room owner is listed when they may kick.":
                                                         "Satırlar: yetkisi olan grup, sütunlar: hedef grup. Rütbeler Guest gibi sayılır. Oda sahibi, odadan atma yetkisi varsa listede görünür.",
 
+    "“{a}” and “{b}” may each give groups the other may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
+                                                        "",
+
     "“{a}” may {verb} {only_a}, “{b}” may not. But “{b}” may {verb} {only_b}, “{a}” may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
                                                         "“{a}” grubunun “{only_a}” için {verb} yetkisi var, “{b}” grubunun yok. Ama “{b}” grubunun “{only_b}” için {verb} yetkisi var, “{a}” grubunun yok. TeamSpeak bunu desteklemiyor: Seviyelerle çalışır; üstteki grup, alttakilerin yapabildiği her şeyi yapabilir.",
 
@@ -1090,6 +1081,7 @@
 
     "Reload":                                           "Yeniden yükle",
     "Loading permissions":                              "İzinler yükleniyor",
+    "New group":                                        "",
 
     "Goes through all groups once: add Guest permissions, optionally an icon":
                                                         "Tüm grupları tek tek gözden geçirir: Guest izinlerini ekler, isteğe bağlı simge ayarlar",
@@ -1107,10 +1099,51 @@
     "Copies of Guest, only the bot assigns them":       "Guest kopyalarıdır, sadece bot atar",
     "like Guest":                                       "Guest gibi",
     "{n} ranks":                                        "{n} rütbe",
+    "1 person":                                         "1 kişi",
+    "Search groups":                                    "",
     "Server groups by hierarchy":                       "Hiyerarşiye göre sunucu grupları",
     "Level {n}":                                        "Seviye {n}",
     "Channel groups":                                   "Kanal grupları",
     "No groups found.":                                 "Grup bulunamadı.",
+
+    "1 group was added or removed since loading. Please reload.":
+                                                        "",
+
+    "{n} groups were added or removed since loading. Please reload.":
+                                                        "",
+
+    "{name} is new. Where does it belong?":             "",
+
+    "It was made in the TeamSpeak program. With a place in the hierarchy the bot works out its numbers.":
+                                                        "",
+
+    "Choose a place":                                   "",
+    "Leave it as it is":                                "",
+    "Where does {name} belong?":                        "",
+
+    "The hierarchy also adjusts the channels. For that the bot needs their permissions.":
+                                                        "Hiyerarşi kanalları da buna göre ayarlar. Bunun için botun kanal izinlerine ihtiyacı var.",
+
+    "always on top":                                    "",
+    "always at the bottom":                             "",
+    "safest":                                           "",
+    "Starts with the rights of":                        "",
+    "Place in the hierarchy":                           "",
+    "Create group":                                     "",
+    "Please load the channel permissions first.":       "Lütfen önce kanal izinlerini yükle.",
+
+    "This place doesn't exist anymore. Please try again.":
+                                                        "",
+
+    "“{name}” was created, but it has no place yet. Please reload the permissions.":
+                                                        "",
+
+    "“{name}” created. The bot transfers its numbers in the background.":
+                                                        "",
+
+    "“{name}” has its place now. The bot transfers the numbers in the background.":
+                                                        "",
+
     "Channel group":                                    "Kanal grubu",
     "Server group":                                     "Sunucu grubu",
     ", every newcomer gets it":                         ", yeni gelen herkese verilir",
@@ -1118,7 +1151,6 @@
     ", everyone in channels without another channel group has it":
                                                         ", başka kanal grubu olmayan kanallarda herkeste bulunur",
 
-    "1 person":                                         "1 kişi",
     "Level {n} of {max}":                               "Seviye {n} / {max}",
     "New name":                                         "Yeni ad",
     "Rename":                                           "Yeniden adlandır",
@@ -1132,17 +1164,39 @@
     "The bot sets up this group itself (ranks or own rooms). It can’t be changed here.":
                                                         "Bu grubu bot kendisi kurar (rütbeler veya özel odalar). Buradan değiştirilemez.",
 
-    "Whom? Everyone below is included.":                "Kimi? Altındaki herkes dahildir.",
-    "Empty means no limit, 0 means nothing at all.":    "Boş bırakılırsa sınır yok, 0 ise hiç izin yok.",
+    "Move, kick and ban":                               "",
 
-    "Fixed so that nobody else hands out Channel Admin.":
-                                                        "Başka kimsenin Channel Admin dağıtmaması için sabitlenmiştir.",
+    "Who {name} can do this to. Click the strongest group, everyone below is always included. Groups above {name} are never affected.":
+                                                        "",
 
-    "Who may assign “{name}”":                          "“{name}” grubunu kim atayabilir",
-    "admins only":                                      "sadece yöneticiler",
-    "Only here on the website":                         "Sadece burada, web sitesinde",
-    "Give and take in the TeamSpeak program.":          "TeamSpeak uygulamasında grup verme ve alma.",
-    "Who may assign this group":                        "Bu grubu kim atayabilir",
+    "Kick from the channel":                            "Kanaldan atma",
+
+    "Who {name} can do this to. Click the strongest group, everyone below is always included.":
+                                                        "",
+
+    "How {name} can reach others.":                     "",
+    "People and messages":                              "",
+
+    "What {name} can do with channels. Who may join which one is on the Channels page.":
+                                                        "",
+
+    "See and join":                                     "",
+    "Create and change":                                "",
+    "Files":                                            "Dosyalar",
+
+    "How much they may upload. Empty means no limit, 0 means nothing at all.":
+                                                        "",
+
+    "In the channel":                                   "Kanalda",
+
+    "Only in the channel where someone has this group.":
+                                                        "",
+
+    "Give the group to people":                         "",
+
+    "Who may give someone {name} or take it away. Stronger groups are always included.":
+                                                        "",
+
     "{name} lacks 1 permission of {guest}.":            "{name} grubunda {guest} grubuna ait 1 izin eksik.",
     "{name} lacks {n} permissions of {guest}.":         "{name} grubunda {guest} grubuna ait {n} izin eksik.",
 
@@ -1151,22 +1205,28 @@
 
     "Apply the permissions of {guest}":                 "{guest} izinlerini uygula",
     "Apply to all {count}":                             "Tüm {count} gruba uygula",
-    "and":                                              "ve",
-    " is on level {level} of {count}. ":                " {level}. seviyede (toplam {count}). ",
-    "May {what} {whom}.":                               "{whom} için {what} yetkisi var.",
-    "May not move, kick or ban anyone.":                "Kimseyi taşıma, atma veya yasaklama yetkisi yok.",
-    "Also: {what}.":                                    "Ayrıca: {what}.",
     "Like Guest":                                       "Guest gibi",
     "Member":                                           "Üye",
-    "People":                                           "Kişiler",
-    "In the channel":                                   "Kanalda",
-    "Files":                                            "Dosyalar",
-    "Assigning":                                        "Atama",
+    "{n} more groups on this level":                    "",
+    "+{n} more":                                        "",
+    "power":                                            "",
+    "needs {n}":                                        "",
+    "same level, needs {n}":                            "",
+
+    "In TeamSpeak this does not follow the hierarchy yet: {what}. Pick a row to set it cleanly, without a change it stays as it is.":
+                                                        "",
+
+    "{name} may":                                       "",
+    "In the TeamSpeak program":                         "",
+
+    "Fixed so that nobody else hands out Channel Admin.":
+                                                        "Başka kimsenin Channel Admin dağıtmaması için sabitlenmiştir.",
+
+    "admins only":                                      "sadece yöneticiler",
+    "Who may give the group":                           "",
+    "Here on the website, admins always can.":          "",
+    "Nobody there, only admins here on the website.":   "",
     "Load the channel permissions first":               "Önce kanal izinlerini yükle",
-
-    "The hierarchy also adjusts the channels. For that the bot needs their permissions.":
-                                                        "Hiyerarşi kanalları da buna göre ayarlar. Bunun için botun kanal izinlerine ihtiyacı var.",
-
     "Always at the very bottom":                        "Her zaman en altta",
     "Always at the very top":                           "Her zaman en üstte",
     "Move {name}":                                      "{name} grubunu taşı",
@@ -1179,8 +1239,8 @@
     "Joining and uploading":                            "Katılma ve yükleme",
     "Move, kick, ban":                                  "Taşıma, atma, yasaklama",
 
-    "Only works on people on lower levels. Groups on the same level can't kick each other.":
-                                                        "Sadece daha alt seviyedeki kişiler üzerinde çalışır. Aynı seviyedeki gruplar birbirini atamaz.",
+    "Only works on people on lower levels. Groups on the same level only if you allow it there.":
+                                                        "",
 
     "Same level":                                       "Aynı seviye",
 
@@ -1198,7 +1258,10 @@
 
     "How the hierarchy works":                          "Hiyerarşi nasıl çalışır",
     "{n} levels · drag or ⋮ to move":                   "{n} seviye · sürükle veya ⋮ ile taşı",
-    "Please load the channel permissions first.":       "Lütfen önce kanal izinlerini yükle.",
+    "Hierarchy not saved: {error}":                     "Hiyerarşi kaydedilemedi: {error}",
+
+    "Not saved: the calculation doesn't add up (details in the console). Please report this.":
+                                                        "Kaydedilmedi: Hesaplama tutmadı (ayrıntılar konsolda). Lütfen bunu bildir.",
 
     "The hierarchy did not arrive properly. Please reload the page.":
                                                         "Hiyerarşi bilgisi düzgün ulaşmadı. Lütfen sayfayı yenile.",
@@ -1207,11 +1270,6 @@
                                                         "Gruplar bu arada değişti. Lütfen izinleri yeniden yükle.",
 
     "“{name}” has to be at the very bottom.":           "“{name}” en altta olmalıdır.",
-    "Hierarchy not saved: {error}":                     "Hiyerarşi kaydedilemedi: {error}",
-
-    "Not saved: the calculation doesn't add up (details in the console). Please report this.":
-                                                        "Kaydedilmedi: Hesaplama tutmadı (ayrıntılar konsolda). Lütfen bunu bildir.",
-
     "Order of the groups":                              "Grup sıralaması",
 
     "Hierarchy saved (1 change to groups and channels). The bot transfers it in the background.":
@@ -1279,44 +1337,49 @@
     "Set a password":                                   "Parola belirleme",
     "Set the max. number of people":                    "Maks. kişi sayısını belirleme",
     "Kick people from the room (not admins)":           "Odadan kişi atma (yöneticiler hariç)",
-    "Poke others and send private messages":            "Başkalarını dürtme ve özel mesaj gönderme",
+    "Can poke others and write to them privately.":     "",
+    "Poke and private messages":                        "",
+    "Priority speaker":                                 "",
+    "When they talk, everyone else gets quieter.":      "",
+    "See IP addresses":                                 "",
 
-    "Priority speaker: when they talk, everyone else gets quieter":
-                                                        "Öncelikli konuşmacı: konuştuğunda diğer herkesin sesi kısılır",
+    "Shows the IP address of others in the connection info.":
+                                                        "",
 
-    "Sees other people's IP addresses (in the connection info)":
-                                                        "Diğer kişilerin IP adreslerini görme (bağlantı bilgilerinde)",
+    "Also sees who is inside, everywhere.":             "",
+    "See every channel":                                "",
 
-    "Create temporary channels (they vanish when empty)":
-                                                        "Geçici kanallar oluşturma (boşalınca silinir)",
+    "Gets in even with a password or when it is full.":
+                                                        "",
 
+    "Join every channel":                               "",
+    "Create temporary channels":                        "",
+    "They vanish when empty.":                          "",
     "Create permanent channels":                        "Kalıcı kanallar oluşturma",
-
-    "Edit other channels (name, topic, password, slots, order)":
-                                                        "Diğer kanalları düzenleme (ad, konu, parola, kapasite, sıralama)",
-
+    "They stay until someone deletes them.":            "",
+    "Edit other channels":                              "",
+    "Name, topic, password, slots and order.":          "",
     "Delete channels":                                  "Kanalları silme",
 
-    "Sees all channels and who is in them (subscribes to every channel)":
-                                                        "Tüm kanalları ve içindekileri görme (her kanala abone olur)",
-
-    "Gets into every channel, even with a password or when it is full":
-                                                        "Parolalı veya dolu olsa bile her kanala girme",
+    "Works on every channel, even with people inside.":
+                                                        "",
 
     "Largest file":                                     "En büyük dosya",
+    "Limit for a single file.":                         "",
+    "Limit per person, all files together.":            "",
     "Total upload":                                     "Toplam yükleme",
-
-    "Rename the channel, change topic and description":
-                                                        "Kanalı yeniden adlandırma, konu ve açıklamayı değiştirme",
-
-    "Move people":                                      "Kişileri taşıma",
+    "Edit the channel":                                 "",
+    "Name, topic and description.":                     "",
+    "Can set, change and remove it.":                   "",
+    "Limit the people":                                 "",
+    "Sets how many fit into the channel.":              "",
     "move":                                             "taşıma",
-    "Kick from the channel":                            "Kanaldan atma",
+    "kick from channel":                                "",
     "kick from the channel":                            "kanaldan atma",
-    "Kick from the server":                             "Sunucudan atma",
+    "kick from server":                                 "",
     "kick from the server":                             "sunucudan atma",
-    "Ban":                                              "Yasaklama",
     "ban":                                              "yasaklama",
+    "Who may join":                                     "Kimler girebilir",
     "Who may upload":                                   "Kim yükleyebilir",
     "Public":                                           "Herkese açık",
     "No guests":                                        "Misafirler hariç",
@@ -3328,6 +3391,82 @@
 
     "Search":                                           "",
     "Nothing found":                                    "",
+    "and":                                              "ve",
+    "{names} and {n} more":                             "",
+    "Also on this level":                               "",
+    "Everyone":                                         "",
+    "Show all {n}":                                     "",
+    "Show less":                                        "",
+    "Same power · {n} groups":                          "",
+    "Groups above always come along.":                  "",
+    "These {n} are on top and always may.":             "",
+    "{name} is on top and always may.":                 "",
+    "These {k} are in, {n} more with them.":            "",
+    "These {k} are in.":                                "",
+    "These {k} are out, {n} more with them.":           "",
+    "These {k} are out.":                               "",
+    "{name} is in, {n} more with it.":                  "",
+    "{name} is in.":                                    "",
+    "{name} is out, {n} more with it.":                 "",
+    "{name} is out.":                                   "",
+    "these {n}":                                        "",
+    "Removes {what} and 1 weaker group.":               "",
+    "Removes {what} and {n} weaker groups.":            "",
+    "Removes {what}.":                                  "",
+    "Adds {what} and 1 stronger group.":                "",
+    "Adds {what} and {n} stronger groups.":             "",
+    "Adds {what}.":                                     "",
+    "{name} may not {verb} anyone.":                    "",
+
+    "<b>{name} may {verb} {whom}.</b> That takes power {n}.":
+                                                        "",
+
+    "{others} need less, so TeamSpeak always includes them.":
+                                                        "",
+
+    "No group is below that.":                          "",
+
+    "{others} needs less, so TeamSpeak always includes them.":
+                                                        "",
+
+    "join":                                             "",
+    "upload files":                                     "",
+    "Nobody may {verb} right now.":                     "",
+
+    "<b>Everyone may {verb}.</b> The channel needs no power for it.":
+                                                        "",
+
+    "<b>{names} may {verb}.</b> That is power {n}.":    "",
+
+    "{others} have more, so TeamSpeak always includes them.":
+                                                        "",
+
+    "Every other group has less.":                      "",
+
+    "{others} has more, so TeamSpeak always includes them.":
+                                                        "",
+
+    "New level above {b}":                              "",
+    "New level between {a} and {b}":                    "",
+    "own level":                                        "",
+    "Same level as {a}":                                "",
+    "same level":                                       "",
+
+    "<b>{name}</b> shares the level of {other} and joins the same channels.":
+                                                        "",
+
+    "<b>{name}</b> gets its own level below {above} and joins the channels that {other} may join.":
+                                                        "",
+
+    "<b>{name}</b> gets its own level at the top and joins the channels that {other} may join.":
+                                                        "",
+
+    "It can’t move, kick or ban anyone yet.":           "",
+    "It gets the same switches as {source}.":           "",
+
+    "The bot works out the power by itself, the other groups keep their rights.":
+                                                        "",
+
     "Not saved.":                                       "Kaydedilmedi.",
     "Discard":                                          "Vazgeç",
     "1 change not saved":                               "1 kaydedilmemiş değişiklik",
@@ -3337,10 +3476,6 @@
     "{people} with this rank. If the hours change, the bot recalculates everyone.":
                                                         "Bu rütbede {people} var. Saatler değişirse bot herkesi yeniden hesaplar.",
 
-    ", everyone may talk.":                             ", herkes konuşabilir.",
-    ", nobody may talk.":                               ", kimse konuşamaz.",
-    "Everyone may upload files.":                       "Herkes dosya yükleyebilir.",
-    "Uploading files: {up}":                            "Dosya yükleme: {up}",
     "Drag a group here":                                "Bir grubu buraya sürükle",
     "New level here":                                   "Burada yeni seviye",
     "One level up":                                     "Bir seviye yukarı",

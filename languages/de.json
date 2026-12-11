@@ -56,6 +56,7 @@
                                                         "Diese Seite läuft ohne https. Passwörter gehen unverschlüsselt durchs Netz. Was los ist, steht in der Konsole des Bots.",
 
     "Close":                                            "Schließen",
+    "Nobody":                                           "Niemand",
     "Less":                                             "Weniger",
     "More":                                             "Mehr",
     "Cancel":                                           "Abbrechen",
@@ -820,20 +821,11 @@
                                                         "Gesperrt heißt: Niemand kommt hinein, löschen kann sie niemand. Zum Löschen erst entsperren.",
 
     "State":                                            "Stand",
-    " + ranks":                                         " + Ränge",
-    "Always allowed":                                   "Dürfen immer",
-    "Everyone gets into the default channel":           "In den Standard-Channel kommt jeder",
-    " (with ranks)":                                    " (mit Rängen)",
-    " and ":                                            " und ",
-    "nobody":                                           "niemand",
-    "Everyone may join":                                "Alle dürfen rein",
-    "Only <b>{join}</b> may join":                      "Nur <b>{join}</b> dürfen rein",
-    "with password":                                    "mit Passwort",
-    "at most {slots} people":                           "höchstens {slots} Leute",
-    "everyone may talk":                                "alle dürfen reden",
-    "nobody may talk":                                  "niemand darf reden",
-    "Everyone may upload files":                        "Dateien hochladen dürfen alle",
-    "Uploading files: {upload}":                        "Dateien hochladen dürfen {upload}",
+
+    "Nobody right now, the channel needs more power than any group has.":
+                                                        "Gerade niemand, der Channel braucht mehr Power, als eine Gruppe hat.",
+
+    "Open for all, guests too.":                        "Offen für alle, auch für Gäste.",
     "Default channel":                                  "Standard-Channel",
     "Nobody may talk":                                  "Niemand darf reden",
     "Max. people":                                      "Höchstzahl",
@@ -859,37 +851,24 @@
 
     "Permissions loaded at {time}":                     "Rechte geladen um {time}",
     "reload":                                           "neu laden",
-    "Who may join":                                     "Wer darf rein",
-    "Talk":                                             "Reden",
+    "Join":                                             "Beitreten",
     "Upload files":                                     "Dateien hochladen",
+    "Who may join and upload":                          "Wer darf beitreten und hochladen",
+    "Inside the channel":                               "Im Channel selbst",
+    "Everyone may talk":                                "Alle dürfen reden",
     "Custom":                                           "Eigene",
-
-    "Default channel: everyone who comes to the server lands here.":
-                                                        "Standard-Channel: Hier landet jeder, der auf den Server kommt.",
-
-    "Whoever ranks higher may join too. You set the order under Groups → Hierarchy.":
-                                                        "Wer höher steht, darf mit rein. Die Reihenfolge stellst du unter Gruppen → Rangfolge ein.",
-
+    "Who gets into the channel.":                       "Wer in den Channel reinkommt.",
+    "Who may put files here.":                          "Wer hier Dateien ablegen darf.",
+    "Off means nobody, e.g. in an AFK channel.":        "Aus heißt: niemand, z. B. im AFK-Channel.",
     "new password":                                     "neues Passwort",
     "Remove":                                           "Entfernen",
-
-    "Is set. Whoever knows it gets in even without a tick. Leave empty to keep it.":
-                                                        "Ist gesetzt. Wer es kennt, kommt auch ohne Häkchen rein. Leer lassen, dann bleibt es.",
-
+    "Is set. Leave empty to keep it.":                  "Ist gesetzt. Leer lassen, um es zu behalten.",
     "Set password":                                     "Passwort festlegen",
     "no password":                                      "kein Passwort",
-    "No password. Typing one sets it.":                 "Ohne Passwort. Eintippen legt eins fest.",
+    "None set. Typing one sets it.":                    "Keins gesetzt. Einfach eins eintippen.",
 
     "This many fit in at the same time. ∞ means no limit.":
                                                         "So viele passen gleichzeitig hinein. ∞ heißt ohne Grenze.",
-
-    "Everyone in the channel may talk. Off means: nobody, e.g. in the AFK channel. Everyone can always see who is inside.":
-                                                        "Alle im Channel dürfen reden. Aus heißt: niemand, z. B. im AFK-Channel. Wer drin ist, sehen immer alle.",
-
-    "Everyone may talk":                                "Alle dürfen reden",
-
-    "Higher ones may join too. Anyone inside can browse.":
-                                                        "Höhere dürfen mit. Ansehen darf jeder, der drin ist.",
 
     "The channel itself gives everyone inside talk power {channel_power} (i_client_talk_power on the channel). So everyone can talk here despite the limit. Saving removes it.":
                                                         "Der Channel selbst gibt allen darin Sprech-Power {channel_power} (i_client_talk_power am Channel). Damit reden hier alle trotz Grenze. Speichern nimmt das heraus.",
@@ -907,9 +886,18 @@
                                                         "Beim Hochladen stehen die Gruppen in einer anderen Reihenfolge als beim Reinkommen. Unter Gruppen → Rangfolge lässt sich das angleichen.",
 
     "Quick pick":                                       "Schnellwahl",
+
+    "Pick the groups that may. Stronger ones are always included.":
+                                                        "Wähle die Gruppen, die dürfen. Stärkere sind immer dabei.",
+
+    "Everyone lands in the default channel, so joining is open for all.":
+                                                        "Im Standard-Channel landet jeder, deshalb ist das Beitreten für alle offen.",
+
+    "Applies to everyone, no matter which group.":      "Gilt für alle, egal in welcher Gruppe.",
     "everyone":                                         "alle",
-    "Join":                                             "Rein",
+    "nobody":                                           "niemand",
     "Slots":                                            "Plätze",
+    "Talk":                                             "Reden",
     "Upload":                                           "Hochladen",
     "All channels":                                     "Alle Channels",
     "Click a name to edit":                             "Klick auf einen Namen zum Bearbeiten"
@@ -1037,6 +1025,9 @@
     "Rows: who may do something, columns: to whom. Ranks count as Guest. Room owner is listed when they may kick.":
                                                         "Zeilen: wer etwas darf, Spalten: wen. Ränge zählen wie Guest. Raum-Besitzer steht dabei, wenn er rauswerfen darf.",
 
+    "“{a}” and “{b}” may each give groups the other may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
+                                                        "„{a}“ und „{b}“ dürfen jeweils Gruppen vergeben, die die andere nicht vergeben darf. Das kann TeamSpeak nicht: Es rechnet mit Stufen, wer höher steht, darf alles, was die darunter dürfen.",
+
     "“{a}” may {verb} {only_a}, “{b}” may not. But “{b}” may {verb} {only_b}, “{a}” may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
                                                         "„{a}“ darf {only_a} {verb}, „{b}“ nicht. Dafür darf „{b}“ {only_b} {verb}, „{a}“ nicht. Das kann TeamSpeak nicht: Es arbeitet mit Stufen, wer höher steht, darf alles, was die darunter dürfen.",
 
@@ -1090,6 +1081,7 @@
 
     "Reload":                                           "Neu laden",
     "Loading permissions":                              "Rechte werden geladen",
+    "New group":                                        "Neue Gruppe",
 
     "Goes through all groups once: add Guest permissions, optionally an icon":
                                                         "Geht alle Gruppen einmal durch: Rechte von Guest ergänzen, freiwillig ein Icon",
@@ -1107,10 +1099,51 @@
     "Copies of Guest, only the bot assigns them":       "Kopien von Guest, die vergibt nur der Bot",
     "like Guest":                                       "wie Guest",
     "{n} ranks":                                        "{n} Ränge",
+    "1 person":                                         "1 Person",
+    "Search groups":                                    "Gruppen suchen",
     "Server groups by hierarchy":                       "Servergruppen nach Rangfolge",
     "Level {n}":                                        "Stufe {n}",
     "Channel groups":                                   "Channelgruppen",
     "No groups found.":                                 "Keine Gruppen gefunden.",
+
+    "1 group was added or removed since loading. Please reload.":
+                                                        "Seit dem Laden ist 1 Gruppe dazugekommen oder weggefallen. Bitte neu laden.",
+
+    "{n} groups were added or removed since loading. Please reload.":
+                                                        "Seit dem Laden sind {n} Gruppen dazugekommen oder weggefallen. Bitte neu laden.",
+
+    "{name} is new. Where does it belong?":             "{name} ist neu. Wo gehört sie hin?",
+
+    "It was made in the TeamSpeak program. With a place in the hierarchy the bot works out its numbers.":
+                                                        "Sie wurde im TeamSpeak-Programm erstellt. Mit einem Platz in der Rangfolge rechnet der Bot ihre Zahlen aus.",
+
+    "Choose a place":                                   "Platz wählen",
+    "Leave it as it is":                                "So lassen",
+    "Where does {name} belong?":                        "Wo gehört {name} hin?",
+
+    "The hierarchy also adjusts the channels. For that the bot needs their permissions.":
+                                                        "Die Rangfolge stellt auch die Channels passend ein. Dafür braucht der Bot ihre Rechte.",
+
+    "always on top":                                    "immer ganz oben",
+    "always at the bottom":                             "immer ganz unten",
+    "safest":                                           "am sichersten",
+    "Starts with the rights of":                        "Startet mit den Rechten von",
+    "Place in the hierarchy":                           "Platz in der Rangfolge",
+    "Create group":                                     "Gruppe erstellen",
+    "Please load the channel permissions first.":       "Bitte erst die Rechte der Channels laden.",
+
+    "This place doesn't exist anymore. Please try again.":
+                                                        "Diesen Platz gibt es nicht mehr. Bitte versuch es nochmal.",
+
+    "“{name}” was created, but it has no place yet. Please reload the permissions.":
+                                                        "„{name}“ wurde erstellt, hat aber noch keinen Platz. Bitte lade die Rechte neu.",
+
+    "“{name}” created. The bot transfers its numbers in the background.":
+                                                        "„{name}“ erstellt. Der Bot überträgt die Zahlen im Hintergrund.",
+
+    "“{name}” has its place now. The bot transfers the numbers in the background.":
+                                                        "„{name}“ hat jetzt ihren Platz. Der Bot überträgt die Zahlen im Hintergrund.",
+
     "Channel group":                                    "Channelgruppe",
     "Server group":                                     "Servergruppe",
     ", every newcomer gets it":                         ", bekommt jeder Neue",
@@ -1118,7 +1151,6 @@
     ", everyone in channels without another channel group has it":
                                                         ", hat jeder in Channels ohne andere Channelgruppe",
 
-    "1 person":                                         "1 Person",
     "Level {n} of {max}":                               "Stufe {n} von {max}",
     "New name":                                         "Neuer Name",
     "Rename":                                           "Umbenennen",
@@ -1132,17 +1164,39 @@
     "The bot sets up this group itself (ranks or own rooms). It can’t be changed here.":
                                                         "Diese Gruppe richtet der Bot selbst ein (Ränge bzw. eigene Räume). Hier lässt sie sich nicht ändern.",
 
-    "Whom? Everyone below is included.":                "Wen? Wer darunter steht, ist mit drin.",
-    "Empty means no limit, 0 means nothing at all.":    "Leer heißt ohne Grenze, 0 heißt gar nichts.",
+    "Move, kick and ban":                               "Verschieben, werfen und bannen",
 
-    "Fixed so that nobody else hands out Channel Admin.":
-                                                        "Fest eingestellt, damit niemand sonst Channel Admin verteilt.",
+    "Who {name} can do this to. Click the strongest group, everyone below is always included. Groups above {name} are never affected.":
+                                                        "Bei wem {name} das darf. Klick die stärkste Gruppe an, alle darunter sind immer dabei. Gruppen über {name} trifft es nie.",
 
-    "Who may assign “{name}”":                          "Wer darf „{name}“ vergeben",
-    "admins only":                                      "nur Admins",
-    "Only here on the website":                         "Nur hier auf der Webseite",
-    "Give and take in the TeamSpeak program.":          "Im TeamSpeak-Programm geben und wegnehmen.",
-    "Who may assign this group":                        "Wer darf diese Gruppe vergeben",
+    "Kick from the channel":                            "Aus dem Channel werfen",
+
+    "Who {name} can do this to. Click the strongest group, everyone below is always included.":
+                                                        "Bei wem {name} das darf. Klick die stärkste Gruppe an, alle darunter sind immer dabei.",
+
+    "How {name} can reach others.":                     "Wie {name} andere erreichen kann.",
+    "People and messages":                              "Leute und Nachrichten",
+
+    "What {name} can do with channels. Who may join which one is on the Channels page.":
+                                                        "Was {name} mit Channels machen darf. Wer wo reindarf, steht auf der Seite Channels.",
+
+    "See and join":                                     "Sehen und beitreten",
+    "Create and change":                                "Erstellen und ändern",
+    "Files":                                            "Dateien",
+
+    "How much they may upload. Empty means no limit, 0 means nothing at all.":
+                                                        "Wie viel hochgeladen werden darf. Leer heißt ohne Grenze, 0 heißt gar nichts.",
+
+    "In the channel":                                   "Im Channel",
+
+    "Only in the channel where someone has this group.":
+                                                        "Nur in dem Channel, in dem jemand diese Gruppe hat.",
+
+    "Give the group to people":                         "Gruppe vergeben",
+
+    "Who may give someone {name} or take it away. Stronger groups are always included.":
+                                                        "Wer jemandem {name} geben oder wegnehmen darf. Stärkere Gruppen sind immer dabei.",
+
     "{name} lacks 1 permission of {guest}.":            "{name} fehlt 1 Recht von {guest}.",
     "{name} lacks {n} permissions of {guest}.":         "{name} fehlen {n} Rechte von {guest}.",
 
@@ -1151,22 +1205,28 @@
 
     "Apply the permissions of {guest}":                 "Rechte von {guest} übernehmen",
     "Apply to all {count}":                             "Bei allen {count} übernehmen",
-    "and":                                              "und",
-    " is on level {level} of {count}. ":                " steht auf Stufe {level} von {count}. ",
-    "May {what} {whom}.":                               "Darf {whom} {what}.",
-    "May not move, kick or ban anyone.":                "Darf niemanden verschieben, werfen oder bannen.",
-    "Also: {what}.":                                    "Dazu: {what}.",
     "Like Guest":                                       "Wie Guest",
     "Member":                                           "Mitglied",
-    "People":                                           "Leute",
-    "In the channel":                                   "Im Channel",
-    "Files":                                            "Dateien",
-    "Assigning":                                        "Vergeben",
+    "{n} more groups on this level":                    "{n} weitere Gruppen auf dieser Stufe",
+    "+{n} more":                                        "+{n} weitere",
+    "power":                                            "Power",
+    "needs {n}":                                        "braucht {n}",
+    "same level, needs {n}":                            "gleiche Stufe, braucht {n}",
+
+    "In TeamSpeak this does not follow the hierarchy yet: {what}. Pick a row to set it cleanly, without a change it stays as it is.":
+                                                        "In TeamSpeak passt das noch nicht zur Rangfolge: {what}. Wähle eine Zeile, dann stimmt es. Ohne Änderung bleibt es, wie es ist.",
+
+    "{name} may":                                       "{name} darf",
+    "In the TeamSpeak program":                         "Im TeamSpeak-Programm",
+
+    "Fixed so that nobody else hands out Channel Admin.":
+                                                        "Fest eingestellt, damit niemand sonst Channel Admin verteilt.",
+
+    "admins only":                                      "nur Admins",
+    "Who may give the group":                           "Wer darf die Gruppe vergeben",
+    "Here on the website, admins always can.":          "Hier auf der Webseite können Admins das immer.",
+    "Nobody there, only admins here on the website.":   "Dort niemand, nur Admins hier auf der Webseite.",
     "Load the channel permissions first":               "Erst die Rechte der Channels laden",
-
-    "The hierarchy also adjusts the channels. For that the bot needs their permissions.":
-                                                        "Die Rangfolge stellt auch die Channels passend ein. Dafür braucht der Bot ihre Rechte.",
-
     "Always at the very bottom":                        "Steht immer ganz unten",
     "Always at the very top":                           "Steht immer ganz oben",
     "Move {name}":                                      "{name} verschieben",
@@ -1179,8 +1239,8 @@
     "Joining and uploading":                            "Reinkommen und Hochladen",
     "Move, kick, ban":                                  "Verschieben, Werfen, Bannen",
 
-    "Only works on people on lower levels. Groups on the same level can't kick each other.":
-                                                        "Geht nur bei Leuten auf tieferen Stufen. Wer gleich hoch steht, kann sich nicht gegenseitig rauswerfen.",
+    "Only works on people on lower levels. Groups on the same level only if you allow it there.":
+                                                        "Geht nur bei Leuten auf niedrigeren Stufen. Bei der gleichen Stufe nur, wenn du es dort erlaubst.",
 
     "Same level":                                       "Gleiche Stufe",
 
@@ -1198,7 +1258,10 @@
 
     "How the hierarchy works":                          "So wirkt die Rangfolge",
     "{n} levels · drag or ⋮ to move":                   "{n} Stufen · ziehen oder ⋮ zum Verschieben",
-    "Please load the channel permissions first.":       "Bitte erst die Rechte der Channels laden.",
+    "Hierarchy not saved: {error}":                     "Rangfolge nicht gespeichert: {error}",
+
+    "Not saved: the calculation doesn't add up (details in the console). Please report this.":
+                                                        "Nicht gespeichert: Die Rechnung passt nicht (Details in der Konsole). Bitte melde das.",
 
     "The hierarchy did not arrive properly. Please reload the page.":
                                                         "Die Rangfolge kam nicht richtig an. Bitte die Seite neu laden.",
@@ -1207,11 +1270,6 @@
                                                         "Die Gruppen haben sich inzwischen geändert. Bitte die Rechte neu laden.",
 
     "“{name}” has to be at the very bottom.":           "„{name}“ muss ganz unten stehen.",
-    "Hierarchy not saved: {error}":                     "Rangfolge nicht gespeichert: {error}",
-
-    "Not saved: the calculation doesn't add up (details in the console). Please report this.":
-                                                        "Nicht gespeichert: Die Rechnung passt nicht (Details in der Konsole). Bitte melde das.",
-
     "Order of the groups":                              "Rangfolge",
 
     "Hierarchy saved (1 change to groups and channels). The bot transfers it in the background.":
@@ -1279,44 +1337,49 @@
     "Set a password":                                   "Passwort setzen",
     "Set the max. number of people":                    "Höchstzahl an Leuten festlegen",
     "Kick people from the room (not admins)":           "Leute aus dem Raum werfen (keine Admins)",
-    "Poke others and send private messages":            "Andere anstupsen und privat anschreiben",
+    "Can poke others and write to them privately.":     "Darf andere anstupsen und ihnen privat schreiben.",
+    "Poke and private messages":                        "Anstupsen und private Nachrichten",
+    "Priority speaker":                                 "Vorrang beim Sprechen",
+    "When they talk, everyone else gets quieter.":      "Beim Reden werden alle anderen leiser.",
+    "See IP addresses":                                 "IP-Adressen sehen",
 
-    "Priority speaker: when they talk, everyone else gets quieter":
-                                                        "Prioritätssprecher: Wenn er spricht, werden alle anderen leiser",
+    "Shows the IP address of others in the connection info.":
+                                                        "Zeigt die IP-Adresse anderer in den Verbindungsinfos.",
 
-    "Sees other people's IP addresses (in the connection info)":
-                                                        "Sieht die IP-Adressen anderer Leute (in den Verbindungsinfos)",
+    "Also sees who is inside, everywhere.":             "Sieht auch überall, wer drin ist.",
+    "See every channel":                                "Alle Channels sehen",
 
-    "Create temporary channels (they vanish when empty)":
-                                                        "Vorübergehende Channels anlegen (verschwinden, wenn sie leer sind)",
+    "Gets in even with a password or when it is full.":
+                                                        "Kommt auch mit Passwort rein oder wenn voll ist.",
 
+    "Join every channel":                               "In jeden Channel kommen",
+    "Create temporary channels":                        "Temporäre Channels erstellen",
+    "They vanish when empty.":                          "Sie verschwinden, wenn keiner mehr drin ist.",
     "Create permanent channels":                        "Dauerhafte Channels anlegen",
-
-    "Edit other channels (name, topic, password, slots, order)":
-                                                        "Fremde Channels bearbeiten (Name, Thema, Passwort, Plätze, Reihenfolge)",
-
+    "They stay until someone deletes them.":            "Sie bleiben, bis sie jemand löscht.",
+    "Edit other channels":                              "Andere Channels bearbeiten",
+    "Name, topic, password, slots and order.":          "Name, Thema, Passwort, Plätze und Reihenfolge.",
     "Delete channels":                                  "Channels löschen",
 
-    "Sees all channels and who is in them (subscribes to every channel)":
-                                                        "Sieht alle Channels und wer drin ist (abonniert jeden Channel)",
-
-    "Gets into every channel, even with a password or when it is full":
-                                                        "Kommt in jeden Channel, auch mit Passwort oder wenn er voll ist",
+    "Works on every channel, even with people inside.":
+                                                        "Geht bei jedem Channel, auch wenn Leute drin sind.",
 
     "Largest file":                                     "Größte Datei",
+    "Limit for a single file.":                         "Grenze für eine einzelne Datei.",
+    "Limit per person, all files together.":            "Grenze pro Person, alle Dateien zusammen.",
     "Total upload":                                     "Insgesamt hochladen",
-
-    "Rename the channel, change topic and description":
-                                                        "Channel umbenennen, Thema und Beschreibung ändern",
-
-    "Move people":                                      "Leute verschieben",
+    "Edit the channel":                                 "Channel bearbeiten",
+    "Name, topic and description.":                     "Name, Thema und Beschreibung.",
+    "Can set, change and remove it.":                   "Darf es setzen, ändern und entfernen.",
+    "Limit the people":                                 "Anzahl begrenzen",
+    "Sets how many fit into the channel.":              "Legt fest, wie viele in den Channel passen.",
     "move":                                             "verschieben",
-    "Kick from the channel":                            "Aus dem Channel werfen",
+    "kick from channel":                                "aus Channel werfen",
     "kick from the channel":                            "aus dem Channel werfen",
-    "Kick from the server":                             "Vom Server werfen",
+    "kick from server":                                 "vom Server werfen",
     "kick from the server":                             "vom Server werfen",
-    "Ban":                                              "Bannen",
     "ban":                                              "bannen",
+    "Who may join":                                     "Wer darf rein",
     "Who may upload":                                   "Wer darf hochladen",
     "Public":                                           "Offen",
     "No guests":                                        "Ohne Gäste",
@@ -3328,6 +3391,82 @@
 
     "Search":                                           "Suchen",
     "Nothing found":                                    "Nichts gefunden",
+    "and":                                              "und",
+    "{names} and {n} more":                             "{names} und {n} weitere",
+    "Also on this level":                               "Auch auf dieser Stufe",
+    "Everyone":                                         "Alle",
+    "Show all {n}":                                     "Alle {n} zeigen",
+    "Show less":                                        "Weniger zeigen",
+    "Same power · {n} groups":                          "Gleiche Power · {n} Gruppen",
+    "Groups above always come along.":                  "Gruppen darüber kommen immer mit.",
+    "These {n} are on top and always may.":             "Diese {n} stehen ganz oben und dürfen immer.",
+    "{name} is on top and always may.":                 "{name} steht ganz oben und darf immer.",
+    "These {k} are in, {n} more with them.":            "Diese {k} sind dabei, {n} weitere auch.",
+    "These {k} are in.":                                "Diese {k} sind dabei.",
+    "These {k} are out, {n} more with them.":           "Diese {k} sind raus, {n} weitere auch.",
+    "These {k} are out.":                               "Diese {k} sind raus.",
+    "{name} is in, {n} more with it.":                  "{name} ist dabei, {n} weitere auch.",
+    "{name} is in.":                                    "{name} ist dabei.",
+    "{name} is out, {n} more with it.":                 "{name} ist raus, {n} weitere auch.",
+    "{name} is out.":                                   "{name} ist raus.",
+    "these {n}":                                        "diese {n}",
+    "Removes {what} and 1 weaker group.":               "Entfernt {what} und 1 schwächere Gruppe.",
+    "Removes {what} and {n} weaker groups.":            "Entfernt {what} und {n} schwächere Gruppen.",
+    "Removes {what}.":                                  "Entfernt {what}.",
+    "Adds {what} and 1 stronger group.":                "Nimmt {what} und 1 stärkere Gruppe dazu.",
+    "Adds {what} and {n} stronger groups.":             "Nimmt {what} und {n} stärkere Gruppen dazu.",
+    "Adds {what}.":                                     "Nimmt {what} dazu.",
+    "{name} may not {verb} anyone.":                    "{name} darf niemanden {verb}.",
+
+    "<b>{name} may {verb} {whom}.</b> That takes power {n}.":
+                                                        "<b>{name} darf {whom} {verb}.</b> Das braucht Power {n}.",
+
+    "{others} need less, so TeamSpeak always includes them.":
+                                                        "{others} brauchen weniger, deshalb nimmt TeamSpeak sie immer mit.",
+
+    "No group is below that.":                          "Darunter ist keine Gruppe.",
+
+    "{others} needs less, so TeamSpeak always includes them.":
+                                                        "{others} braucht weniger, deshalb nimmt TeamSpeak die Gruppe immer mit.",
+
+    "join":                                             "beitreten",
+    "upload files":                                     "Dateien hochladen",
+    "Nobody may {verb} right now.":                     "Gerade darf niemand {verb}.",
+
+    "<b>Everyone may {verb}.</b> The channel needs no power for it.":
+                                                        "<b>Alle dürfen {verb}.</b> Der Channel braucht dafür keine Power.",
+
+    "<b>{names} may {verb}.</b> That is power {n}.":    "<b>Wer {names} hat, darf {verb}.</b> Das ist Power {n}.",
+
+    "{others} have more, so TeamSpeak always includes them.":
+                                                        "{others} haben mehr, deshalb nimmt TeamSpeak sie immer mit.",
+
+    "Every other group has less.":                      "Alle anderen Gruppen haben weniger.",
+
+    "{others} has more, so TeamSpeak always includes them.":
+                                                        "{others} hat mehr, deshalb nimmt TeamSpeak die Gruppe immer mit.",
+
+    "New level above {b}":                              "Neue Stufe über {b}",
+    "New level between {a} and {b}":                    "Neue Stufe zwischen {a} und {b}",
+    "own level":                                        "eigene Stufe",
+    "Same level as {a}":                                "Gleiche Stufe wie {a}",
+    "same level":                                       "gleiche Stufe",
+
+    "<b>{name}</b> shares the level of {other} and joins the same channels.":
+                                                        "<b>{name}</b> steht auf einer Stufe mit {other} und kommt in die gleichen Channels.",
+
+    "<b>{name}</b> gets its own level below {above} and joins the channels that {other} may join.":
+                                                        "<b>{name}</b> bekommt eine eigene Stufe unter {above} und kommt in die Channels, in die {other} darf.",
+
+    "<b>{name}</b> gets its own level at the top and joins the channels that {other} may join.":
+                                                        "<b>{name}</b> bekommt eine eigene Stufe ganz oben und kommt in die Channels, in die {other} darf.",
+
+    "It can’t move, kick or ban anyone yet.":           "Verschieben, werfen oder bannen darf sie noch niemanden.",
+    "It gets the same switches as {source}.":           "Sie bekommt die gleichen Schalter wie {source}.",
+
+    "The bot works out the power by itself, the other groups keep their rights.":
+                                                        "Die Power rechnet der Bot selbst aus, die anderen Gruppen behalten ihre Rechte.",
+
     "Not saved.":                                       "Nicht gespeichert.",
     "Discard":                                          "Verwerfen",
     "1 change not saved":                               "1 Änderung nicht gespeichert",
@@ -3337,10 +3476,6 @@
     "{people} with this rank. If the hours change, the bot recalculates everyone.":
                                                         "{people} mit diesem Rang. Ändern sich die Stunden, rechnet der Bot alle neu ein.",
 
-    ", everyone may talk.":                             ", alle dürfen reden.",
-    ", nobody may talk.":                               ", niemand darf reden.",
-    "Everyone may upload files.":                       "Dateien hochladen dürfen alle.",
-    "Uploading files: {up}":                            "Dateien hochladen dürfen {up}",
     "Drag a group here":                                "Gruppe hierher ziehen",
     "New level here":                                   "Neue Stufe hier",
     "One level up":                                     "Eine Stufe höher",

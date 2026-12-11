@@ -15,6 +15,9 @@ bottom of the menu.
   now has three versions and 13 colours, and there is a Docker setup for only the bot (see below).
 
 ### New
+- “New group” under Groups → Permissions: pick a name, whose rights it starts with and its place in the hierarchy. The
+  bot works out the power, the other groups keep their rights.
+- If someone makes a group in the TeamSpeak program, the page asks where it belongs. You can also leave it as it is.
 - The tiles “Online” and “Here today” compare with the last 7 days at the same time of day, e.g. “↑ 2 vs. 7-day
   average”. Fewer people is not an error, so it never turns red.
 - “Check now” under Admin → Connection asks GitHub for a new version right away, instead of waiting for the daily
@@ -26,10 +29,15 @@ bottom of the menu.
   in Docker. The bot joins its Docker network, creates the certificate for the Web Query, and your TS server only needs
   a few lines in its compose file or a few options for `docker run`. The setup in the browser shows them and says
   what to do when the bot can't find your TS container.
-- The setup has its own step for the allowlist, so the TS server doesn't slow the bot down. You can skip it. With Docker,
-  only the bot, the bot adds itself and stays in it after updates, with a switch under Admin → Connection.
-
+- The setup has its own step for the allowlist, so the TS server doesn't slow the bot down. You can skip it. With
+  Docker, only the bot, the bot adds itself and stays in it after updates, with a switch under Admin → Connection.
 ### Improved
+- The permissions of groups are sorted into cards by topic, and every switch says in one line what it does.
+- Move, kick and ban are one ladder now: click the strongest group someone may still move, kick or ban, everyone below
+  is included. The power numbers stand next to it.
+- Who may join a channel, upload files or give a group to people is a list to tick. It says before the click which
+  groups come along, because TeamSpeak works with levels.
+- Saving permissions changes only what you edited. Numbers set by hand in TeamSpeak stay as they are.
 - The menu floats beside the page with a glass look and can be folded to icons with the round arrow on its edge.
   Folded, the names show as a tip next to the icons. Your browser remembers it.
 - On big screens the page grows up to 2400 px wide. The overview gets a live column for “Who is here” and every card
@@ -54,6 +62,7 @@ bottom of the menu.
 - A language file with a strange name (too long, control characters or markup) shows its code instead.
 
 ### Fixed
+- Saving the hierarchy no longer takes away that a group may move, kick or ban its own level.
 - With “reduce motion” turned on in the system, the message after saving now goes away again.
 
 ## 1.2.0 (Beta) · 2026-12-05

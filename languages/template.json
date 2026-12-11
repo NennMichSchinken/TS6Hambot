@@ -58,6 +58,7 @@
                                                         "",
 
     "Close":                                            "",
+    "Nobody":                                           "",
     "Less":                                             "",
     "More":                                             "",
     "Cancel":                                           "",
@@ -822,20 +823,11 @@
                                                         "",
 
     "State":                                            "",
-    " + ranks":                                         "",
-    "Always allowed":                                   "",
-    "Everyone gets into the default channel":           "",
-    " (with ranks)":                                    "",
-    " and ":                                            "",
-    "nobody":                                           "",
-    "Everyone may join":                                "",
-    "Only <b>{join}</b> may join":                      "",
-    "with password":                                    "",
-    "at most {slots} people":                           "",
-    "everyone may talk":                                "",
-    "nobody may talk":                                  "",
-    "Everyone may upload files":                        "",
-    "Uploading files: {upload}":                        "",
+
+    "Nobody right now, the channel needs more power than any group has.":
+                                                        "",
+
+    "Open for all, guests too.":                        "",
     "Default channel":                                  "",
     "Nobody may talk":                                  "",
     "Max. people":                                      "",
@@ -861,36 +853,23 @@
 
     "Permissions loaded at {time}":                     "",
     "reload":                                           "",
-    "Who may join":                                     "",
-    "Talk":                                             "",
+    "Join":                                             "",
     "Upload files":                                     "",
+    "Who may join and upload":                          "",
+    "Inside the channel":                               "",
+    "Everyone may talk":                                "",
     "Custom":                                           "",
-
-    "Default channel: everyone who comes to the server lands here.":
-                                                        "",
-
-    "Whoever ranks higher may join too. You set the order under Groups → Hierarchy.":
-                                                        "",
-
+    "Who gets into the channel.":                       "",
+    "Who may put files here.":                          "",
+    "Off means nobody, e.g. in an AFK channel.":        "",
     "new password":                                     "",
     "Remove":                                           "",
-
-    "Is set. Whoever knows it gets in even without a tick. Leave empty to keep it.":
-                                                        "",
-
+    "Is set. Leave empty to keep it.":                  "",
     "Set password":                                     "",
     "no password":                                      "",
-    "No password. Typing one sets it.":                 "",
+    "None set. Typing one sets it.":                    "",
 
     "This many fit in at the same time. ∞ means no limit.":
-                                                        "",
-
-    "Everyone in the channel may talk. Off means: nobody, e.g. in the AFK channel. Everyone can always see who is inside.":
-                                                        "",
-
-    "Everyone may talk":                                "",
-
-    "Higher ones may join too. Anyone inside can browse.":
                                                         "",
 
     "The channel itself gives everyone inside talk power {channel_power} (i_client_talk_power on the channel). So everyone can talk here despite the limit. Saving removes it.":
@@ -909,9 +888,18 @@
                                                         "",
 
     "Quick pick":                                       "",
+
+    "Pick the groups that may. Stronger ones are always included.":
+                                                        "",
+
+    "Everyone lands in the default channel, so joining is open for all.":
+                                                        "",
+
+    "Applies to everyone, no matter which group.":      "",
     "everyone":                                         "",
-    "Join":                                             "",
+    "nobody":                                           "",
     "Slots":                                            "",
+    "Talk":                                             "",
     "Upload":                                           "",
     "All channels":                                     "",
     "Click a name to edit":                             ""
@@ -1039,6 +1027,9 @@
     "Rows: who may do something, columns: to whom. Ranks count as Guest. Room owner is listed when they may kick.":
                                                         "",
 
+    "“{a}” and “{b}” may each give groups the other may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
+                                                        "",
+
     "“{a}” may {verb} {only_a}, “{b}” may not. But “{b}” may {verb} {only_b}, “{a}” may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
                                                         "",
 
@@ -1092,6 +1083,7 @@
 
     "Reload":                                           "",
     "Loading permissions":                              "",
+    "New group":                                        "",
 
     "Goes through all groups once: add Guest permissions, optionally an icon":
                                                         "",
@@ -1109,10 +1101,51 @@
     "Copies of Guest, only the bot assigns them":       "",
     "like Guest":                                       "",
     "{n} ranks":                                        "",
+    "1 person":                                         "",
+    "Search groups":                                    "",
     "Server groups by hierarchy":                       "",
     "Level {n}":                                        "",
     "Channel groups":                                   "",
     "No groups found.":                                 "",
+
+    "1 group was added or removed since loading. Please reload.":
+                                                        "",
+
+    "{n} groups were added or removed since loading. Please reload.":
+                                                        "",
+
+    "{name} is new. Where does it belong?":             "",
+
+    "It was made in the TeamSpeak program. With a place in the hierarchy the bot works out its numbers.":
+                                                        "",
+
+    "Choose a place":                                   "",
+    "Leave it as it is":                                "",
+    "Where does {name} belong?":                        "",
+
+    "The hierarchy also adjusts the channels. For that the bot needs their permissions.":
+                                                        "",
+
+    "always on top":                                    "",
+    "always at the bottom":                             "",
+    "safest":                                           "",
+    "Starts with the rights of":                        "",
+    "Place in the hierarchy":                           "",
+    "Create group":                                     "",
+    "Please load the channel permissions first.":       "",
+
+    "This place doesn't exist anymore. Please try again.":
+                                                        "",
+
+    "“{name}” was created, but it has no place yet. Please reload the permissions.":
+                                                        "",
+
+    "“{name}” created. The bot transfers its numbers in the background.":
+                                                        "",
+
+    "“{name}” has its place now. The bot transfers the numbers in the background.":
+                                                        "",
+
     "Channel group":                                    "",
     "Server group":                                     "",
     ", every newcomer gets it":                         "",
@@ -1120,7 +1153,6 @@
     ", everyone in channels without another channel group has it":
                                                         "",
 
-    "1 person":                                         "",
     "Level {n} of {max}":                               "",
     "New name":                                         "",
     "Rename":                                           "",
@@ -1134,17 +1166,39 @@
     "The bot sets up this group itself (ranks or own rooms). It can’t be changed here.":
                                                         "",
 
-    "Whom? Everyone below is included.":                "",
-    "Empty means no limit, 0 means nothing at all.":    "",
+    "Move, kick and ban":                               "",
 
-    "Fixed so that nobody else hands out Channel Admin.":
+    "Who {name} can do this to. Click the strongest group, everyone below is always included. Groups above {name} are never affected.":
                                                         "",
 
-    "Who may assign “{name}”":                          "",
-    "admins only":                                      "",
-    "Only here on the website":                         "",
-    "Give and take in the TeamSpeak program.":          "",
-    "Who may assign this group":                        "",
+    "Kick from the channel":                            "",
+
+    "Who {name} can do this to. Click the strongest group, everyone below is always included.":
+                                                        "",
+
+    "How {name} can reach others.":                     "",
+    "People and messages":                              "",
+
+    "What {name} can do with channels. Who may join which one is on the Channels page.":
+                                                        "",
+
+    "See and join":                                     "",
+    "Create and change":                                "",
+    "Files":                                            "",
+
+    "How much they may upload. Empty means no limit, 0 means nothing at all.":
+                                                        "",
+
+    "In the channel":                                   "",
+
+    "Only in the channel where someone has this group.":
+                                                        "",
+
+    "Give the group to people":                         "",
+
+    "Who may give someone {name} or take it away. Stronger groups are always included.":
+                                                        "",
+
     "{name} lacks 1 permission of {guest}.":            "",
     "{name} lacks {n} permissions of {guest}.":         "",
 
@@ -1153,22 +1207,28 @@
 
     "Apply the permissions of {guest}":                 "",
     "Apply to all {count}":                             "",
-    "and":                                              "",
-    " is on level {level} of {count}. ":                "",
-    "May {what} {whom}.":                               "",
-    "May not move, kick or ban anyone.":                "",
-    "Also: {what}.":                                    "",
     "Like Guest":                                       "",
     "Member":                                           "",
-    "People":                                           "",
-    "In the channel":                                   "",
-    "Files":                                            "",
-    "Assigning":                                        "",
-    "Load the channel permissions first":               "",
+    "{n} more groups on this level":                    "",
+    "+{n} more":                                        "",
+    "power":                                            "",
+    "needs {n}":                                        "",
+    "same level, needs {n}":                            "",
 
-    "The hierarchy also adjusts the channels. For that the bot needs their permissions.":
+    "In TeamSpeak this does not follow the hierarchy yet: {what}. Pick a row to set it cleanly, without a change it stays as it is.":
                                                         "",
 
+    "{name} may":                                       "",
+    "In the TeamSpeak program":                         "",
+
+    "Fixed so that nobody else hands out Channel Admin.":
+                                                        "",
+
+    "admins only":                                      "",
+    "Who may give the group":                           "",
+    "Here on the website, admins always can.":          "",
+    "Nobody there, only admins here on the website.":   "",
+    "Load the channel permissions first":               "",
     "Always at the very bottom":                        "",
     "Always at the very top":                           "",
     "Move {name}":                                      "",
@@ -1181,7 +1241,7 @@
     "Joining and uploading":                            "",
     "Move, kick, ban":                                  "",
 
-    "Only works on people on lower levels. Groups on the same level can't kick each other.":
+    "Only works on people on lower levels. Groups on the same level only if you allow it there.":
                                                         "",
 
     "Same level":                                       "",
@@ -1200,7 +1260,10 @@
 
     "How the hierarchy works":                          "",
     "{n} levels · drag or ⋮ to move":                   "",
-    "Please load the channel permissions first.":       "",
+    "Hierarchy not saved: {error}":                     "",
+
+    "Not saved: the calculation doesn't add up (details in the console). Please report this.":
+                                                        "",
 
     "The hierarchy did not arrive properly. Please reload the page.":
                                                         "",
@@ -1209,11 +1272,6 @@
                                                         "",
 
     "“{name}” has to be at the very bottom.":           "",
-    "Hierarchy not saved: {error}":                     "",
-
-    "Not saved: the calculation doesn't add up (details in the console). Please report this.":
-                                                        "",
-
     "Order of the groups":                              "",
 
     "Hierarchy saved (1 change to groups and channels). The bot transfers it in the background.":
@@ -1281,44 +1339,49 @@
     "Set a password":                                   "",
     "Set the max. number of people":                    "",
     "Kick people from the room (not admins)":           "",
-    "Poke others and send private messages":            "",
+    "Can poke others and write to them privately.":     "",
+    "Poke and private messages":                        "",
+    "Priority speaker":                                 "",
+    "When they talk, everyone else gets quieter.":      "",
+    "See IP addresses":                                 "",
 
-    "Priority speaker: when they talk, everyone else gets quieter":
+    "Shows the IP address of others in the connection info.":
                                                         "",
 
-    "Sees other people's IP addresses (in the connection info)":
+    "Also sees who is inside, everywhere.":             "",
+    "See every channel":                                "",
+
+    "Gets in even with a password or when it is full.":
                                                         "",
 
-    "Create temporary channels (they vanish when empty)":
-                                                        "",
-
+    "Join every channel":                               "",
+    "Create temporary channels":                        "",
+    "They vanish when empty.":                          "",
     "Create permanent channels":                        "",
-
-    "Edit other channels (name, topic, password, slots, order)":
-                                                        "",
-
+    "They stay until someone deletes them.":            "",
+    "Edit other channels":                              "",
+    "Name, topic, password, slots and order.":          "",
     "Delete channels":                                  "",
 
-    "Sees all channels and who is in them (subscribes to every channel)":
-                                                        "",
-
-    "Gets into every channel, even with a password or when it is full":
+    "Works on every channel, even with people inside.":
                                                         "",
 
     "Largest file":                                     "",
+    "Limit for a single file.":                         "",
+    "Limit per person, all files together.":            "",
     "Total upload":                                     "",
-
-    "Rename the channel, change topic and description":
-                                                        "",
-
-    "Move people":                                      "",
+    "Edit the channel":                                 "",
+    "Name, topic and description.":                     "",
+    "Can set, change and remove it.":                   "",
+    "Limit the people":                                 "",
+    "Sets how many fit into the channel.":              "",
     "move":                                             "",
-    "Kick from the channel":                            "",
+    "kick from channel":                                "",
     "kick from the channel":                            "",
-    "Kick from the server":                             "",
+    "kick from server":                                 "",
     "kick from the server":                             "",
-    "Ban":                                              "",
     "ban":                                              "",
+    "Who may join":                                     "",
     "Who may upload":                                   "",
     "Public":                                           "",
     "No guests":                                        "",
@@ -3330,6 +3393,82 @@
 
     "Search":                                           "",
     "Nothing found":                                    "",
+    "and":                                              "",
+    "{names} and {n} more":                             "",
+    "Also on this level":                               "",
+    "Everyone":                                         "",
+    "Show all {n}":                                     "",
+    "Show less":                                        "",
+    "Same power · {n} groups":                          "",
+    "Groups above always come along.":                  "",
+    "These {n} are on top and always may.":             "",
+    "{name} is on top and always may.":                 "",
+    "These {k} are in, {n} more with them.":            "",
+    "These {k} are in.":                                "",
+    "These {k} are out, {n} more with them.":           "",
+    "These {k} are out.":                               "",
+    "{name} is in, {n} more with it.":                  "",
+    "{name} is in.":                                    "",
+    "{name} is out, {n} more with it.":                 "",
+    "{name} is out.":                                   "",
+    "these {n}":                                        "",
+    "Removes {what} and 1 weaker group.":               "",
+    "Removes {what} and {n} weaker groups.":            "",
+    "Removes {what}.":                                  "",
+    "Adds {what} and 1 stronger group.":                "",
+    "Adds {what} and {n} stronger groups.":             "",
+    "Adds {what}.":                                     "",
+    "{name} may not {verb} anyone.":                    "",
+
+    "<b>{name} may {verb} {whom}.</b> That takes power {n}.":
+                                                        "",
+
+    "{others} need less, so TeamSpeak always includes them.":
+                                                        "",
+
+    "No group is below that.":                          "",
+
+    "{others} needs less, so TeamSpeak always includes them.":
+                                                        "",
+
+    "join":                                             "",
+    "upload files":                                     "",
+    "Nobody may {verb} right now.":                     "",
+
+    "<b>Everyone may {verb}.</b> The channel needs no power for it.":
+                                                        "",
+
+    "<b>{names} may {verb}.</b> That is power {n}.":    "",
+
+    "{others} have more, so TeamSpeak always includes them.":
+                                                        "",
+
+    "Every other group has less.":                      "",
+
+    "{others} has more, so TeamSpeak always includes them.":
+                                                        "",
+
+    "New level above {b}":                              "",
+    "New level between {a} and {b}":                    "",
+    "own level":                                        "",
+    "Same level as {a}":                                "",
+    "same level":                                       "",
+
+    "<b>{name}</b> shares the level of {other} and joins the same channels.":
+                                                        "",
+
+    "<b>{name}</b> gets its own level below {above} and joins the channels that {other} may join.":
+                                                        "",
+
+    "<b>{name}</b> gets its own level at the top and joins the channels that {other} may join.":
+                                                        "",
+
+    "It can’t move, kick or ban anyone yet.":           "",
+    "It gets the same switches as {source}.":           "",
+
+    "The bot works out the power by itself, the other groups keep their rights.":
+                                                        "",
+
     "Not saved.":                                       "",
     "Discard":                                          "",
     "1 change not saved":                               "",
@@ -3339,10 +3478,6 @@
     "{people} with this rank. If the hours change, the bot recalculates everyone.":
                                                         "",
 
-    ", everyone may talk.":                             "",
-    ", nobody may talk.":                               "",
-    "Everyone may upload files.":                       "",
-    "Uploading files: {up}":                            "",
     "Drag a group here":                                "",
     "New level here":                                   "",
     "One level up":                                     "",

@@ -5,7 +5,7 @@ import threading
 import time
 
 from ..common import event, save_settings
-from ..permissions import permission_value, PROTECTION_ONLY_BOT
+from ..permissions import ASSIGN_PERMISSIONS, permission_value, PROTECTION_ONLY_BOT
 from .layout import e, li, pill, time_of_day
 from .accounts import FAILED_ATTEMPTS, LOCK
 from ..i18n import tr, tr_bot
@@ -34,12 +34,12 @@ class SecurityPages:
             return tr("Only the admin account may assign this group: it can change the server.")
         return ""
 
-    def remember_only_website(self, group, value):
-        """After saving a group: if it is set to “Only via this website”, it goes into the list."""
-        if group["kind"] != "Server" or not value.isdigit():
+    def remember_only_website(self, group):
+        """After saving a group: if nobody may give it in the TeamSpeak program, it goes into the list."""
+        if group["kind"] != "Server":
             return
         items = [str(s) for s in self.bot.s["security"].get("only_website") or [] if str(s) != group["id"]]
-        if int(value) >= PROTECTION_ONLY_BOT:
+        if permission_value(group, ASSIGN_PERMISSIONS[0]) >= PROTECTION_ONLY_BOT:
             items.append(group["id"])
         self.bot.s["security"]["only_website"] = sorted(items)
         try:

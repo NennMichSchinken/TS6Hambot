@@ -4,6 +4,7 @@ reference. New pages only use these parts, then everything fits together.
 """
 
 from .layout import li
+from .widgets import picker_entry
 
 
 def entry(name, rule, ctrl):
@@ -36,6 +37,8 @@ class ComponentsPages:
                                f"<button class=ibtn aria-label=Close>{li('x')}</button>")
                        + entry("Disabled", "Half opacity. Next to it it says why.",
                                f"<button class='btn primary' disabled>Next{li('right')}</button>"))
+        sample = [[{"key": n.lower(), "name": n, "default": n == "Guest"} for n in st]
+                  for st in (["Admin"], ["Moderator"], ["Minecraft", "Valheim", "Rust"], ["Member"], ["Guest"])]
         choice = part("Choice",
                     entry("Dropdown S · M · L", ("Fixed width 140, 200 (default) or 280 px. Never grows, long entries end with …. "
                           "More than 10 entries get a search field."), selection("a", "s", "Size S")
@@ -46,10 +49,11 @@ class ComponentsPages:
                             "<div class=seg><a href='#' aria-current=page>Single</a><a href='#'>All</a></div>")
                     + entry("Switch", "On or off. Always on the right of the row.",
                             "<label class=toggle_switch><input type=checkbox checked aria-label=Example><span class=track></span></label>")
-                    + entry("Chips as a ladder", "Groups in order of rank. Green means picked, no tick, the width stays.",
-                            f"<div class=lchips data-ladder=up><span class='lchip on fixed'>{li('lock')}Admin</span>"
-                            "<label class=lchip><input type=checkbox name=l value=m checked>Member</label>"
+                    + entry("Chips", "Several at once. Green means picked, no tick, the width stays.",
+                            "<div class=lchips><label class=lchip><input type=checkbox name=l value=m checked>Member</label>"
                             "<label class=lchip><input type=checkbox name=l value=g>Guest</label></div>")
+                    + picker_entry("p", "Groups with power", sample, 1, lowest=0, label="Who may join",
+                                   note="A tick brings the stronger groups along, the list stays open.", everyone="Open for all.")
                     + entry("Stepper", "Small numbers, only the number. Empty means ∞ (no limit).",
                             "<span class=stepper><button type=button data-step=-1 aria-label=Less>−</button>"
                             "<input type=text inputmode=numeric value=4 aria-label=Number placeholder=∞>"

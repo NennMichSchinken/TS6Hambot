@@ -156,6 +156,9 @@ DEFAULT_SETTINGS = {
             "sgid": 0,
         },
     },
+    # Server groups (IDs) the hierarchy knows. One made in the TeamSpeak program is not in here yet, then the Groups page
+    # asks where it belongs. None until the permissions are read for the first time.
+    "known_groups": None,
     "website": {
         "active": True,
         "https": True,
