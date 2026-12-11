@@ -44,6 +44,8 @@ auf die Versionsnummer.
 - Beim Speichern der Rechte ändert sich nur, was du bearbeitet hast. Von Hand gesetzte Zahlen in TeamSpeak bleiben.
 - Das Menü schwebt neben der Seite mit Glas-Optik und lässt sich mit dem runden Pfeil am Rand auf Icons einklappen.
   Eingeklappt stehen die Namen als Hinweis neben den Icons. Der Browser merkt es sich.
+- Klarere Ebenen: Der Hintergrund ist dunkler, das Menü hebt sich besser ab, und die Karten sind ein tieferes Schwarz
+  statt Grau. Das Glas vom Menü behält die Seitenfarbe dahinter.
 - Auf großen Bildschirmen wird die Seite bis 2400 px breit. Die Übersicht bekommt eine Live-Spalte für „Wer ist da“,
   und alle Kartenkanten liegen in einer Flucht. Bei Bildschirmen bis 1250 px Höhe passt die Übersicht auf einen
   Bildschirm.

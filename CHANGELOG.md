@@ -42,6 +42,8 @@ bottom of the menu.
 - Saving permissions changes only what you edited. Numbers set by hand in TeamSpeak stay as they are.
 - The menu floats beside the page with a glass look and can be folded to icons with the round arrow on its edge.
   Folded, the names show as a tip next to the icons. Your browser remembers it.
+- Clearer levels: the background is darker, the menu stands out more, and the cards are a deeper black instead of gray.
+  The glass of the menu keeps the page color behind it.
 - On big screens the page grows up to 2400 px wide. The overview gets a live column for “Who is here” and every card
   edge lines up. On screens up to 1250 px high the overview fits on one screen.
 - Settings pages show their cards in columns of 480 to 720 px, so text and switch stay close.
