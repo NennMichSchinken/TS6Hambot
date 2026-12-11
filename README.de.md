@@ -12,6 +12,11 @@ Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
 
 <a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" alt="Übersicht: wer online ist, Verlauf von heute, Spieleserver" width="100%"></a>
 
+<details>
+<summary>Mehr Bilder</summary>
+
+<br>
+
 <table>
   <tr>
     <td width="50%"><a href="docs/screenshots/groups.png"><img src="docs/screenshots/groups.png" alt="Gruppen: wer wen verschieben, kicken und bannen darf"></a><br><sub>Gruppen: wer wen verschieben, kicken und bannen darf</sub></td>
@@ -22,6 +27,8 @@ Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
     <td width="50%"><a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" alt="Einrichtung im Browser"></a><br><sub>Einrichtung im Browser</sub></td>
   </tr>
 </table>
+
+</details>
 
 > **Beta.** Rückmeldungen und Fehler gern in den Issues.
 
@@ -39,152 +46,473 @@ Verwaltungs-Bot mit Dashboard im Browser für deinen **TeamSpeak-6-Server**.
 
 ## Installieren
 
-Du brauchst einen [TeamSpeak-6-Server](https://github.com/teamspeak/teamspeak6-server) mit eingeschalteter Web Query. Ein Weg reicht.
+Für die Docker-Wege brauchst du einen Linux-Server (oder WSL unter Windows). Klapp die Zeile auf, die zu dir passt, und
+geh die Schritte von oben nach unten durch. Jeder Kasten hat einen Knopf zum Kopieren. Wo du etwas ändern musst, steht es
+dabei.
 
-**TeamSpeak-Version:** TS6Hambot 1.3.0 ist mit dem TeamSpeak-6-Server **6.0.0-beta15** getestet, 6.0.0-beta14 geht auch.
-Wir empfehlen beta15: Es behebt Abstürze, die jemand von außen auslösen konnte, und Antworten der Web Query, die manchmal
-ohne Daten ankamen. Mach vor dem Update eine Sicherung von deinem TS-Server: Eine ältere Version startet mit der neuen
-Datenbank nicht mehr.
+<details>
+<summary><b>Ich habe noch keinen TeamSpeak-6-Server</b> · Docker, TeamSpeak und Bot zusammen</summary>
 
-### Docker Compose (TeamSpeak und Bot zusammen)
+<dl><dd>
+
+<br>
+
+Du brauchst: [Docker](https://docs.docker.com/engine/install/) und `git`. Auszufüllen gibt es nichts, nur kopieren.
+
+**Schritt 1: Herunterladen**
 
 ```sh
 git clone https://github.com/NennMichSchinken/TS6Hambot.git
 cd TS6Hambot/install/docker
-cp .env.example .env          # dort einen zufälligen TS_API_KEY eintragen, steht in der Datei
-docker compose up -d
-docker compose logs hambot    # oben stehen Adresse und Einmal-Code
 ```
 
-### Docker, nur der Bot (dein TeamSpeak läuft schon in Docker)
+**Schritt 2: Geheimen Schlüssel anlegen**
 
-Dein TS-Server bleibt, wie er ist. Der Bot kommt in sein Docker-Netz, die Web Query muss also nicht nach außen offen sein.
+Damit spricht der Bot mit deinem TeamSpeak-Server. Er bleibt in der Datei `.env`, gib ihn nicht weiter.
 
-1. Dateien holen und Einstellungen anlegen:
-   ```sh
-   git clone https://github.com/NennMichSchinken/TS6Hambot.git
-   cd TS6Hambot/install/docker
-   cp bot.env.example .env && chmod 600 .env   # TS_NETWORK, TS_ADDRESS und TS_API_KEY eintragen, steht in der Datei
-   ```
-   `TS_NETWORK` hängt davon ab, wie du deinen TS-Server startest:
-   - **mit `docker compose`:** das Netz dieses Projekts, meist `<ordner>_default` (`docker network ls` zeigt sie)
-   - **mit `docker run`:** einmal eins anlegen mit `docker network create teamspeak`, dann `TS_NETWORK=teamspeak`
+```sh
+[ -f .env ] || (umask 077; echo "TS_API_KEY=$(openssl rand -hex 32)" > .env)
+```
 
-   `TS_ADDRESS` ist der Name deines TS-Containers oder -Dienstes, `docker ps` zeigt ihn unter NAMES.
-2. Den Bot starten. Er legt das Zertifikat für die Web Query im Volume `hambot-ts-cert` an:
-   ```sh
-   docker compose -f docker-compose.bot.yml up -d
-   docker compose -f docker-compose.bot.yml logs hambot   # oben stehen Adresse und Einmal-Code
-   ```
-3. Die Web Query deines TS-Servers mit diesem Zertifikat einschalten, dann den TS-Server neu starten.
+**Schritt 3: Starten**
 
-   **TS mit `docker compose` gestartet:** diese Zeilen in seine Compose-Datei eintragen, dann dort `docker compose up -d`:
-   ```yaml
-   services:
-     teamspeak:                  # dein TS-Dienst, der Rest bleibt, wie er ist
-       environment:
-         TSSERVER_QUERY_HTTPS_ENABLED: "1"
-         TSSERVER_QUERY_HTTPS_PORT: "10443"
-         TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem
-         TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem
-         TSSERVER_QUERY_ADMIN_API_KEY: "derselbe Key wie TS_API_KEY in der .env des Bots"
-       volumes:
-         - hambot-ts-cert:/cert:ro
-   volumes:
-     hambot-ts-cert:
-       external: true
-   ```
-   **TS mit `docker run` gestartet:** Den alten Container behalten, bis der neue läuft. Ihn umbenennen, dann einen neuen
-   mit deinem alten Befehl plus diesen Optionen starten. Hatte dein alter Befehl ein `-v` für `/var/tsserver`? Dann lass
-   es drin und lass `--volumes-from teamspeak-old` weg. Ohne übernimmt `--volumes-from` die TS-Daten:
-   ```sh
-   docker stop teamspeak && docker rename teamspeak teamspeak-old
-   docker run -d --name teamspeak --network teamspeak --volumes-from teamspeak-old \
-     -e TSSERVER_QUERY_HTTPS_ENABLED=1 -e TSSERVER_QUERY_HTTPS_PORT=10443 \
-     -e TSSERVER_QUERY_HTTPS_CERT=/cert/query.pem -e TSSERVER_QUERY_HTTPS_PRIVATE_KEY=/cert/query-key.pem \
-     -e TSSERVER_QUERY_ADMIN_API_KEY=derselbe-Key-wie-TS_API_KEY \
-     -v hambot-ts-cert:/cert:ro \
-     deine-anderen-Optionen-von-vorher \
-     teamspeaksystems/teamspeak6-server:latest
-   ```
-   Sind Channels und Nutzer alle da? Dann den alten Container mit `docker rm teamspeak-old` löschen, ohne `-v`: Die
-   Daten bleiben, der neue Container nutzt sie. Hast du `--volumes-from` gebraucht, mach die Schritte auch bei jedem
-   späteren Update deines TS-Servers so: umbenennen, neuen starten, nachsehen, alten löschen.
+```sh
+docker compose up -d
+```
 
-Sobald dein TS-Server wieder läuft, verbindet sich der Bot von selbst. `TS_API_KEY` kannst du leer lassen, dann
-trägst du den Key in der Einrichtung im Browser ein.
+**Schritt 4: Adresse und Einmal-Code anzeigen**
 
-Wenn du willst: Die Einrichtung fragt, ob sich der Bot in die Allowlist deines TS-Servers eintragen darf, dann wird er
-nicht gebremst. Dafür braucht der TS-Server noch eine Zeile, `TSSERVER_QUERY_ALLOW_LIST: /cert/query_ip_allowlist.txt`
-(bei `docker run` als `-e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt`). Willst du den Bot irgendwann wieder
-entfernen, nimm diese Zeile heraus, bevor du das Volume `hambot-ts-cert` löschst: Ohne die Datei schaltet sich der
-TS-Server selbst ab.
+```sh
+docker compose logs hambot
+```
 
-Der TS-Server liest dann diese Datei statt seiner alten Allowlist. Der Bot ändert darin nur seine eigene Zeile. Eigene
-Adressen trägst du so ein, in `install/docker`:
+Noch nichts zu sehen? 10 Sekunden warten und noch einmal ausführen.
+
+**Schritt 5: Admin auf deinem TeamSpeak werden**
+
+Das zeigt ein `token=`. Verbinde dich mit TeamSpeak und gib es dort als Berechtigungsschlüssel ein.
+
+```sh
+docker compose logs teamspeak | grep token=
+```
+
+Diese Ports in der Firewall öffnen: `9987/udp` (Sprache), `30033/tcp` (Dateien), `8443/tcp` (Dashboard).
+
+➡️ Jetzt [das Dashboard öffnen](#erster-start).
+
+</dd></dl>
+
+</details>
+
+<details>
+<summary><b>Mein TeamSpeak-6-Server läuft schon in Docker</b> · nur der Bot</summary>
+
+<dl><dd>
+
+<br>
+
+Deine Channels, Gruppen und Nutzer bleiben. Der Bot kommt in das Docker-Netz von deinem TeamSpeak, nach außen ist also
+nur das Dashboard neu offen (Port `8443`). Mach vorher eine Sicherung von deinem TeamSpeak-Server, er startet in Schritt 4
+einmal neu.
+
+**Schritt 1: Zwei Namen nachsehen**
+
+```sh
+docker ps --format 'table {{.Names}}\t{{.Networks}}\t{{.Image}}'
+```
+
+Such die Zeile mit `teamspeak6-server` und merk dir, was unter **NAMES** und **NETWORKS** steht.
+
+<details>
+<summary>Unter NETWORKS steht <code>bridge</code></summary>
+
+<dl><dd>
+
+<br>
+
+Dann hast du TeamSpeak mit `docker run` gestartet. Leg einmal ein Netz an und nimm in Schritt 2 `teamspeak` als Netz:
+
+```sh
+docker network create teamspeak
+```
+
+</dd></dl>
+
+</details>
+
+**Schritt 2: Herunterladen und die zwei Namen eintragen**
+
+```sh
+git clone https://github.com/NennMichSchinken/TS6Hambot.git
+cd TS6Hambot/install/docker
+```
+
+✏️ **Ändere die zwei Werte**, dann ausführen:
+
+```sh
+TS_ADDRESS=name-aus-schritt-1
+TS_NETWORK=netz-aus-schritt-1
+```
+
+Das speichert sie mit einem neuen geheimen Schlüssel in der Datei `.env`. Hier musst du nichts ändern:
+
+```sh
+(umask 077; cat > .env <<EOF
+TS_ADDRESS=$TS_ADDRESS
+TS_NETWORK=$TS_NETWORK
+TS_API_KEY=$(openssl rand -hex 32)
+EOF
+)
+```
+
+**Schritt 3: Den Bot starten**
+
+```sh
+docker compose -f docker-compose.bot.yml up -d
+```
+
+**Schritt 4: TeamSpeak mit dem Bot verbinden**
+
+Klapp auf, was zu dir passt. Dein TeamSpeak startet einmal neu, alle fliegen kurz raus.
+
+<details>
+<summary><b>Ich habe eine Compose-Datei</b> (unter NETWORKS stand <i>nicht</i> <code>bridge</code>)</summary>
+
+<dl><dd>
+
+<br>
+
+Hier musst du nichts ändern. Das legt eine zweite Datei, `docker-compose.override.yml`, neben deine Compose-Datei und
+startet TeamSpeak neu. Deine eigene Datei bleibt, wie sie ist.
+
+```sh
+. ./.env
+TS_SERVICE=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$TS_ADDRESS")
+TS_FOLDER=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$TS_ADDRESS")
+(umask 077; set -C; cat > "$TS_FOLDER/docker-compose.override.yml" <<EOF
+services:
+  $TS_SERVICE:
+    environment:
+      TSSERVER_QUERY_HTTPS_ENABLED: "1"
+      TSSERVER_QUERY_HTTPS_PORT: "10443"
+      TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem
+      TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem
+      TSSERVER_QUERY_ALLOW_LIST: /cert/query_ip_allowlist.txt
+      TSSERVER_QUERY_ADMIN_API_KEY: "$TS_API_KEY"
+    volumes:
+      - hambot-ts-cert:/cert:ro
+volumes:
+  hambot-ts-cert:
+    external: true
+EOF
+) && (cd "$TS_FOLDER" && docker compose up -d)
+```
+
+Ein Fehler wie `cannot overwrite existing file` oder `No such file or directory`? Dann wurde nichts geändert. Trag die
+Zeilen selbst ein:
+
+<details>
+<summary>Zeilen von Hand eintragen (auch für Portainer oder wenn du mit <code>-f</code> startest)</summary>
+
+<dl><dd>
+
+<br>
+
+Trag das in deine Compose-Datei ein und starte sie neu. Der Schlüssel steht in der `.env` vom Bot (`cat .env`).
+
+```yaml
+services:
+  teamspeak:                  # der Name deines TS-Dienstes
+    environment:
+      TSSERVER_QUERY_HTTPS_ENABLED: "1"
+      TSSERVER_QUERY_HTTPS_PORT: "10443"
+      TSSERVER_QUERY_HTTPS_CERT: /cert/query.pem
+      TSSERVER_QUERY_HTTPS_PRIVATE_KEY: /cert/query-key.pem
+      TSSERVER_QUERY_ALLOW_LIST: /cert/query_ip_allowlist.txt
+      TSSERVER_QUERY_ADMIN_API_KEY: "TS_API_KEY aus der .env vom Bot"
+    volumes:
+      - hambot-ts-cert:/cert:ro
+volumes:
+  hambot-ts-cert:
+    external: true
+```
+
+</dd></dl>
+
+</details>
+
+</dd></dl>
+
+</details>
+
+<details>
+<summary><b>Ich nutze <code>docker run</code></b> (unter NETWORKS stand <code>bridge</code>)</summary>
+
+<dl><dd>
+
+<br>
+
+Das startet einen neuen Container mit den Daten vom alten. Der alte bleibt, bis du ihn löschst.
+
+✏️ Hatte dein alter Befehl andere Ports oder mehr Optionen? Dann ändere sie hier auch.
+
+```sh
+. ./.env
+docker stop "$TS_ADDRESS" && docker rename "$TS_ADDRESS" "$TS_ADDRESS-old"
+docker run -d --name "$TS_ADDRESS" --network "$TS_NETWORK" --volumes-from "$TS_ADDRESS-old" \
+  --restart unless-stopped -p 9987:9987/udp -p 30033:30033 \
+  -e TSSERVER_LICENSE_ACCEPTED=accept \
+  -e TSSERVER_QUERY_HTTPS_ENABLED=1 -e TSSERVER_QUERY_HTTPS_PORT=10443 \
+  -e TSSERVER_QUERY_HTTPS_CERT=/cert/query.pem -e TSSERVER_QUERY_HTTPS_PRIVATE_KEY=/cert/query-key.pem \
+  -e TSSERVER_QUERY_ALLOW_LIST=/cert/query_ip_allowlist.txt \
+  -e TSSERVER_QUERY_ADMIN_API_KEY="$TS_API_KEY" \
+  -v hambot-ts-cert:/cert:ro \
+  "$(docker inspect -f '{{.Config.Image}}' "$TS_ADDRESS-old")"
+```
+
+Sind alle Channels und Nutzer da? Dann lösch den alten Container. Die Daten bleiben, der neue nutzt sie:
+
+```sh
+. ./.env
+docker rm "$TS_ADDRESS-old"
+```
+
+Stimmt etwas nicht? So kommt der alte zurück:
+
+```sh
+. ./.env
+docker rm -f "$TS_ADDRESS" && docker rename "$TS_ADDRESS-old" "$TS_ADDRESS" && docker start "$TS_ADDRESS"
+```
+
+Wenn du TeamSpeak später updatest, mach es genauso: den alten Container umbenennen, den neuen mit `--volumes-from` und
+allen Optionen von oben starten, nachsehen, dann den alten löschen.
+
+</dd></dl>
+
+</details>
+
+**Schritt 5: Adresse und Einmal-Code anzeigen**
+
+```sh
+docker compose -f docker-compose.bot.yml logs hambot
+```
+
+Steht unten `Connected to the TS server`, bist du fertig. Das kann eine Minute dauern, führ es einfach noch einmal aus.
+
+➡️ Jetzt [das Dashboard öffnen](#erster-start).
+
+<details>
+<summary>Ich hatte eigene Adressen in der Allowlist von TeamSpeak</summary>
+
+<dl><dd>
+
+<br>
+
+TeamSpeak liest jetzt die Allowlist, um die sich der Bot kümmert. Der Bot ändert darin nur seine eigene Zeile. Deine
+trägst du so ein:
+
+✏️ **Ändere die Adresse**, dann in `install/docker` ausführen:
 
 ```sh
 docker compose -f docker-compose.bot.yml exec hambot sh -c 'echo 203.0.113.7 >> /cert/query_ip_allowlist.txt'
 ```
 
-### Pterodactyl / Pelican
+</dd></dl>
 
-1. `install/pterodactyl/egg-ts6hambot.json` als Egg importieren.
-2. Damit einen Server anlegen. **HAMBOT_REPO** zeigt schon auf dieses Repo.
-3. Starten. In der Konsole stehen Adresse und Einmal-Code.
+</details>
 
-### Python
+<details>
+<summary>Den Bot wieder entfernen</summary>
+
+<dl><dd>
+
+<br>
+
+Nimm zuerst die Zeilen aus Schritt 4 aus deinem TeamSpeak heraus und starte es neu (mit Compose-Datei:
+`docker-compose.override.yml` löschen, dann `docker compose up -d`). Lösch erst danach den Bot, sonst startet TeamSpeak nicht mehr. Das löscht auch die Einstellungen und Online-Zeiten
+vom Bot:
 
 ```sh
+docker compose -f docker-compose.bot.yml down -v
+```
+
+</dd></dl>
+
+</details>
+
+</dd></dl>
+
+</details>
+
+<details>
+<summary><b>Ich habe ein Panel</b> · Pterodactyl oder Pelican</summary>
+
+<dl><dd>
+
+<br>
+
+**Schritt 1:** [`egg-ts6hambot.json`](install/pterodactyl/egg-ts6hambot.json) öffnen und auf *Download raw file* klicken.
+
+**Schritt 2:** Im Admin-Bereich deines Panels importieren (Pterodactyl: *Nests → Import Egg*, Pelican: *Eggs → Import*).
+
+**Schritt 3:** Mit dem Egg **TS6Hambot** einen Server anlegen. Ändern musst du nichts, das Dashboard nimmt den Port von
+diesem Server.
+
+**Schritt 4:** Starten. Adresse und Einmal-Code stehen in der Konsole.
+
+➡️ Jetzt [das Dashboard öffnen](#erster-start). Die Einrichtung zeigt, wie du deinen TeamSpeak-Server verbindest.
+
+</dd></dl>
+
+</details>
+
+<details>
+<summary><b>Ohne Docker</b> · Python unter Linux oder Windows</summary>
+
+<dl><dd>
+
+<br>
+
+Du brauchst: [Python 3.10 oder neuer](https://www.python.org/downloads/) und [`git`](https://git-scm.com/downloads). Mehr
+musst du nicht installieren.
+
+**Linux**
+
+```sh
+git clone https://github.com/NennMichSchinken/TS6Hambot.git
+cd TS6Hambot
+python3 start.py
+```
+
+**Windows** (PowerShell)
+
+```powershell
 git clone https://github.com/NennMichSchinken/TS6Hambot.git
 cd TS6Hambot
 python start.py
 ```
 
+Adresse und Einmal-Code stehen im selben Fenster. Der Bot läuft, solange das Fenster offen ist.
+
+➡️ Jetzt [das Dashboard öffnen](#erster-start). Die Einrichtung zeigt, wie du deinen TeamSpeak-Server verbindest.
+
+</dd></dl>
+
+</details>
+
+> [!NOTE]
+> Getestet mit dem TeamSpeak-6-Server **6.0.0-beta15**, 6.0.0-beta14 geht auch. Wir empfehlen beta15, es behebt Abstürze,
+> die jemand von außen auslösen konnte. Mach vor dem Update eine Sicherung von deinem TeamSpeak-Server: Eine ältere
+> Version startet mit der neuen Datenbank nicht mehr.
+
 ## Erster Start
 
-1. Die Adresse aus der Konsole öffnen. Der Browser warnt einmal, weil der Bot sein Zertifikat selbst ausstellt:
-   den Fingerabdruck aus der Konsole vergleichen.
-2. Als `admin` mit dem Einmal-Code anmelden (24 Stunden gültig) und ein eigenes Passwort festlegen.
-3. Die Einrichtung führt durch den Rest: Sprache, TS-Server vorbereiten, verbinden, Funktionen wählen.
+1. Öffne die Adresse aus der Konsole, z. B. `https://deine-Server-IP:8443`.
+2. Der Browser warnt einmal, weil der Bot sein Zertifikat selbst ausstellt. Vergleich den Fingerabdruck mit dem in der
+   Konsole, dann weiter.
+3. Melde dich als `admin` mit dem Einmal-Code an. Er gilt 24 Stunden.
+4. Folge der Einrichtung im Browser: Sprache, eigenes Passwort, TeamSpeak-Server, Funktionen. Fertig!
 
-Passwort vergessen? In der Bot-Konsole `reset-password admin` eingeben oder den Code per TeamSpeak schicken lassen
-(*Mein Konto → Mit TeamSpeak verknüpfen*).
+<details>
+<summary>Passwort vergessen?</summary>
+
+<dl><dd>
+
+<br>
+
+Du bekommst einen neuen Einmal-Code. Mit Docker, in `install/docker`:
+
+```sh
+docker compose exec hambot reset-password admin
+```
+
+Nur der Bot in Docker:
+
+```sh
+docker compose -f docker-compose.bot.yml exec hambot reset-password admin
+```
+
+Mit Panel oder Python in die Konsole vom Bot eintippen:
+
+```
+reset-password admin
+```
+
+Oder lass dir den Code per TeamSpeak schicken, wenn dein Konto verknüpft ist (*Mein Konto → Mit TeamSpeak verknüpfen*).
+
+</dd></dl>
+
+</details>
 
 ## Updates
 
-Einmal am Tag sieht der Bot auf GitHub nach einer neuen Version und meldet sie im Dashboard und in der Konsole
-(*Verwaltung → Verbindung*, abschaltbar).
+Der Bot sieht einmal am Tag auf GitHub nach und sagt im Dashboard Bescheid, wenn es eine neue Version gibt
+(*Verwaltung → Verbindung*, abschaltbar). Deine Einstellungen und Daten bleiben. Bevor eine neue Version startet, kopiert
+der Bot sie nach `backups/`.
 
-| Installation | Update |
-|---|---|
-| Docker | `git pull`, dann in `install/docker`: `docker compose up -d --build` (nur der Bot: `docker compose -f docker-compose.bot.yml up -d --build`) |
-| Pterodactyl | *Automatically update* auf 1 stellen (standardmäßig aus), dann Server neu starten |
-| Python | `git pull`, dann neu starten |
+<details>
+<summary>So geht das Update</summary>
 
-Bevor eine neue Version startet, kopiert der Bot `manage.json` und `data.json` nach `backups/` (die 5 neuesten
-bleiben). Wer von 1.0.0 kommt: Der Bot stellt die alten deutschen Namen selbst um, Online-Zeiten, Ränge und Konten
-bleiben. Das Pterodactyl-Egg einmal neu importieren.
+<dl><dd>
+
+<br>
+
+**Docker, TeamSpeak und Bot zusammen** (in `install/docker`)
+
+```sh
+git pull && docker compose up -d --build
+```
+
+**Docker, nur der Bot** (in `install/docker`)
+
+```sh
+git pull && docker compose -f docker-compose.bot.yml up -d --build
+```
+
+**Pterodactyl / Pelican:** *Automatically update* unter *Startup* auf 1 stellen, dann den Server neu starten.
+
+**Python:** Bot stoppen, dann in seinem Ordner `git pull` und wieder starten.
+
+Du kommst von 1.0.0? Der Bot stellt die alten deutschen Namen selbst um. Das Pterodactyl-Egg einmal neu importieren.
+
+</dd></dl>
+
+</details>
 
 ## Deine Daten und Sicherheit
+
+Passwörter werden nur als PBKDF2-Hash gespeichert. Das Dashboard läuft nur mit https, und zu viele falsche Anmeldungen
+werden gesperrt.
+
+<details>
+<summary>Wo liegen meine Daten?</summary>
+
+<br>
 
 | Datei | Inhalt |
 |---|---|
 | `manage.json` | Einstellungen, Konten, API-Keys |
 | `data.json` | Online-Zeiten, Ränge, offene Räume |
 | `web_cert.pem`, `web_key.pem` | Zertifikat des Dashboards |
-| `backups/` | Kopien vor Updates |
+| `backups/` | Kopien vor Updates (die 5 neuesten) |
 
+- Bei Docker liegen sie im Volume `hambot-data`, sonst im Ordner vom Bot.
 - Nur der Benutzer des Bots kann diese Dateien lesen, sie stehen in `.gitignore`. Updates fassen sie nicht an.
-  Bei Docker liegen sie im Volume `hambot-data`.
-- Passwörter werden nur als PBKDF2-Hash gespeichert.
-- Das Dashboard läuft nur mit https (TLS 1.2 oder neuer), mit strenger Content Security Policy und einer Bremse bei
-  der Anmeldung pro Adresse und pro Konto.
+- Das Dashboard braucht TLS 1.2 oder neuer und hat eine strenge Content Security Policy. Die Anmeldung ist pro Adresse
+  und pro Konto gebremst.
+
+</details>
 
 ## Sprachen
 
 Im Code stehen die englischen Texte, Deutsch liegt in `languages/de.json` und Türkisch (von
-[Kaan Baha Sever](https://github.com/KaanBahaSever)) in `languages/tr.json`. Neue Sprache hinzufügen:
+[Kaan Baha Sever](https://github.com/KaanBahaSever)) in `languages/tr.json`.
+Deine fehlt? Du kannst sie hinzufügen.
+
+<details>
+<summary>Sprache hinzufügen</summary>
+
+<br>
 
 ```sh
 python tools/languages.py fr
@@ -210,7 +538,7 @@ Das gilt für die Python-Installation. Bei Docker und beim Auto-Update auf Ptero
 `languages`, eine selbst hineingelegte Datei ist nach dem nächsten Update weg. Schick sie wie unten beschrieben ein,
 dann kommt sie mit dem nächsten Update für alle.
 
-### Übersetzen ohne Python
+**Übersetzen ohne Python**
 
 1. [`languages/template.json`](https://github.com/NennMichSchinken/TS6Hambot/blob/main/languages/template.json) öffnen und auf *Download raw file* klicken.
 2. Die Datei nach dem Code der Sprache umbenennen, z. B. `fr.json`.
@@ -218,6 +546,8 @@ dann kommt sie mit dem nächsten Update für alle.
    eintragen und die Übersetzungen zwischen die leeren Anführungszeichen schreiben.
 4. Die Datei als [Issue](https://github.com/NennMichSchinken/TS6Hambot/issues) oder Pull Request schicken. Mit dem
    nächsten Update bekommen alle die neue Sprache.
+
+</details>
 
 ## Design für den TeamSpeak-Client
 
