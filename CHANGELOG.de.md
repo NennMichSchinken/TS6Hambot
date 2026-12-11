@@ -3,7 +3,7 @@
 Was sich in jeder Version geändert hat, das Neueste oben. Das Dashboard zeigt diese Einträge auch: Klick unten im Menü
 auf die Versionsnummer.
 
-## 1.3.0 (Beta) · noch nicht veröffentlicht
+## 1.3.0 (Beta) · 2026-12-11
 
 ### Danke
 - TS6Hambot kann jetzt Türkisch, übersetzt von [Kaan Baha Sever](https://github.com/KaanBahaSever). Danke, Kaan! Auswählen

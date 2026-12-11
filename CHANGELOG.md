@@ -3,7 +3,7 @@
 What changed in each version, newest first. The dashboard shows these entries too: click the version number at the
 bottom of the menu.
 
-## 1.3.0 (Beta) · not released yet
+## 1.3.0 (Beta) · 2026-12-11
 
 ### Thanks
 - TS6Hambot speaks Turkish now, translated by [Kaan Baha Sever](https://github.com/KaanBahaSever). Thank you, Kaan! Pick
