@@ -237,7 +237,7 @@ class LanguageName(unittest.TestCase):
 
 class ShortDetail(unittest.TestCase):
     def test_long_errors_from_outside_are_shortened_at_a_word(self):
-        long = "Connection refused by the other side " * 5
+        long = "Connection refused by the other side " * 15
         short = i18n.short_detail(long)
         self.assertLessEqual(len(short), i18n.DETAIL_MAX)
         self.assertTrue(short.endswith("\u2026"))
@@ -252,8 +252,8 @@ class ShortDetail(unittest.TestCase):
     def test_tr_shortens_error_objects_but_keeps_own_sentences(self):
         sentence = "Connection refused. Nothing runs on this port at that address: Is the Web Query on? " * 2
         self.assertIn(sentence.strip(), i18n.tr("Not saved. At {ip}:{port}: {reason}", ip="1", port="2", reason=sentence.strip()))
-        err = OSError("refused " * 40)
-        self.assertLess(len(i18n.tr("Not saved. No https possible at {ip}:{port}: {error}", ip="1", port="2", error=err)), 160)
+        err = OSError("refused " * 80)
+        self.assertLess(len(i18n.tr("Not saved. No https possible at {ip}:{port}: {error}", ip="1", port="2", error=err)), i18n.DETAIL_MAX + 60)
 
 
 if __name__ == "__main__":

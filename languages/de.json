@@ -1025,8 +1025,17 @@
     "Rows: who may do something, columns: to whom. Ranks count as Guest. Room owner is listed when they may kick.":
                                                         "Zeilen: wer etwas darf, Spalten: wen. Ränge zählen wie Guest. Raum-Besitzer steht dabei, wenn er rauswerfen darf.",
 
+    "The numbers on your server do not follow the hierarchy yet. Press “Set numbers by hierarchy” under Groups → Permissions first.":
+                                                        "Die Zahlen auf deinem Server passen noch nicht zur Rangfolge. Drück zuerst unter Gruppen → Rechte auf „Zahlen nach Rangfolge setzen“.",
+
     "“{a}” and “{b}” may each give groups the other may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
                                                         "„{a}“ und „{b}“ dürfen jeweils Gruppen vergeben, die die andere nicht vergeben darf. Das kann TeamSpeak nicht: Es rechnet mit Stufen, wer höher steht, darf alles, was die darunter dürfen.",
+
+    "“{name}” would then be able to give “{group}” too, and only admins or the website may give that group.":
+                                                        "„{name}“ könnte dann auch „{group}“ vergeben, und diese Gruppe vergeben nur Admins oder die Webseite.",
+
+    "“{other}” may give “{group}”, so “{name}” always may too.":
+                                                        "„{other}“ darf „{group}“ vergeben, deshalb darf „{name}“ es auch immer.",
 
     "“{a}” may {verb} {only_a}, “{b}” may not. But “{b}” may {verb} {only_b}, “{a}” may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
                                                         "„{a}“ darf {only_a} {verb}, „{b}“ nicht. Dafür darf „{b}“ {only_b} {verb}, „{a}“ nicht. Das kann TeamSpeak nicht: Es arbeitet mit Stufen, wer höher steht, darf alles, was die darunter dürfen.",
@@ -1043,12 +1052,21 @@
     "Please enter a name.":                             "Bitte einen Namen eingeben.",
     "A server group “{name}” already exists.":          "Eine Servergruppe „{name}“ gibt es schon.",
     "A channel group “{name}” already exists.":         "Eine Channelgruppe „{name}“ gibt es schon.",
+    "Not saved":                                        "Nicht gespeichert",
+
+    "“{verb}” does not fit yet: {name} has numbers that don't follow your hierarchy.":
+                                                        "„{verb}“ passt noch nicht: {name} hat Zahlen, die nicht zu deiner Rangfolge passen.",
+
+    "Show {name}":                                      "{name} zeigen",
 
     "Permissions of “{name}” saved (1 change). The bot transfers it to the TS server in the background, you can keep going.":
                                                         "Rechte von „{name}“ gespeichert (1 Änderung). Der Bot überträgt sie im Hintergrund an den TS-Server, du kannst gleich weitermachen.",
 
     "Permissions of “{name}” saved ({n} changes). The bot transfers them to the TS server in the background, you can keep going.":
                                                         "Rechte von „{name}“ gespeichert ({n} Änderungen). Der Bot überträgt sie im Hintergrund an den TS-Server, du kannst gleich weitermachen.",
+
+    "These groups may give the same ones now, TeamSpeak only compares numbers: {names}.":
+                                                        "Diese Gruppen dürfen jetzt dasselbe vergeben, TeamSpeak vergleicht nur Zahlen: {names}.",
 
     "I can't find the Guest group. Please reload the permissions.":
                                                         "Ich finde die Gruppe Guest nicht. Bitte die Rechte neu laden.",
@@ -1164,10 +1182,10 @@
     "The bot sets up this group itself (ranks or own rooms). It can’t be changed here.":
                                                         "Diese Gruppe richtet der Bot selbst ein (Ränge bzw. eigene Räume). Hier lässt sie sich nicht ändern.",
 
-    "Move, kick and ban":                               "Verschieben, werfen und bannen",
+    "Move, kick, ban and give groups":                  "Verschieben, werfen, bannen und Gruppen vergeben",
 
-    "Who {name} can do this to. Click the strongest group, everyone below is always included. Groups above {name} are never affected.":
-                                                        "Bei wem {name} das darf. Klick die stärkste Gruppe an, alle darunter sind immer dabei. Gruppen über {name} trifft es nie.",
+    "What {name} may do with other groups. Click the strongest one, everyone below is always included. Groups above {name} are out of reach.":
+                                                        "Was {name} mit anderen Gruppen darf. Klick die stärkste an, alle darunter sind immer dabei. An Gruppen über {name} kommt die Gruppe nie heran.",
 
     "Kick from the channel":                            "Aus dem Channel werfen",
 
@@ -1209,14 +1227,68 @@
     "Member":                                           "Mitglied",
     "{n} more groups on this level":                    "{n} weitere Gruppen auf dieser Stufe",
     "+{n} more":                                        "+{n} weitere",
+    "give":                                             "vergeben",
     "power":                                            "Power",
-    "needs {n}":                                        "braucht {n}",
+    "Has its own switch: {title}":                      "Hat einen eigenen Schalter: {title}",
+    "Move the music bot":                               "Den Musikbot verschieben",
+
+    "Guest comes by itself, admin groups are only given by admins.":
+                                                        "Guest kommt von selbst, Admin-Gruppen vergeben nur Admins.",
+
+    "Only given on the website. Pick it to change that.":
+                                                        "Wird nur auf der Webseite vergeben. Wähle sie, um das zu ändern.",
+
+    "same level":                                       "gleiche Stufe",
     "same level, needs {n}":                            "gleiche Stufe, braucht {n}",
-
-    "In TeamSpeak this does not follow the hierarchy yet: {what}. Pick a row to set it cleanly, without a change it stays as it is.":
-                                                        "In TeamSpeak passt das noch nicht zur Rangfolge: {what}. Wähle eine Zeile, dann stimmt es. Ohne Änderung bleibt es, wie es ist.",
-
+    "needs {n}":                                        "braucht {n}",
     "{name} may":                                       "{name} darf",
+    "Always on when the group can move others.":        "Immer an, wenn die Gruppe andere verschieben darf.",
+    "{names} needs {n}":                                "{names} braucht {n}",
+    "{names} need {n}":                                 "{names} brauchen {n}",
+    "{what}. {name} only has {power}.":                 "{what}. {name} hat nur {power}.",
+    "{names} ranks higher, but needs only {n}.":        "{names} steht höher, braucht aber nur {n}.",
+    "{names} rank higher, but need only {n} or less.":  "{names} stehen höher, brauchen aber nur {n} oder weniger.",
+    "Show":                                             "Zeigen",
+    "1 number does not follow your hierarchy":          "1 Zahl passt nicht zu deiner Rangfolge",
+    "{n} spots do not follow your hierarchy":           "{n} Stellen passen nicht zu deiner Rangfolge",
+
+    "The numbers on the TeamSpeak server say something else than the order of your groups.":
+                                                        "Die Zahlen auf dem TeamSpeak-Server sagen etwas anderes als die Reihenfolge deiner Gruppen.",
+
+    "Sets every group at once. You see first what changes.":
+                                                        "Setzt alle Gruppen auf einmal. Du siehst vorher, was sich ändert.",
+
+    "Set numbers by hierarchy":                         "Zahlen nach Rangfolge setzen",
+    "may {verb}: {names}":                              "darf {names} {verb}",
+    "may no longer {verb}: {names}":                    "darf {names} nicht mehr {verb}",
+
+    "Your order stays as it is, only the numbers behind it change. Afterwards:":
+                                                        "Deine Reihenfolge bleibt, nur die Zahlen dahinter ändern sich. Danach:",
+
+    "Your order stays as it is, only the numbers behind it change. No group gets or loses anything.":
+                                                        "Deine Reihenfolge bleibt, nur die Zahlen dahinter ändern sich. Keine Gruppe bekommt oder verliert etwas.",
+
+    "Who may give which group stays as it is: {error}":
+                                                        "Wer welche Gruppe vergeben darf, bleibt, wie es ist: {error}",
+
+    "Set all numbers by the hierarchy?":                "Alle Zahlen nach der Rangfolge setzen?",
+    "Who gets into which channel stays the same.":      "Wer in welchen Channel kommt, bleibt gleich.",
+    "Set numbers":                                      "Zahlen setzen",
+
+    "Nothing changed. Who may give which group can't follow the hierarchy: {error}":
+                                                        "Nichts geändert. Wer welche Gruppe vergeben darf, kann nicht der Rangfolge folgen: {error}",
+
+    "Not saved: the permissions have changed in the meantime. Please look at it again.":
+                                                        "Nicht gespeichert: Die Rechte haben sich inzwischen geändert. Bitte schau es dir noch einmal an.",
+
+    "Numbers by the hierarchy":                         "Zahlen nach der Rangfolge",
+
+    "Numbers set for moving, kicking and banning, the bot transfers {n} changes in the background. Who may give which group stays as it is: {error}":
+                                                        "Zahlen für Verschieben, Werfen und Bannen gesetzt, der Bot überträgt {n} Änderungen im Hintergrund. Wer welche Gruppe vergeben darf, bleibt, wie es ist: {error}",
+
+    "Numbers set. All groups follow your hierarchy now, the bot transfers {n} changes in the background.":
+                                                        "Zahlen gesetzt. Alle Gruppen folgen jetzt deiner Rangfolge, der Bot überträgt {n} Änderungen im Hintergrund.",
+
     "In the TeamSpeak program":                         "Im TeamSpeak-Programm",
 
     "Fixed so that nobody else hands out Channel Admin.":
@@ -1790,6 +1862,12 @@
     "Panda is its own project. TS6Hambot only links to it and never controls it.":
                                                         "Panda ist ein eigenes Projekt. TS6Hambot verlinkt nur darauf und steuert Panda nie.",
 
+    "Group":                                            "Gruppe",
+
+    "To pick one, load the permissions on the Groups page once.":
+                                                        "Zum Auswählen einmal die Rechte auf der Seite Gruppen laden.",
+
+    "Only the music bot should be in it.":              "Nur der Musikbot sollte darin sein.",
     "Name of the music bot":                            "Name des Musikbots",
     "Part of the name is enough.":                      "Ein Teil des Namens reicht.",
     "The bot brings it back here.":                     "Hierhin holt der Bot ihn zurück.",
@@ -2172,7 +2250,14 @@
     "The address of the music bot interface has to start with http:// or https://.":
                                                         "Die Adresse der Musikbot-Oberfläche muss mit http:// oder https:// anfangen.",
 
+    "Not saved: the permissions have to be loaded first (Groups → Permissions).":
+                                                        "Nicht gespeichert: Die Rechte müssen zuerst geladen sein (Gruppen → Rechte).",
+
     "Music bot saved.":                                 "Musikbot gespeichert.",
+
+    "The bot transfers the numbers for moving it in the background.":
+                                                        "Der Bot überträgt die Zahlen zum Verschieben im Hintergrund.",
+
     "Welcome message saved.":                           "Begrüßung gespeichert.",
     "At most 12 levels.":                               "Höchstens 12 Stufen.",
     "Two levels have the same hours.":                  "Zwei Stufen haben dieselben Stunden.",
@@ -2200,6 +2285,10 @@
     "Try again later.":                                 "Versuch es später noch mal.",
     "Version {version} is available.":                  "Version {version} ist da.",
     "You have the latest version.":                     "Du hast die neueste Version.",
+
+    "The notice comes back tomorrow, this update is important.":
+                                                        "Der Hinweis kommt morgen wieder, dieses Update ist wichtig.",
+
     "The notice comes back with the next version.":     "Der Hinweis kommt bei der nächsten Version wieder.",
     "Your password is wrong. Nothing was reset.":       "Dein Passwort stimmt nicht. Nichts zurückgesetzt.",
 
@@ -2497,6 +2586,7 @@
                                                         "Sonst die neue Version von GitHub laden und die Dateien ersetzen. manage.json bleibt.",
 
     "See the release notes on GitHub.":                 "Steht in den Release-Notizen auf GitHub.",
+    "Important":                                        "Wichtig",
     "How to update":                                    "So aktualisierst du",
 
     "The bot detected how it is installed. If that's wrong, choose below.":
@@ -2504,6 +2594,7 @@
 
     "On GitHub":                                        "Auf GitHub",
     "Remind me later":                                  "Später erinnern",
+    "Important update: version {version}":              "Wichtiges Update: Version {version}",
 
     "You have {version}. Updating takes about a minute.":
                                                         "Du hast {version}. Aktualisieren dauert etwa eine Minute.",
@@ -3336,7 +3427,6 @@
                                                         "Nur diese Gruppen starten ihn über den Start-Channel. Auf der Webseite gelten die Rechte der Konten",
 
     "Add group":                                        "Gruppe hinzufügen",
-    "Group":                                            "Gruppe",
     "Only exists with control":                         "Gibt es nur mit Steuerung",
     "Under the spacer “{name}” (top level)":            "Unter dem Spacer „{name}“ (oberste Ebene)",
     "Located under":                                    "Liegen unter",
@@ -3425,19 +3515,12 @@
     "Adds {what} and {n} stronger groups.":             "Nimmt {what} und {n} stärkere Gruppen dazu.",
     "Adds {what}.":                                     "Nimmt {what} dazu.",
 
-    "<b>{name} may {verb}: {whom}.</b> That takes power {n}.":
-                                                        "<b>{name} darf {whom} {verb}.</b> Das braucht Power {n}.",
+    "<b>{name} has power {n} for “{verb}”.</b> Whoever needs that much or less is included. The number in a cell is what the group needs.":
+                                                        "<b>{name} hat Power {n} für „{verb}“.</b> Wer so viel oder weniger braucht, ist dabei. Die Zahl in einer Zelle ist das, was die Gruppe braucht.",
 
+    "<b>{name} may {verb}: only the music bot.</b>":    "<b>{name} darf nur den Musikbot {verb}.</b>",
     "{name} may {verb}: nobody.":                       "{name} darf niemanden {verb}.",
-
-    "{others} need less, so TeamSpeak always includes them.":
-                                                        "{others} brauchen weniger, deshalb nimmt TeamSpeak sie immer mit.",
-
-    "No group is below that.":                          "Darunter ist keine Gruppe.",
-
-    "{others} needs less, so TeamSpeak always includes them.":
-                                                        "{others} braucht weniger, deshalb nimmt TeamSpeak die Gruppe immer mit.",
-
+    "<b>{name} may {verb}: {whom}.</b>":                "<b>{name} darf {whom} {verb}.</b>",
     "join":                                             "beitreten",
     "upload files":                                     "Dateien hochladen",
     "Nobody may {verb} right now.":                     "Gerade darf niemand {verb}.",
@@ -3459,7 +3542,6 @@
     "New level between {a} and {b}":                    "Neue Stufe zwischen {a} und {b}",
     "own level":                                        "eigene Stufe",
     "Same level as {a}":                                "Gleiche Stufe wie {a}",
-    "same level":                                       "gleiche Stufe",
 
     "<b>{name}</b> shares the level of {other} and joins the same channels.":
                                                         "<b>{name}</b> steht auf einer Stufe mit {other} und kommt in die gleichen Channels.",

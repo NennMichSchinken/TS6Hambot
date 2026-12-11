@@ -8,6 +8,7 @@ import re
 import secrets
 import socket
 import threading
+import time
 
 from ..common import DEFAULT_SETTINGS, event, log, minutes, save_settings, VERSION
 from ..permissions import OWNER_PERMISSIONS
@@ -368,13 +369,29 @@ class SettingsPages:
             address = field("interface", 300)
             if address and not address.lower().startswith(("http://", "https://")):
                 return tr("The address of the music bot interface has to start with http:// or https://.")
+            moves = []
+            if "group" in raw and field("group") != str(s["music_bot"].get("group") or ""):
+                # Moving the music bot only takes power 1 then, see music_plan (web/groups.py)
+                if not self.bot.permissions or self.bot.q is None or self.bot.read_job:
+                    return tr("Not saved: the permissions have to be loaded first (Groups → Permissions).")
+                group = next((g for g in self.music_choices() if g["id"] == field("group")), None)
+                if group is None and field("group"):
+                    return tr("I don't know this group. Please reload the permissions.")
+                try:
+                    moves = self.music_plan(group)
+                except ValueError as err:
+                    return tr("Not saved: {error}", error=err)
+                s["music_bot"]["group"] = group["id"] if group else ""
             s["music_bot"]["interface"] = address
             s["music_bot"].update(active=on("active"), name=field("name") or s["music_bot"]["name"],
                                  home_channel=field("home_channel") or s["music_bot"]["home_channel"],
                                  alone_minutes=number("alone_minutes"), without_music_minutes=number("without_music_minutes"),
-                                 song_channel_id=int(song) if song.isdigit() else 0,
+                                 song_channel_id=int(song) if song.isascii() and song.isdigit() else 0,
                                  playing_symbol=field("playing_symbol", 10) or "🎵")
             text = tr("Music bot saved.")
+            if moves:
+                self.bot.queue_permissions(moves, tr("Music bot"))
+                text += " " + tr("The bot transfers the numbers for moving it in the background.")
         elif part == "welcome":
             s["welcome"].update(active=on("active"), text=field("text", 1000))
             text = tr("Welcome message saved.")
@@ -459,8 +476,9 @@ class SettingsPages:
                 return tr("Version {version} is available.", version=st["new"])
             return tr("You have the latest version.")
         elif part == "update_later":
-            s["update"]["later"] = update.STATE["new"]
-            text = tr("The notice comes back with the next version.")
+            s["update"].update(later=update.STATE["new"], later_time=int(time.time()))
+            text = (tr("The notice comes back tomorrow, this update is important.") if update.STATE["important"] else
+                    tr("The notice comes back with the next version."))
         elif part == "reset_ranks":
             if not self.confirm_password(field("password")):
                 return tr("Your password is wrong. Nothing was reset.")

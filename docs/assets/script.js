@@ -609,8 +609,10 @@ function picker(select){
 
 // The ladder (table.reach, see reach in groups.py): the picked row and everything below it counts, always in this
 // direction. Hover and keyboard focus show the whole bar a click would give.
-function ladder(f,table){var data=JSON.parse(table.dataset.rows),need=JSON.parse(table.dataset.need),
-    cols=all(table,'th[data-col]').map(function(h){return {name:h.dataset.col,say:h.dataset.say,odd:h.dataset.odd?JSON.parse(h.dataset.odd):null}});
+function ladder(f,table){
+  var cols=all(table,'th[data-col]').map(function(h){return {th:h,name:h.dataset.col,say:h.dataset.say,need:JSON.parse(h.dataset.need),names:JSON.parse(h.dataset.names),
+    odd:'odd' in h.dataset?{power:h.dataset.odd,names:JSON.parse(h.dataset.hits)}:null}}),
+    start={};cols.forEach(function(c){var x=all(table,'input[name='+c.name+']').find(function(i){return i.defaultChecked});start[c.name]=x?+x.closest('.cell').dataset.i:null});
   // -2: nothing picked, the numbers from TeamSpeak fit no row (data-odd)
   function at(c){var x=table.querySelector('input[name='+c.name+']:checked');return x?+x.closest('.cell').dataset.i:c.odd?-2:-1}
   function cells(name){return all(table,'.cell[data-c='+name+']')}
@@ -618,20 +620,48 @@ function ladder(f,table){var data=JSON.parse(table.dataset.rows),need=JSON.parse
   function preview(ev){var e=ev.target.closest('.cell');clear();if(!e||e.matches('.none'))return;
     cells(e.dataset.c).forEach(function(x){if(+x.dataset.i>=+e.dataset.i){x.classList.add('pre');if(x===e)x.classList.add('from')}})}
   table.addEventListener('pointerover',preview);table.addEventListener('pointerleave',clear);
-  var l={cols:cols,rows:data.length,at:at,last:cols.find(function(c){return at(c)>=0})||cols[0],
+  // whom the picked row includes. Groups only given on the website are not part of it until another row is picked.
+  function whom(c,v){var out=[];c.names.forEach(function(r,i){if(i<v||!r.length)return;
+    var x=table.querySelector('.cell[data-c='+c.name+'][data-i="'+i+'"]');if(x&&(!x.matches('.web')||v!==start[c.name]))out=out.concat(r)});return out}
+  var l={cols:cols,at:at,whom:whom,last:cols.find(function(c){return at(c)===-2})||cols.find(function(c){return at(c)>=0})||cols[0],
+    // “everyone below this group”: the first row below the own level that can be picked
+    below:function(name){var c=cells(name).filter(function(x){return +x.dataset.i>=(table.hasAttribute('data-own')?1:0)}),first=c.length?+c[0].dataset.i:-1;
+      return first>=0?first:table.hasAttribute('data-own')&&cells(name).length>1?0:-1},
     set:function(name,i){var x=table.querySelector('.cell[data-c='+name+'][data-i="'+i+'"] input');
       if(x&&!x.checked){x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))}},
-    draw:function(){cols.forEach(function(c){var v=at(c),hits=v===-2?c.odd.rows:null;
-        table.querySelector('[data-own='+c.name+']').textContent=hits?c.odd.power:v<0?0:need[v];
-        cells(c.name).forEach(function(e){var i=+e.dataset.i,on=hits?hits.indexOf(i)>=0:i>=0&&v>=0&&i>=v;
-          e.classList.toggle('in',on);e.classList.toggle('pick',hits?on&&hits.indexOf(i-1)<0:i===v)})});
+    draw:function(){var free=!!f.querySelector('input[name=move_music]:checked');   // may move only the music bot
+      cols.forEach(function(c){var v=at(c),open=false;
+        table.querySelector('[data-own='+c.name+']').textContent=v===-2?c.odd.power:v>=0?c.need[v]:free&&c.name==='target_move'?1:0;
+        cells(c.name).forEach(function(e){var i=+e.dataset.i,on=i>=0&&v>=0&&i>=v&&(!e.matches('.web')||v!==start[c.name]);
+          e.classList.toggle('real',v===-2&&i>=0);e.classList.toggle('in',on);e.classList.toggle('pick',v===-1?i===-1:on&&!open);open=on})});
       var c=l.last,v=at(c),w={name:esc(f.dataset.name),verb:esc(c.say)},e=f.querySelector('[data-why]');
-      if(v===-2){w.whom=esc(some(c.odd.names,2));w.n=c.odd.power;e.innerHTML=TR('<b>{name} may {verb}: {whom}.</b> That takes power {n}.',w);return}
-      if(v<0){e.innerHTML=TR('{name} may {verb}: nobody.',w);return}
-      var below=flat(data.slice(v+1));w.whom=esc(some(data[v],2));w.n=need[v];w.others=esc(some(below,2));
-      e.innerHTML=TR('<b>{name} may {verb}: {whom}.</b> That takes power {n}.',w)+' '+(below.length>1?TR('{others} need less, so TeamSpeak always includes them.',w):
-        below.length?TR('{others} needs less, so TeamSpeak always includes them.',w):TR('No group is below that.'))}};
+      if(v===-2){w.n=c.odd.power;e.innerHTML=TR('<b>{name} has power {n} for “{verb}”.</b> Whoever needs that much or less is included. The number in a cell is what the group needs.',w);return}
+      var hit=v<0?[]:whom(c,v);if(!hit.length){e.innerHTML=free&&c.name==='target_move'?TR('<b>{name} may {verb}: only the music bot.</b>',w):TR('{name} may {verb}: nobody.',w);return}
+      w.whom=esc(some(hit,4));e.innerHTML=TR('<b>{name} may {verb}: {whom}.</b>',w)}};
   return l}
+
+// “Move the music bot”: whoever may move others always can, then the switch is on and fixed. It has no name then, so the
+// save bar does not count it.
+function musicSwitch(f,l){var x=f.querySelector('input[data-wish]');if(!x)return function(){};
+  var wish=x.dataset.wish==='1',move=l.cols.find(function(c){return c.name==='target_move'});x.defaultChecked=wish;
+  x.addEventListener('change',function(){if(!x.disabled)wish=x.checked});f.addEventListener('back',function(){wish=x.defaultChecked});
+  return function(){var v=l.at(move),fixed=v===-2?move.odd.power>0:v>=0,flip=x.disabled!==fixed;
+    if(fixed)x.removeAttribute('name');else x.name='move_music';x.disabled=fixed;x.checked=fixed||wish;x.closest('.entry').classList.toggle('fixed',fixed);
+    if(flip)f.dispatchEvent(new Event('input',{bubbles:true}))}}
+
+// Shows a place on the page: scrolls there and lets it light up twice.
+function flash(list){if(!list.length)return;var r=list[0].getBoundingClientRect(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(r.top<80||r.bottom>innerHeight-120)list[0].scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
+  list.forEach(function(x){x=x.closest('td,th')||x;x.classList.remove('flash');void x.offsetWidth;x.classList.add('flash');
+    x.addEventListener('animationend',function done(ev){if(ev.animationName.indexOf('flash')===0){x.classList.remove('flash');x.removeEventListener('animationend',done)}})})}
+// Yellow note above the ladder: “Show” lights up the cells in the way, or the head of the column. After an error the
+// link leads to the other group with #show-<column>.
+document.addEventListener('click',function(ev){var j=ev.target.closest('.jump');if(!j)return;
+  var t=j.closest('form').querySelector('table.reach'),rows=JSON.parse(j.dataset.rows);
+  flash(rows.length?all(t,'.cell[data-c='+j.dataset.jump+']').filter(function(x){return rows.indexOf(+x.dataset.i)>=0}):all(t,'th[data-col='+j.dataset.jump+']'))});
+(function(){var m=/^#show-([a-z_]+)$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
+  var h=document.querySelector('table.reach th[data-col=target_'+m[1]+']');
+  if(h)setTimeout(function(){flash([h].concat(all(document,'.cell.off[data-c=target_'+m[1]+']')))},350)})();
 
 // Quick pick: marks the button whose values are set right now, otherwise the last one (Custom).
 function quick(f,fits,use){var box=f.querySelector('[data-quick]');if(!box)return function(){};var bs=all(box,'button');
@@ -642,15 +672,14 @@ function quick(f,fits,use){var box=f.querySelector('[data-quick]');if(!box)retur
 function flip(x,on){if(x&&x.checked!==on){x.checked=on;x.dispatchEvent(new Event('change',{bubbles:true}))}}
 
 document.querySelectorAll('form.groups-form').forEach(function(f){var table=f.querySelector('table.reach');if(!table)return;
-  var l=ladder(f,table),pickers=all(f,'select[data-picker]').map(picker),switches=all(f,'input[name=toggle_switch]');
-  // “everyone below this group”: the row below the own level
-  var below=l.rows>1&&table.hasAttribute('data-own')?1:0;
-  function targets(){return l.cols.map(function(c){return [c.name.slice(7),l.at(c)]})}
+  var l=ladder(f,table),pickers=all(f,'select[data-picker]').map(picker),switches=all(f,'input[name=toggle_switch]'),music=musicSwitch(f,l);
+  // the quick pick leaves “give” alone
+  function targets(){return l.cols.filter(function(c){return c.name!=='target_give'}).map(function(c){return [c.name.slice(7),l.at(c),l.below(c.name)]})}
   var mark=quick(f,function(v){return switches.every(function(x){return x.checked===(v.switches.indexOf(x.value)>=0)})
-      &&targets().every(function(t){return t[1]===(v.targets.indexOf(t[0])>=0?below:-1)})},
+      &&targets().every(function(t){return t[1]===(v.targets.indexOf(t[0])>=0?t[2]:-1)})},
     function(v){switches.forEach(function(x){flip(x,v.switches.indexOf(x.value)>=0)});
-      targets().forEach(function(t){l.set('target_'+t[0],v.targets.indexOf(t[0])>=0?below:-1)})});
-  function draw(ev){var c=ev&&l.cols.find(function(c){return c.name===ev.target.name});if(c)l.last=c;l.draw();pickers.forEach(function(p){p.draw()});mark()}
+      targets().forEach(function(t){l.set('target_'+t[0],v.targets.indexOf(t[0])>=0?t[2]:-1)})});
+  function draw(ev){var c=ev&&l.cols.find(function(c){return c.name===ev.target.name});if(c||ev&&ev.target.name==='move_music')l.last=c||l.cols[0];music();l.draw();pickers.forEach(function(p){p.draw()});mark()}
   f.addEventListener('change',draw);f.addEventListener('back',draw);draw()});
 
 document.querySelectorAll('form.channel-form').forEach(function(f){var ps=all(f,'select[data-picker]').map(picker),
@@ -760,11 +789,15 @@ var themeSaving=Promise.resolve();
 function themeNow(){var r=document.documentElement;return r.classList.contains('t-light')?'light':r.classList.contains('t-dark')?'dark':'auto'}
 function themeShow(t){var r=document.documentElement;r.classList.remove('t-auto','t-light','t-dark');r.classList.add('t-'+t);
   var v=t==='auto'?'':t;document.querySelectorAll('input[name=theme][type=radio]').forEach(function(i){i.checked=i.defaultChecked=i.value===v})}
-function toast(text){var old=document.querySelector('.toast');if(old)old.remove();var d=document.createElement('div');
-  d.className='toast';d.setAttribute('role','status');var p=document.createElement('p');p.textContent=text;d.appendChild(p);
-  var x=document.createElement('button');x.type='button';x.className='toast-x';x.setAttribute('aria-label',TR('Close'));
-  x.innerHTML='<svg class="ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="100"></circle></svg><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>';
-  d.appendChild(x);document.body.appendChild(d);armToast(d)}
+function toast(text,kind){var old=document.querySelector('.toast');if(old)old.remove();var d=document.createElement('div');kind=kind||'bad';
+  d.className='toast '+kind;d.setAttribute('role',kind==='bad'?'alert':'status');
+  function i(n){return '<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}
+  d.innerHTML=i(kind)+'<div class="toast-b"><b></b></div><button type="button" class="toast-x">'+i('x')+'</button>'+(kind==='bad'?'':'<span class="time" aria-hidden="true"><i></i></span>');
+  // The first sentence (what happened) in bold, the rest (what to do next) below it. With textContent: no HTML.
+  var m=String(text).trim().match(/^([\s\S]+?)([.!?:…])\s+(\S[\s\S]*)$/);
+  d.querySelector('b').textContent=m?m[1]+('!?…'.indexOf(m[2])>=0?m[2]:''):text;
+  if(m){var p=document.createElement('p');p.textContent=m[3];d.querySelector('.toast-b').appendChild(p)}
+  d.querySelector('.toast-x').setAttribute('aria-label',TR('Close'));document.body.appendChild(d);armToast(d)}
 document.addEventListener('click',function(ev){var b=ev.target.closest('.theme-switch button');if(!b)return;
   var t=b.value;if(t!=='light'&&t!=='dark')return;ev.preventDefault();var f=b.form,before=themeNow();themeShow(t);
   var o=f.querySelector('button:not([value='+t+'])');if(o)o.focus({preventScroll:true});
@@ -1005,17 +1038,16 @@ var curve=getComputedStyle(document.documentElement).getPropertyValue('--spring-
 [].slice.call(document.querySelectorAll('main .kpis>*,main .panel:not(.kpi)')).filter(function(el){
   return !el.closest('.tray')&&!el.parentElement.closest('.panel')}).forEach(function(el,i){
   try{el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:454,easing:curve,delay:Math.min(i*30,300),fill:'backwards'})}catch(e){}})})();
-// Messages (style.css “Message”): time by the length of the text (5 to 12 s), the CSS runs the ring and fades it out
-// (paused while pointer or focus is on it), this removes it afterwards. × closes it at once.
-function armToast(d){var p=d.querySelector('p'),n=p?p.textContent.length:0;
-  // The first sentence (what happened) in bold, the rest (what to do next) normal. Built with textContent: no HTML.
-  if(p&&!p.querySelector('b')){var t=p.textContent.trim(),m=t.match(/^([\s\S]+?[.!?:…])\s+(\S[\s\S]*)$/),b=document.createElement('b');
-    b.textContent=m?m[1]:t;p.textContent='';p.appendChild(b);if(m)p.appendChild(document.createTextNode(' '+m[2]))}
+// Messages (style.css “Message”): time by the length of the text (5 to 12 s), the CSS runs the bar and moves it out
+// (paused while pointer or focus is on it), this removes it afterwards. × closes it at once. Errors stay until then.
+function armToast(d){var b=d.querySelector('.toast-b'),n=(b||d).textContent.length;
   d.style.setProperty('--toast-d',Math.max(5000,Math.min(12000,3000+n*50))+'ms');placeToast(d);
   d.addEventListener('animationend',function(ev){if(ev.target===d&&(ev.animationName==='toast-out'||ev.animationName==='toast-gone'))d.remove()});
   var x=d.querySelector('.toast-x');if(x)x.addEventListener('click',function(){d.classList.add('closing')})}
 // Bottom right, but not over an open drawer (its buttons are at the bottom right) or a notice band
-function placeToast(d){if(innerWidth<=600){d.style.removeProperty('right');d.style.removeProperty('bottom');return}
+// and on a phone not over the save bar.
+function placeToast(d){if(innerWidth<=600){d.style.removeProperty('right');d.style.removeProperty('bottom');
+    var bar=document.querySelector('.save_bar:not([hidden])');if(bar)d.style.bottom=(innerHeight-bar.getBoundingClientRect().top+8)+'px';return}
   var right=24,bottom=24;
   document.querySelectorAll('.tray:not([hidden]),.side_panel').forEach(function(t){var r=t.getBoundingClientRect();
     if(r.width&&r.height)right=Math.max(right,innerWidth-r.left+12)});
@@ -1024,6 +1056,8 @@ function placeToast(d){if(innerWidth<=600){d.style.removeProperty('right');d.sty
   d.style.right=right+'px';d.style.bottom=bottom+'px'}
 document.querySelectorAll('.toast').forEach(armToast);
 addEventListener('resize',function(){document.querySelectorAll('.toast').forEach(placeToast)});
+// the save bar comes and goes with the first change
+document.addEventListener('input',function(){setTimeout(function(){document.querySelectorAll('.toast').forEach(placeToast)})});
 
 // Dialogs with data-instant open on load (e.g. the password of a new account, shown once).
 document.querySelectorAll('dialog[data-instant]').forEach(function(d){if(d.showModal)d.showModal()});

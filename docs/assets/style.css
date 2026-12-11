@@ -15,8 +15,9 @@
    other way round outer = inner + padding + border; round to the next step. */
 --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:16px;--r-full:999px;--ease:cubic-bezier(.22,1,.36,1);
 /* Springs (UI/UX rule 5), simulated once and written as linear(): calm = stiffness 420 / damping 41, no overshoot;
-   soft = 420 / 31, 2.6 % overshoot. --ease-in only for things that leave the screen. */
+   soft = 420 / 31, 2.6 % overshoot; bounce = 420 / 28.7, 4.6 %, for messages. --ease-in only for things that leave the screen. */
 --spring-calm:linear(0,0.016,0.06,0.115,0.185,0.252,0.327,0.393,0.463,0.521,0.581,0.629,0.678,0.718,0.753,0.787,0.815,0.841,0.862,0.883,0.899,0.914,0.926,0.937,0.946,0.953,0.961,0.966,0.972,0.976,0.98,0.982,0.985,0.987,0.989,0.991,0.992,0.994,0.995,0.995,0.996,0.997,0.997,0.998,0.998,0.998,0.999,0.999,1);--spring-calm-d:454ms;
+--spring-bounce:linear(0,0.019,0.069,0.14,0.225,0.317,0.411,0.503,0.59,0.67,0.742,0.806,0.861,0.907,0.945,0.975,0.999,1.017,1.03,1.039,1.044,1.046,1.046,1.044,1.041,1.037,1.033,1.029,1.025,1.021,1.017,1.013,1.01,1.008,1.005,1.003,1.002,1.001,1,0.999,0.998,0.998,0.998,0.998,0.998,0.998,0.998,0.998,0.999,0.999,0.999,0.999,1);--spring-bounce-d:520ms;
 --spring-soft:linear(0,0.016,0.057,0.116,0.187,0.265,0.346,0.426,0.504,0.577,0.646,0.708,0.763,0.807,0.85,0.887,0.919,0.945,0.966,0.984,0.997,1.007,1.015,1.02,1.024,1.025,1.026,1.026,1.025,1.023,1.021,1.019,1.017,1.015,1.013,1.011,1.01,1.008,1.007,1.005,1.004,1.003,1.002,1.002,1.001,1,1,1,1);--spring-soft-d:430ms;
 --ease-in:cubic-bezier(.4,0,1,1);
 /* Surfaces and shades that change with light and dark: --on-text text on areas in --text (primary button, toast),
@@ -609,39 +610,45 @@ border-radius:var(--r-sm);background:rgba(var(--a),.1);color:var(--mint);user-se
 .new-pw{border-color:rgba(var(--a),.5);display:flex;flex-direction:column;gap:12px}.new-pw p{margin:0}
 
 /* Message, notice band and sign-in */
-/* Message bottom right (left of an open drawer and above a notice band, script.js places it). The ring around × runs
-   down for --toast-d (script.js: 5 to 12 s by the length of the text, without script 6 s), then the message goes.
-   Pointer or keyboard focus on it stops the time, × closes it right away. Phone: across the bottom. */
-.toast{position:fixed;z-index:60;right:24px;bottom:24px;width:max-content;max-width:min(400px,calc(100vw - 32px));display:flex;
-align-items:flex-start;gap:8px;padding:8px 8px 8px 16px;border-radius:var(--r-md);background:var(--text);color:var(--on-text);
-font-size:13px;line-height:1.45;box-shadow:0 16px 40px -12px var(--shadow);transform-origin:100% 100%}
-.toast p{margin:0;padding:5px 0;flex:1;min-width:0;overflow-wrap:anywhere;font-weight:400}
-.toast p b{font-weight:600}   /* the first sentence: what happened (script.js) */
-.toast-x{position:relative;flex:none;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;
-background:transparent;color:inherit;cursor:pointer}
-.toast-x:hover{background:color-mix(in srgb,var(--on-text) 10%,transparent)}
-.toast-x:focus-visible{outline:2px solid rgba(var(--a),.8);outline-offset:1px}
-.toast-x svg.i{width:14px;height:14px}
-.toast-x .ring{position:absolute;inset:0;width:28px;height:28px;transform:rotate(-90deg) scaleY(-1)}
-.toast-x .ring circle{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:100;opacity:.5;
-  animation:toast-ring var(--toast-d,6s) linear forwards}
-@keyframes toast-ring{to{stroke-dashoffset:100}}
-/* rule 5: in with the soft spring (moves up 16 px and grows from 96 %), when the time is up out in 180 ms with ease-in */
-.toast{animation:toast-in var(--spring-soft-d) var(--spring-soft) both,toast-fade .12s linear both,
-  toast-out .18s var(--ease-in) var(--toast-d,6s) forwards}
+/* Message bottom right (left of an open drawer and above a notice band, script.js places it). Kinds: ok, bad, warn and
+   info, each with its own icon, so it is never only the color. The bar at the bottom runs empty for --toast-d (script.js:
+   5 to 12 s by the length of the text, without script 6 s), then the message goes. Pointer or keyboard focus on it stops
+   the time, × closes it right away. Errors have no bar and stay. Phone: across the bottom. */
+.toast{--k:var(--a);--kc:var(--mint);position:fixed;z-index:60;right:24px;bottom:24px;width:min(400px,calc(100vw - 32px));overflow:hidden;
+display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:12px 12px 16px 16px;border-radius:var(--r-md);
+background:linear-gradient(rgba(var(--k),.08) 0 0),var(--menu-bg);border:1px solid rgba(var(--k),.35);color:var(--text);font-size:13px;
+line-height:1.5;box-shadow:0 16px 40px -12px var(--shadow)}
+.toast.ok{--k:var(--ok-a);--kc:var(--ok)}.toast.warn{--k:var(--warn-a);--kc:var(--warn)}.toast.bad{--k:var(--bad-a);--kc:var(--bad);padding-bottom:12px}
+.toast>svg.i{width:20px;height:20px;margin-top:4px;color:var(--kc)}
+.toast-b{padding:4px 0;min-width:0;overflow-wrap:anywhere}.toast-b b{display:block;font-weight:600}.toast-b p{margin:0;color:var(--muted)}
+.toast-b .btn{margin-top:12px}
+.toast-x{position:relative;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--r-sm);
+background:none;color:var(--muted);cursor:pointer}
+.toast-x:hover{background:var(--hover);color:var(--text)}
+.toast-x:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+.toast-x svg.i{width:16px;height:16px}
+@media (pointer:coarse){.toast-x::before{content:"";position:absolute;inset:-8px}}
+.toast .time{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(var(--k),.2)}
+.toast .time i{display:block;height:100%;background:var(--kc);transform-origin:0 50%;animation:toast-time var(--toast-d,6s) linear .3s both}
+@keyframes toast-time{to{transform:scaleX(0)}}
+/* rule 5: in from the right with a bounce (about 18 px past its place), when the time is up out in 180 ms with ease-in */
+.toast{animation:toast-in var(--spring-bounce-d) var(--spring-bounce) backwards,
+  toast-out .18s var(--ease-in) calc(var(--toast-d,6s) + .3s) forwards}
+.toast.bad{animation:toast-in var(--spring-bounce-d) var(--spring-bounce) backwards}
 .toast.closing{animation:toast-out .18s var(--ease-in) forwards}
-.toast:is(:hover,:focus-within),.toast:is(:hover,:focus-within) .ring circle{animation-play-state:paused!important}
-@keyframes toast-in{from{transform:translateY(16px) scale(.96)}to{transform:none}}
+.toast:is(:hover,:focus-within):not(.closing){animation-play-state:running,paused}.toast:is(:hover,:focus-within) .time i{animation-play-state:paused}
+@keyframes toast-in{from{transform:translateX(calc(100% + 24px))}to{transform:none}}
 @keyframes toast-fade{from{opacity:0}}
-@keyframes toast-out{to{opacity:0;visibility:hidden;transform:translateY(6px)}}
-@media (max-width:600px){.toast{left:16px;right:16px;bottom:16px;width:auto;max-width:none}}
-@media (scripting:none){.toast-x{display:none}.toast{padding-right:16px}}
+@keyframes toast-out{to{opacity:0;visibility:hidden;transform:translateX(calc(100% + 24px))}}
+@media (max-width:600px){.toast{left:16px;right:16px;bottom:16px;width:auto}}
+@media (scripting:none){.toast-x{display:none}}
 /* Reduce motion turns all animations off (below), which used to leave the toast on the page for good: it fades in and
-   out instead, without moving. The ring still shows the time. */
+   out instead, without moving. The bar still shows the time. */
 @media (prefers-reduced-motion:reduce){
-  .toast{animation:toast-fade .15s linear both,toast-gone .15s linear var(--toast-d,6s) forwards!important}
+  .toast{animation:toast-fade .15s linear backwards,toast-gone .15s linear calc(var(--toast-d,6s) + .3s) forwards!important}
+  .toast.bad{animation:toast-fade .15s linear backwards!important}
   .toast.closing{animation:toast-gone .15s linear forwards!important}
-  .toast-x .ring circle{animation:toast-ring var(--toast-d,6s) linear forwards!important}}
+  .toast .time i{animation:toast-time var(--toast-d,6s) linear .3s both!important}}
 @keyframes toast-gone{to{opacity:0;visibility:hidden}}
 .warning_band{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;background:var(--band-bg);color:var(--band-fg);padding:8px 16px;font-size:13px;
 font-weight:500;border:1px solid rgba(var(--bad-a),.4);border-radius:var(--r-md);box-shadow:0 16px 40px -12px var(--shadow)}
@@ -1373,6 +1380,8 @@ display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:star
   background:rgba(var(--a),.07);border:1px solid rgba(var(--a),.22);color:var(--text)}
 .updband>svg{color:var(--mint);flex:none}.updband b{font-weight:600}.updband .muted{margin-right:auto}
 .updband form{margin:0}
+.updband.important{border-color:rgba(var(--warn-a),.45);background:rgba(var(--warn-a),.1)}.updband.important>svg{color:var(--warn)}
+.updband.important .muted{flex:1 1 240px;color:var(--text)}
 .new-list{margin:0;padding:0 0 0 16px;display:grid;gap:8px;color:var(--muted)}
 .upd-places{display:flex;flex-direction:column;gap:12px}
 .upd-choice{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
@@ -1642,7 +1651,44 @@ tr:not(:has(~tr .cell[data-i]:not(.none))) .cell:is(.in,.pre):not(.none)::after{
   .cell.pre.from .mk{border-color:var(--text)}.cell.pre.from.in .mk{border-color:transparent}
   .cell.none:hover{background:var(--hover)}
 }
-.reach-hint{margin:16px 24px 0}.entry+.reach-hint{margin-bottom:24px}.reach-hint+.why{margin-top:16px}
+.reach-hint{margin:16px 24px 24px}
+/* Five columns: the first one gives up some room. “–” where nothing can be picked: Guest can't be given, and the music
+   bot's group has its own switch. The bar above it ends there, below it starts again. */
+.reach.five thead th:first-child{width:34%}
+.reach .dash{display:block;text-align:center;color:var(--dim)}
+tr:has(+tr>:nth-child(2) .dash) :nth-child(2)>.cell:is(.in,.pre),tr:has(+tr>:nth-child(6) .dash) :nth-child(6)>.cell:is(.in,.pre){border-bottom-left-radius:var(--r-sm);border-bottom-right-radius:var(--r-sm)}
+tr:has(+tr>:nth-child(2) .dash) :nth-child(2)>.cell:is(.in,.pre)::after,tr:has(+tr>:nth-child(6) .dash) :nth-child(6)>.cell:is(.in,.pre)::after{border-bottom-width:1px}
+/* A column whose numbers don't follow the hierarchy shows only what is true: a tick or a ring and the power each group
+   needs. No frame, because no row is chosen. What is in the way is yellow and has a “!”. */
+.cell .num{display:none;font:500 12px var(--num);font-variant-numeric:tabular-nums;color:var(--muted)}.cell.real .num{display:inline}
+.cell.real{grid-auto-flow:column;gap:8px;justify-content:center}
+.cell.real .mk{flex:none}.cell.real.yes .mk{border-color:transparent}.cell.real.yes .mk svg.i{display:block}
+.cell.real.off{background:rgba(var(--warn-a),.08);border-radius:0}.cell.real.off .num{color:var(--warn)}
+.cell.real.off .mk{border:0;color:var(--warn)}.cell.real.off .mk svg.i{display:none}
+.cell.real.off .mk::after{content:"!";display:grid;place-items:center;width:16px;height:16px;border-radius:50%;corner-shape:round;border:1.5px solid currentColor;font:600 11px/1 var(--num)}
+/* only given on the website: a dashed ring until someone picks it */
+.cell.web:not(.in) .mk{border-style:dashed;border-color:var(--dim)}
+/* Above the ladder: what is in the way, where (button that shows the place), and one button that sets all numbers */
+.fix{margin:16px 24px 8px;background:rgba(var(--warn-a),.06);border:1px solid rgba(var(--warn-a),.22);border-radius:var(--r-md);font-size:13px;line-height:1.5}
+.fix-head{display:flex;gap:12px;padding:12px 16px}.fix-head svg.i{flex:none;color:var(--warn);margin-top:1px}
+.fix-head b{font-weight:500;color:var(--text)}.fix-head p{margin:0;color:var(--muted)}
+.fix ul{list-style:none;margin:0;padding:0}.fix li{border-top:1px solid rgba(var(--warn-a),.16)}
+.jump{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:8px 16px 8px 48px;min-height:40px;cursor:pointer;color:var(--muted)}
+.jump b{font-weight:500;color:var(--text)}.jump .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.jump .go{display:inline-flex;align-items:center;gap:4px;color:var(--text);font-weight:500;white-space:nowrap}.jump .go svg.i{width:14px;height:14px}
+.jump:focus-visible{outline:2px solid var(--mint);outline-offset:-2px;border-radius:var(--r-sm)}
+@media (hover:hover){.jump:hover{background:rgba(var(--warn-a),.06)}}
+.fix-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px 12px 48px;border-top:1px solid rgba(var(--warn-a),.16)}
+.fix-foot span{flex:1;min-width:200px;color:var(--muted)}
+/* The place a “Show” leads to: two soft waves, then it is gone (1.8 s). Reduced motion: stands still, then goes. */
+.reach td{position:relative}.flash{position:relative}
+.flash::after{content:""!important;position:absolute!important;inset:0!important;z-index:1;border:2px solid var(--warn)!important;border-radius:var(--r-sm)!important;background:rgba(var(--warn-a),.16);
+  pointer-events:none;animation:flash 1.8s ease-in-out both}
+@keyframes flash{0%{opacity:0}12%{opacity:1}40%{opacity:.35}62%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes flash-still{0%,90%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.flash::after{animation:flash-still 1.8s linear both!important}}
+/* “Move the music bot” below the ladder: on and fixed as long as the group moves others anyway */
+.free{border-top:1px solid var(--line)}.free.fixed{cursor:default}.free.fixed .toggle_switch{opacity:.5;cursor:default}
 .why{display:flex;gap:8px;align-items:flex-start;margin:0;padding:12px 24px 16px;font-size:13px;line-height:1.5;color:var(--muted);border-top:1px solid var(--line)}
 .reach+.why{margin-top:8px}
 /* Texts that change on a click keep their room, so nothing below them moves */
@@ -1713,12 +1759,21 @@ dialog.opens{width:min(520px,calc(100vw - 32px))}dialog.opens p{font-size:13px;l
 .open-list li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}
 .open-list b{font-weight:500;color:var(--text);overflow-wrap:anywhere}.open-list span{color:var(--muted);overflow-wrap:anywhere}
 @media (max-width:480px){.open-list li{grid-template-columns:minmax(0,1fr)}}
+#set-numbers .open-list li{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}#set-numbers .open-list div{display:flex;flex-direction:column;gap:4px}
+.open-list :is(.won,.lost){display:flex;gap:8px}.open-list i{font-style:normal;font-weight:600;width:12px;flex:none;text-align:center}
+.open-list .won i{color:var(--ok)}.open-list .lost i{color:var(--bad)}
+@media (max-width:480px){#set-numbers .open-list li{grid-template-columns:minmax(0,1fr)}}
 
 @media (max-width:640px){
   .perm .ch,.perm .entry,.perm .rows-head,.why{padding-left:16px;padding-right:16px}.reach{padding:8px 12px 0 16px}
   .reach thead th:first-child{width:32%}.reach thead th:nth-child(2):not(:last-child){width:20.5%}.reach thead th{font-size:11px;padding-inline:0}.lv>small{white-space:normal}.reach thead small b{display:block}.reach tbody td{padding:0 2px}
   .why span{min-height:6em}
   .lv-g .w{display:none}.lv-g .s{display:inline}.actor{font-size:13px}.lv{flex-direction:column;align-items:flex-start;gap:0}.lv-g{max-width:100%}
+  /* five columns: all the same width, the word “power” only for screen readers, numbers below the mark */
+  .reach.five thead th:first-child{width:30%}.reach.five thead th:nth-child(2):not(:last-child){width:auto}
+  .reach.five .pw-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .reach.five .lv-g{flex-wrap:wrap;gap:0 4px}.cell.real{grid-auto-flow:row;gap:2px;align-content:center}
+  .fix{margin:12px 12px 8px}.jump,.fix-foot{padding-left:16px}
 }
 @media (pointer:coarse){.reach tbody td{height:44px}.cell{min-height:44px}.hp .hp-row{height:44px}.peek::after{content:"";position:absolute;inset:-10px -4px}.hp-button{height:44px}.spot{min-height:44px}.spot.between{min-height:32px}}
 

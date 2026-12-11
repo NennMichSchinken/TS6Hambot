@@ -1025,7 +1025,16 @@
     "Rows: who may do something, columns: to whom. Ranks count as Guest. Room owner is listed when they may kick.":
                                                         "Satırlar: yetkisi olan grup, sütunlar: hedef grup. Rütbeler Guest gibi sayılır. Oda sahibi, odadan atma yetkisi varsa listede görünür.",
 
+    "The numbers on your server do not follow the hierarchy yet. Press “Set numbers by hierarchy” under Groups → Permissions first.":
+                                                        "",
+
     "“{a}” and “{b}” may each give groups the other may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
+                                                        "",
+
+    "“{name}” would then be able to give “{group}” too, and only admins or the website may give that group.":
+                                                        "",
+
+    "“{other}” may give “{group}”, so “{name}” always may too.":
                                                         "",
 
     "“{a}” may {verb} {only_a}, “{b}” may not. But “{b}” may {verb} {only_b}, “{a}” may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
@@ -1043,12 +1052,21 @@
     "Please enter a name.":                             "Lütfen bir ad gir.",
     "A server group “{name}” already exists.":          "“{name}” adlı bir sunucu grubu zaten var.",
     "A channel group “{name}” already exists.":         "“{name}” adlı bir kanal grubu zaten var.",
+    "Not saved":                                        "",
+
+    "“{verb}” does not fit yet: {name} has numbers that don't follow your hierarchy.":
+                                                        "",
+
+    "Show {name}":                                      "",
 
     "Permissions of “{name}” saved (1 change). The bot transfers it to the TS server in the background, you can keep going.":
                                                         "“{name}” grubunun izinleri kaydedildi (1 değişiklik). Bot bunu arka planda TS sunucusuna aktarıyor, sen devam edebilirsin.",
 
     "Permissions of “{name}” saved ({n} changes). The bot transfers them to the TS server in the background, you can keep going.":
                                                         "“{name}” grubunun izinleri kaydedildi ({n} değişiklik). Bot bunları arka planda TS sunucusuna aktarıyor, sen devam edebilirsin.",
+
+    "These groups may give the same ones now, TeamSpeak only compares numbers: {names}.":
+                                                        "",
 
     "I can't find the Guest group. Please reload the permissions.":
                                                         "Guest grubunu bulamıyorum. Lütfen izinleri yeniden yükle.",
@@ -1164,9 +1182,9 @@
     "The bot sets up this group itself (ranks or own rooms). It can’t be changed here.":
                                                         "Bu grubu bot kendisi kurar (rütbeler veya özel odalar). Buradan değiştirilemez.",
 
-    "Move, kick and ban":                               "",
+    "Move, kick, ban and give groups":                  "",
 
-    "Who {name} can do this to. Click the strongest group, everyone below is always included. Groups above {name} are never affected.":
+    "What {name} may do with other groups. Click the strongest one, everyone below is always included. Groups above {name} are out of reach.":
                                                         "",
 
     "Kick from the channel":                            "Kanaldan atma",
@@ -1209,14 +1227,68 @@
     "Member":                                           "Üye",
     "{n} more groups on this level":                    "",
     "+{n} more":                                        "",
+    "give":                                             "",
     "power":                                            "",
-    "needs {n}":                                        "",
-    "same level, needs {n}":                            "",
+    "Has its own switch: {title}":                      "",
+    "Move the music bot":                               "",
 
-    "In TeamSpeak this does not follow the hierarchy yet: {what}. Pick a row to set it cleanly, without a change it stays as it is.":
+    "Guest comes by itself, admin groups are only given by admins.":
                                                         "",
 
+    "Only given on the website. Pick it to change that.":
+                                                        "",
+
+    "same level":                                       "",
+    "same level, needs {n}":                            "",
+    "needs {n}":                                        "",
     "{name} may":                                       "",
+    "Always on when the group can move others.":        "",
+    "{names} needs {n}":                                "",
+    "{names} need {n}":                                 "",
+    "{what}. {name} only has {power}.":                 "",
+    "{names} ranks higher, but needs only {n}.":        "",
+    "{names} rank higher, but need only {n} or less.":  "",
+    "Show":                                             "",
+    "1 number does not follow your hierarchy":          "",
+    "{n} spots do not follow your hierarchy":           "",
+
+    "The numbers on the TeamSpeak server say something else than the order of your groups.":
+                                                        "",
+
+    "Sets every group at once. You see first what changes.":
+                                                        "",
+
+    "Set numbers by hierarchy":                         "",
+    "may {verb}: {names}":                              "",
+    "may no longer {verb}: {names}":                    "",
+
+    "Your order stays as it is, only the numbers behind it change. Afterwards:":
+                                                        "",
+
+    "Your order stays as it is, only the numbers behind it change. No group gets or loses anything.":
+                                                        "",
+
+    "Who may give which group stays as it is: {error}":
+                                                        "",
+
+    "Set all numbers by the hierarchy?":                "",
+    "Who gets into which channel stays the same.":      "",
+    "Set numbers":                                      "",
+
+    "Nothing changed. Who may give which group can't follow the hierarchy: {error}":
+                                                        "",
+
+    "Not saved: the permissions have changed in the meantime. Please look at it again.":
+                                                        "",
+
+    "Numbers by the hierarchy":                         "",
+
+    "Numbers set for moving, kicking and banning, the bot transfers {n} changes in the background. Who may give which group stays as it is: {error}":
+                                                        "",
+
+    "Numbers set. All groups follow your hierarchy now, the bot transfers {n} changes in the background.":
+                                                        "",
+
     "In the TeamSpeak program":                         "",
 
     "Fixed so that nobody else hands out Channel Admin.":
@@ -1790,6 +1862,12 @@
     "Panda is its own project. TS6Hambot only links to it and never controls it.":
                                                         "Panda bağımsız bir projedir. TS6Hambot ona yalnızca bağlantı verir ve onu asla kontrol etmez.",
 
+    "Group":                                            "Grup",
+
+    "To pick one, load the permissions on the Groups page once.":
+                                                        "",
+
+    "Only the music bot should be in it.":              "",
     "Name of the music bot":                            "Müzik botunun adı",
     "Part of the name is enough.":                      "Adının bir kısmı yeterlidir.",
     "The bot brings it back here.":                     "Bot onu buraya geri getirir.",
@@ -2172,7 +2250,14 @@
     "The address of the music bot interface has to start with http:// or https://.":
                                                         "Müzik botu arayüzünün adresi http:// veya https:// ile başlamalı.",
 
+    "Not saved: the permissions have to be loaded first (Groups → Permissions).":
+                                                        "",
+
     "Music bot saved.":                                 "Müzik botu kaydedildi.",
+
+    "The bot transfers the numbers for moving it in the background.":
+                                                        "",
+
     "Welcome message saved.":                           "Hoş geldin mesajı kaydedildi.",
     "At most 12 levels.":                               "En fazla 12 seviye olabilir.",
     "Two levels have the same hours.":                  "İki seviyenin saati aynı.",
@@ -2200,6 +2285,10 @@
     "Try again later.":                                 "",
     "Version {version} is available.":                  "Sürüm {version} çıktı.",
     "You have the latest version.":                     "",
+
+    "The notice comes back tomorrow, this update is important.":
+                                                        "",
+
     "The notice comes back with the next version.":     "Uyarı bir sonraki sürümde yeniden görünür.",
     "Your password is wrong. Nothing was reset.":       "Parolan yanlış. Hiçbir şey sıfırlanmadı.",
 
@@ -2497,6 +2586,7 @@
                                                         "Aksi hâlde yeni sürümü GitHub’dan indir ve dosyaları değiştir. manage.json dosyası korunur.",
 
     "See the release notes on GitHub.":                 "GitHub’daki sürüm notlarına göz at.",
+    "Important":                                        "",
     "How to update":                                    "Nasıl güncellenir",
 
     "The bot detected how it is installed. If that's wrong, choose below.":
@@ -2504,6 +2594,7 @@
 
     "On GitHub":                                        "GitHub’da aç",
     "Remind me later":                                  "Sonra hatırlat",
+    "Important update: version {version}":              "",
 
     "You have {version}. Updating takes about a minute.":
                                                         "Sende {version} yüklü. Güncelleme yaklaşık bir dakika sürer.",
@@ -3336,7 +3427,6 @@
                                                         "Başlatma kanalı üzerinden yalnızca bu gruplar başlatabilir. Web sitesinde hesap izinleri geçerlidir",
 
     "Add group":                                        "Grup ekle",
-    "Group":                                            "Grup",
     "Only exists with control":                         "Yalnızca kontrol ile kullanılabilir",
     "Under the spacer “{name}” (top level)":            "“{name}” spacer’ının altında (en üst düzey)",
     "Located under":                                    "Bulunduğu yer",
@@ -3425,19 +3515,12 @@
     "Adds {what} and {n} stronger groups.":             "",
     "Adds {what}.":                                     "",
 
-    "<b>{name} may {verb}: {whom}.</b> That takes power {n}.":
+    "<b>{name} has power {n} for “{verb}”.</b> Whoever needs that much or less is included. The number in a cell is what the group needs.":
                                                         "",
 
+    "<b>{name} may {verb}: only the music bot.</b>":    "",
     "{name} may {verb}: nobody.":                       "",
-
-    "{others} need less, so TeamSpeak always includes them.":
-                                                        "",
-
-    "No group is below that.":                          "",
-
-    "{others} needs less, so TeamSpeak always includes them.":
-                                                        "",
-
+    "<b>{name} may {verb}: {whom}.</b>":                "",
     "join":                                             "",
     "upload files":                                     "",
     "Nobody may {verb} right now.":                     "",
@@ -3459,7 +3542,6 @@
     "New level between {a} and {b}":                    "",
     "own level":                                        "",
     "Same level as {a}":                                "",
-    "same level":                                       "",
 
     "<b>{name}</b> shares the level of {other} and joins the same channels.":
                                                         "",

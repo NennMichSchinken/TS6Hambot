@@ -36,13 +36,14 @@ class SecurityPages:
             return tr("Only the admin account may assign this group: it can change the server.")
         return ""
 
-    def remember_only_website(self, group):
-        """After saving a group: if nobody may give it in the TeamSpeak program, it goes into the list."""
-        if group["kind"] != "Server":
+    def remember_only_website(self, *groups):
+        """After saving groups: those nobody may give in the TeamSpeak program go into the list."""
+        groups = [g for g in groups if g["kind"] == "Server" and not g.get("protected")]
+        before = [str(s) for s in self.bot.s["security"].get("only_website") or []]
+        items = [s for s in before if s not in {g["id"] for g in groups}]
+        items += [g["id"] for g in groups if permission_value(g, ASSIGN_PERMISSIONS[0]) >= PROTECTION_ONLY_BOT]
+        if sorted(items) == sorted(before):
             return
-        items = [str(s) for s in self.bot.s["security"].get("only_website") or [] if str(s) != group["id"]]
-        if permission_value(group, ASSIGN_PERMISSIONS[0]) >= PROTECTION_ONLY_BOT:
-            items.append(group["id"])
         self.bot.s["security"]["only_website"] = sorted(items)
         try:
             save_settings(self.bot.s)

@@ -23,6 +23,7 @@
   "music_bot": {
     "active": false,
     "name": "",
+    "group": "",
     "home_channel": "",
     "alone_minutes": 2,
     "song_channel_id": 0,
@@ -115,7 +116,8 @@
   },
   "update": {
     "check": true,
-    "later": ""
+    "later": "",
+    "later_time": 0
   },
   "security": {
     "only_website": [],

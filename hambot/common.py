@@ -15,7 +15,7 @@ from .i18n import mark, tr_bot
 from .migrate import DATA_USER_KEYED, migrate
 
 
-VERSION = "1.3.0 (Beta)"
+VERSION = "1.3.1 (Beta)"
 
 # Earlier German names of the environment variables still work.
 for _old, _new in (("HAMBOT_DATEN", "HAMBOT_DATA"), ("HAMBOT_TS_ADRESSE", "HAMBOT_TS_ADDRESS"),
@@ -71,6 +71,7 @@ DEFAULT_SETTINGS = {
     "music_bot": {
         "active": False,
         "name": "",
+        "group": "",   # server group (ID) only the music bot is in: needs power 1 to be moved, see permissions.MUSIC_NEEDED
         "home_channel": "",
         "alone_minutes": 2,
         "song_channel_id": 0,
@@ -139,6 +140,7 @@ DEFAULT_SETTINGS = {
     "update": {
         "check": True,
         "later": "",
+        "later_time": 0,   # when, because the notice for an important version comes back after a day
     },
     "security": {
         # Server groups (IDs) that nobody can assign in the TS program, only the admin account on the website (Groups →

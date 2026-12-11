@@ -72,6 +72,10 @@ TARGET_PERMISSIONS = [
     ("ban", mark("ban"), mark("ban"), "i_client_ban_power", "i_client_needed_ban_power",
      {"b_client_ban_create": 1, "b_client_ban_list": 1}),
 ]
+MOVE_POWER, MOVE_NEEDED = TARGET_PERMISSIONS[0][3:5]
+# The group of the music bot (Bot → Music bot → Group) needs only this much to be moved, all others more. So a group can
+# move the music bot without moving anyone else.
+MUSIC_NEEDED = 1
 # Who may give a group to people: needed power at the group (give, take away) and the power of the groups that may.
 ASSIGN_PERMISSIONS = ("i_group_needed_member_add_power", "i_group_needed_member_remove_power")
 ASSIGN_POWER = ("i_group_member_add_power", "i_group_member_remove_power")
@@ -340,15 +344,85 @@ def levels_values(count):
     return [step * (count - 1 - i) for i in range(count)]
 
 
-def level_numbers(levels):
+def move_numbers(values):
+    """
+    The values of the levels (top first) for being moved when the music bot has a group of its own: that group needs
+    MUSIC_NEEDED (1), so every other level needs at least 2 and more than the level below it. Whoever has power 1 moves
+    the music bot and nobody else.
+    """
+    result = []
+    for value in reversed(values):
+        result.insert(0, max(value, result[0] + 1 if result else MUSIC_NEEDED + 1))
+    return result
+
+
+def level_numbers(levels, music=None):
     """
     Needed power per group from the hierarchy as it is now (lists of groups, top first): the fixed groups on top from
-    TOP_FIXED on, below them one value per level, the lowest 0.
+    TOP_FIXED on, below them one value per level, the lowest 0. music: key of the music bot's group, then the numbers are
+    those for being moved (move_numbers).
     """
     top = [st for st in levels if permission_value(st[0], "i_channel_join_power") >= TOP_FIXED]
     rest = levels[len(top):]
     values = [min(100, TOP_FIXED + 5 * (len(top) - 1 - i)) for i in range(len(top))] + levels_values(len(rest))
-    return {g["key"]: n for st, n in zip(top + rest, values) for g in st}
+    if music:
+        values = move_numbers(values)
+    return {g["key"]: MUSIC_NEEDED if g["key"] == music else n for st, n in zip(top + rest, values) for g in st}
+
+
+def compute_moves(person, free, power_is, needed_is, by_level):
+    """
+    compute_targets for moving when the music bot has a group of its own. person and needed_is come without that group,
+    free: the groups that may move the music bot although they move nobody else. Returns (power per group, needed power
+    per target). Raises Unsuitable.
+    """
+    power, needed, _ = compute_targets(person, power_is, {z: max(MUSIC_NEEDED + 1, n) for z, n in needed_is.items()},
+                                       {z: by_level[z] for z in needed_is})
+    if min(needed.values(), default=MUSIC_NEEDED + 1) <= MUSIC_NEEDED:   # very many different sets of groups
+        power, needed = {k: p + 1 for k, p in power.items()}, {z: n + 1 for z, n in needed.items()}
+    return {k: p if person[k] else MUSIC_NEEDED if k in free else 0 for k, p in power.items()}, needed
+
+
+def room_owner_power(levels, kicks, values):
+    """
+    Kick power of the owner of an own room (channel group): everyone who may not kick anyone out of channels themselves,
+    so the lower levels in which no group kicks (kicks: group key -> its kick power).
+    """
+    bottom = len(levels)
+    while bottom and not any(kicks(k) for k in levels[bottom - 1]):
+        bottom -= 1
+    return max(values[bottom], 1) if bottom < len(levels) else 0
+
+
+def compute_hierarchy(levels, groups, by_level, by_level_move, music=None, room=None):
+    """
+    The numbers for moving, kicking and banning from the hierarchy as it is (levels: lists of group keys, top first, with
+    the fixed groups). Every group needs the number of its level. A group hits from the highest level below it that it
+    could hit so far, or its own level if it could hit that and nobody above; never a group above. The order and the
+    channels stay as they are. by_level, by_level_move: level_numbers without and with the music bot's group (music).
+    room: key of the room owner if they may kick. Returns {group key: {permission: value or None}}.
+    """
+    wanted = {}
+    level_from = {k: i for i, st in enumerate(levels) for k in st}
+    for _, _, _, power, needed, _ in TARGET_PERMISSIONS:
+        moving = power == MOVE_POWER
+        number = by_level_move if moving else by_level
+        for k in level_from:
+            wanted.setdefault(k, {})[needed] = number[k] or None
+        for k, g in groups.items():
+            p = permission_value(g, power)
+            if not p or g.get("protected") or g["kind"] == "Server" and k not in level_from:
+                continue
+            hit = {z for z in level_from if p >= permission_value(groups[z], needed)}
+            free = moving and music in hit
+            own, hit = level_from.get(k, -1), {level_from[z] for z in hit if not (moving and z == music)}
+            below = [i for i in hit if i > own or i == own and min(hit) == own]
+            number_at = [number[z] for z in levels[min(below)] if not (moving and z == music)] if below else []
+            wanted.setdefault(k, {})[power] = (max(1, *number_at) if number_at else MUSIC_NEEDED if free else None)
+        if room and power == "i_client_kick_from_channel_power":
+            wanted.setdefault(room, {})[power] = room_owner_power(
+                levels, lambda k: wanted[k].get(power), [by_level[st[0]] for st in levels]) or None
+    return wanted
 
 
 def insert_level(levels, key, place):
@@ -367,30 +441,40 @@ def insert_level(levels, key, place):
     return levels[:at] + [[key]] + levels[at:], other
 
 
-def like_neighbour(group, other):
+def like_neighbour(group, other, music=None):
     """
     The group for compute_ranking with what other has for joining, uploading and being hit. So a new group takes its
-    place without opening a channel for others or changing who hits whom.
+    place without opening a channel for others or changing who hits whom. Next to the music bot's group (music) it does
+    not become as easy to move as that one.
     """
     perms = [power for _, _, power, _, _ in CHANNEL_LADDERS] + [needed for _, _, _, _, needed, _ in TARGET_PERMISSIONS]
     permissions = {p: w for p, w in group["permissions"].items() if p not in perms}
     permissions.update({p: other["permissions"][p] for p in perms if p in other["permissions"]})
+    if other["key"] == music:
+        permissions[MOVE_NEEDED] = {"permsid": MOVE_NEEDED, "permvalue": str(ALWAYS + 1)}   # nobody hits it because of that
     return dict(group, permissions=permissions)
 
 
-def keep_values(levels, groups, new):
+def keep_values(levels, groups, new, music=None):
     """
     Values per level where only the group new gets a number, between its neighbours. So the bot changes a few
     permissions instead of those of all groups. None if there is no free number in between or the groups don't have the
-    numbers of a saved hierarchy (every group one number for joining, uploading and being hit).
+    numbers of a saved hierarchy (every group one number for joining, uploading and being hit). music: key of the music
+    bot's group, then being moved has numbers of its own (move_numbers).
     """
-    perms = [power for _, _, power, _, _ in CHANNEL_LADDERS] + [needed for _, _, _, _, needed, _ in TARGET_PERMISSIONS]
+    perms = [power for _, _, power, _, _ in CHANNEL_LADDERS] + [needed for _, _, _, _, needed, _ in TARGET_PERMISSIONS
+                                                                if not (music and needed == MOVE_NEEDED)]
     values = []
     for st in levels:
         numbers = {permission_value(groups[k], p) for k in st if k != new for p in perms}
         if len(numbers) > 1:
             return None
         values.append(numbers.pop() if numbers else None)
+    if music:
+        there = [(st, v) for st, v in zip(levels, values) if v is not None]
+        for (st, _), n in zip(there, move_numbers([v for _, v in there])):
+            if any(permission_value(groups[k], MOVE_NEEDED) != (MUSIC_NEEDED if k == music else n) for k in st if k != new):
+                return None
     for i, value in enumerate(values):
         if value is None:
             if i + 1 == len(values) or values[i + 1] is None:
@@ -400,7 +484,7 @@ def keep_values(levels, groups, new):
     return values if falling and values and values[0] <= LEVELS_MAX and values[-1] == 0 else None
 
 
-def compute_ranking(levels, groups, channels, fixed, room=None, new=None, values=None):
+def compute_ranking(levels, groups, channels, fixed, room=None, new=None, values=None, music=None):
     """
     levels: list of lists with group keys, top first (without the fixed groups). groups: key -> group (read, with
     "permissions"), channel groups too. channels: read channels. fixed: keys of the fixed groups. Returns {key:
@@ -408,7 +492,7 @@ def compute_ranking(levels, groups, channels, fixed, room=None, new=None, values
     applies from the lowest level that could enter so far (whoever is above it now may come along). A group hits from
     the highest level below it that it could hit so far, or its own level if it could hit that and nobody above. new:
     key of a group that gets its place right now (see like_neighbour). values: numbers per level, otherwise
-    levels_values.
+    levels_values. music: key of the music bot's group, which is moved by everyone with power MUSIC_NEEDED.
     """
     values = values or levels_values(len(levels))
     level_from = {k: i for i, st in enumerate(levels) for k in st}
@@ -437,10 +521,14 @@ def compute_ranking(levels, groups, channels, fixed, room=None, new=None, values
 
     # moving, kicking, banning
     for _, _, _, power, needed, _ in TARGET_PERMISSIONS:
+        bot = music if power == MOVE_POWER else None
+        need = move_numbers(values) if bot else values
         for k, i in level_from.items():
-            to_set(k, needed, values[i])
+            to_set(k, needed, MUSIC_NEEDED if k == bot else need[i])
         for k in fixed:
-            if value(groups[k], needed) < TOP_FIXED:
+            if k == bot:
+                to_set(k, needed, MUSIC_NEEDED)
+            elif value(groups[k], needed) < TOP_FIXED:
                 to_set(k, needed, TOP_FIXED)   # no level hits fixed groups
         for k, g in groups.items():
             if k in fixed or g.get("protected"):
@@ -450,32 +538,26 @@ def compute_ranking(levels, groups, channels, fixed, room=None, new=None, values
                 continue
             own = level_from.get(k, -1)
             hit = {z for z in [*level_from, *fixed] if p > 0 and p >= value(groups[z], needed)}
+            free = bot in hit
+            hit.discard(bot)
             above = [z for z in hit if z != new and (z in fixed or level_from[z] < own)]
             traf = [level_from[z] for z in hit if z in level_from
                     and (level_from[z] > own or level_from[z] == own and not above and new not in (k, z))]
             if g["kind"] == "Channel" and not p:
                 continue
-            to_set(k, power, max(values[min(traf)], 1) if traf else 0)
-    # The owner of an own room (channel group) kicks everyone who may not kick anyone out of channels themselves: the
-    # lower levels in which no group has kick power.
+            to_set(k, power, max(need[min(traf)], 1) if traf else MUSIC_NEEDED if free else 0)
     if room and room in groups:
         power = "i_client_kick_from_channel_power"
-        def kick(k):
-            return (wanted[k][power] or 0) if power in wanted.get(k, {}) else value(groups[k], power)
-
-        without = [i for i in range(len(levels)) if not any(kick(k) for k in levels[i])]
-        bottom = len(levels)
-        while bottom - 1 in without:
-            bottom -= 1
-        to_set(room, power, max(values[bottom], 1) if bottom < len(levels) else 0)
+        to_set(room, power, room_owner_power(levels, lambda k: wanted[k][power] if power in wanted.get(k, {})
+                                             else value(groups[k], power), values))
     return wanted
 
 
-def check_ranking(levels, wanted, groups, channels, fixed):
+def check_ranking(levels, wanted, groups, channels, fixed, music=None):
     """
     Checks a result of compute_ranking and returns a list of errors (empty = all fine): values fall from top to bottom,
-    no level hits a higher or a fixed group, and every channel lets in exactly one level and everything
-    above.
+    no level hits a higher or a fixed group (except the music bot's group), and every channel lets in exactly one
+    level and everything above.
     """
     error = []
 
@@ -491,12 +573,13 @@ def check_ranking(levels, wanted, groups, channels, fixed):
             if join and set(join) != set(range(max(join) + 1)):
                 error.append(f"{channel['name']}: no ladder at {power}")
     for _, _, _, power, needed, _ in TARGET_PERMISSIONS:
+        bot = music if power == MOVE_POWER else None
         for k, i in level_from.items():
             p = w(k, power)
             for z, j in level_from.items():
-                if p > 0 and p >= w(z, needed) and j < i:
+                if z != bot and p > 0 and p >= w(z, needed) and j < i:
                     error.append(f"{groups[k]['name']} hits {groups[z]['name']} ({power}) but is not below it")
             for z in fixed:
-                if p > 0 and p >= w(z, needed):
+                if z != bot and p > 0 and p >= w(z, needed):
                     error.append(f"{groups[k]['name']} hits the fixed group {groups[z]['name']} ({power})")
     return error

@@ -245,6 +245,23 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
                                            "Unknown", "This ", "A real", "A game", "A panel", "With “", "Without a", "No ",
                                            "I don't", "I don’t", "TS server not", "To create", "Two "))
 
+    @classmethod
+    def message_kind(cls, text):
+        """Kind of a message (toast_html): bad if it sounds like an error, info if nothing happened, otherwise ok."""
+        if i18n.starts_like(text, ("Nothing changed", "The bot is still", "The bot is already", "The bot is now reading", "Checked just now",
+                                   "You have the latest", "No permissions of", "Cancelled", "Not all icons", "Version ")):
+            return "info"
+        if cls.failed(text) or i18n.starts_like(text, (
+                "A server group", "A channel group", "An account", "At ", "Could not", "GitHub not", "I can't", "I could not",
+                "Only the", "Port ", "TS server not", "That didn't work", "That took", "The API", "The TS server did not",
+                "The TS server or the bot needs", "The TS server refuses", "The TS server at", "The allowlist could", "The bot can't",
+                "The bot manages", "The check for new versions is off", "The client", "The code", "The current password", "The hierarchy did not",
+                "The groups have changed", "The interval", "The music bot is not", "The new password", "The numbers on your server",
+                "The panel still", "The room name", "The sender name", "The test announcement did not", "The two new", "The rank “",
+                "Too much", "Turning it on", "You're not allowed", "Active now, but")):
+            return "bad"
+        return "ok"
+
     def same_origin(self):
         """
         Forms may only come from this page itself. Protects against a foreign website secretly pressing buttons in the
@@ -792,7 +809,7 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
                 f"<a class='ibtn mobile menu-link' href=#side_drawer aria-label='{tr('Open menu')}'>{li('menu')}</a>"
                 f"<div class=title><span class=crumb>{e(group)}</span><h1>{e(title)}</h1></div>"
                 f"<div class=meta><span>{date}</span>{live}{'' if setup else self.theme_switch()}</div></header>")
-        toast = toast_html(notice) if notice else ""
+        toast = toast_html(notice, self.message_kind(notice)) if notice else ""
         # Menu folded to icons: the browser remembers it in a cookie (script.js), so the page comes folded right away
         folded = SimpleCookie(self.headers.get("Cookie", "")).get("hb_fold")
         folded = bool(folded and folded.value == "1")

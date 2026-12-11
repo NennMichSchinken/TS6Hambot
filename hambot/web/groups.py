@@ -12,16 +12,24 @@ from ..common import event, log, save_settings
 from ..permissions import (
     on_value, OWNER_GROUP, CHANNEL_SWITCH, FILE_LIMITS, guest_missing, is_separator, permission_value, switch_on, PROTECTION_ONLY_BOT,
     SERVER_SWITCH, Unsuitable, ADMIN_ADD_POWER, CHANNEL_LADDERS, ASSIGN_PERMISSIONS, ASSIGN_POWER, TARGET_PERMISSIONS, TOP_FIXED,
-    check_ranking, compute_assign, compute_ranking, compute_targets, grants_admin, insert_level, keep_values, level_numbers,
-    like_neighbour
+    check_ranking, compute_assign, compute_hierarchy, compute_moves, compute_ranking, compute_targets, grants_admin, insert_level,
+    keep_values, level_numbers, like_neighbour, MOVE_NEEDED, MOVE_POWER, MUSIC_NEEDED
 )
 from ..helpers import icon_value
 from ..query import patient, new_groups_id, QueryError
 from ..ts_icons import save_icons
 from .accounts import LOCK
 from .widgets import drawer_link, open_param, picker_entry, sect, switch_entry, tray, page_tabs
-from .layout import avatar, e, GROUPS_ICONS, icon, icon_for, loading_card, li, pill, ts_icon, time_of_day, hidden
+from .layout import avatar, e, GROUPS_ICONS, icon, icon_for, loading_card, li, Notice, pill, ts_icon, time_of_day, hidden
 from ..i18n import all_translations, tr, tr_bot
+
+
+class Clash(ValueError):
+    """
+    The numbers of two groups don't fit together. other: the group whose numbers are in the way, if it does not follow
+    the hierarchy, verb and column: what it is about.
+    """
+    other = verb = column = None
 
 
 ONLINE_TEXT = "<span class='dot good'></span>online"
@@ -408,7 +416,8 @@ class GroupsPages:
                 protected = ("rank" if kind == "Server" and gid in ranks else
                               "bait" if kind == "Server" and gid == self.bot.bait_sgid() else
                               "room" if kind == "Channel" and room else
-                              "separator" if is_separator(g.get("name", "")) else "")
+                              "separator" if is_separator(g.get("name", "")) and not grants_admin(
+                                  {p["permsid"]: p for p in items if p.get("permsid")}) else "")
                 groups.append({"kind": kind, "id": gid, "key": kind[0].lower() + gid, "name": g.get("name", ""),
                                 "default": gid == str(info.get(default)), "protected": protected,
                                 "iconid": g.get("iconid"),
@@ -516,6 +525,90 @@ class GroupsPages:
         power = permission_value(giver, ASSIGN_POWER[0])
         return 0 < power >= permission_value(group, ASSIGN_PERMISSIONS[0])
 
+    def music_group(self):
+        """The server group of the music bot (Bot → Music bot → Group) from the loaded permissions, or None."""
+        sgid = str(self.bot.s["music_bot"].get("group") or "")
+        return next((g for g in (self.bot.permissions or {}).get("groups", []) if sgid and g["id"] == sgid
+                     and g["kind"] == "Server" and not g["protected"] and not g["default"] and not grants_admin(g["permissions"])), None)
+
+    def music_choices(self):
+        """Groups that can be the music bot's: no admins, because many may move whoever is in it. Not Guest."""
+        if not self.bot.permissions:
+            return []
+        server = self.permissions_parts()[1]
+        return [g for st in self.levels_from(server, "i_channel_join_power") for g in st
+                if not g["default"] and not grants_admin(g["permissions"])]
+
+    def music_plan(self, new):
+        """
+        The changes when the music bot's group becomes another one (new: group or None). The new one only needs
+        MUSIC_NEEDED to be moved, all others more, and who moves whom stays the same. The old one follows the hierarchy
+        again. Whoever could move only the old one can move only the new one afterwards. Raises ValueError.
+        """
+        all_items, server, guest, _ = self.permissions_parts()
+        old = self.music_group()
+        levels = self.levels_from(server, "i_channel_join_power")
+        level_from = {g["key"]: i for i, st in enumerate(levels) for g in st}
+        by_level = level_numbers(levels, new["key"] if new else None)
+        special = {g["key"] for g in (old, new) if g}
+        person, free, power_is = {}, set(), {}
+        for g in self.bot.permissions["groups"]:
+            if g["protected"] or g["kind"] != "Server" and not permission_value(g, MOVE_POWER):
+                continue
+            hit = self.affects(g, MOVE_POWER, MOVE_NEEDED, server)
+            others = hit - special
+            if hit and not others:
+                free.add(g["key"])
+            # The old one is moved again by whoever reaches its level, or is above it and reaches the next one below
+            if old and old is not new and others:
+                at, top = level_from[old["key"]], min(level_from[z] for z in others)
+                between = {z for z, i in level_from.items() if at < i < top} - special
+                if top <= at or not between and level_from.get(g["key"], -1) < at:
+                    others = others | {old["key"]}
+            person[g["key"]], power_is[g["key"]] = others, permission_value(g, MOVE_POWER)
+        needed_is = {g["key"]: by_level[g["key"]] if g is old else permission_value(g, MOVE_NEEDED) for g in server if g is not new}
+        try:
+            if new:
+                power, needed = compute_moves(person, free, power_is, needed_is, by_level)
+                needed[new["key"]] = MUSIC_NEEDED
+            else:
+                power, needed, _ = compute_targets(person, power_is, needed_is, by_level)
+                power = {k: p if person[k] else 0 for k, p in power.items()}
+        except Unsuitable:
+            raise ValueError(tr("The numbers on your server do not follow the hierarchy yet. Press “Set numbers by hierarchy” "
+                                "under Groups → Permissions first.")) from None
+        wanted = collections.defaultdict(dict)
+        for k, p in power.items():
+            wanted[k][MOVE_POWER] = p or None
+        for z, n in needed.items():
+            wanted[z][MOVE_NEEDED] = n or None
+        self.ranks_like_guest(wanted, guest)
+        return self.as_changes(wanted, all_items)
+
+    def ranks_like_guest(self, wanted, guest):
+        """The ranks are copies of Guest and have to stay that, otherwise a guest loses permissions at the first rank."""
+        for r in (g for g in self.bot.permissions["groups"] if guest and g["protected"] == "rank"):
+            for _, _, _, power, needed, _ in TARGET_PERMISSIONS:
+                for perm in (power, needed):
+                    wanted[r["key"]][perm] = wanted[guest["key"]].get(perm, permission_value(guest, perm) or None)
+            for perm, w in wanted[guest["key"]].items():
+                if perm not in ASSIGN_PERMISSIONS:
+                    wanted[r["key"]][perm] = w
+
+    @staticmethod
+    def as_changes(wanted, all_items):
+        """wanted (key -> {permission: value or None}) as list of (group, permission, value), only what is different."""
+        changes = []
+        for k, permissions in wanted.items():
+            g = all_items[k]
+            for perm, w in permissions.items():
+                actual = g["permissions"].get(perm)
+                if w is None and actual is not None:
+                    changes.append((g, perm, None))
+                elif w is not None and (actual is None or actual.get("permvalue") != str(w) or actual.get("permnegated") == "1"):
+                    changes.append((g, perm, w))
+        return changes
+
     def giver_levels(self, group, server):
         """
         Levels of the hierarchy (strongest first) that can be picked under “Give the group to people”: without Guest. A
@@ -528,31 +621,70 @@ class GroupsPages:
 
     def plan_givers(self, group, chosen, server, wanted):
         """
-        Who may give the group to people: puts the numbers into wanted. Other groups keep who may give them. Nobody
-        means: only the admins here on the website (PROTECTION_ONLY_BOT).
+        Who may give a channel group to people: puts the numbers into wanted. Other groups keep who may give them.
+        Nobody means: only the admins here on the website (PROTECTION_ONLY_BOT). For server groups see plan_give.
         """
-        admin = self.permissions_parts()[3]
-        own = wanted[group["key"]]
-        pickable = {g["key"] for st in self.giver_levels(group, server) for g in st}
-        chosen = set(chosen) & pickable
+        chosen = set(chosen) & {g["key"] for st in self.giver_levels(group, server) for g in st}
         if not chosen:
-            # Then nobody may change the group's permissions in the TS program either, otherwise an admin could simply
-            # turn off the protection there.
-            for perm in (*ASSIGN_PERMISSIONS, "i_group_needed_modify_power"):
-                own[perm] = PROTECTION_ONLY_BOT
+            self.only_website(group, wanted)
             return
-        if permission_value(group, ASSIGN_PERMISSIONS[0]) >= PROTECTION_ONLY_BOT:
-            own["i_group_needed_modify_power"] = admin   # back to as much as the admins have
-        chosen |= {g["key"] for g in server if permission_value(g, ASSIGN_POWER[0]) >= ADMIN_ADD_POWER}
-        targets = [g for g in self.bot.permissions["groups"] if g is group or not g["protected"]
-                   and permission_value(g, ASSIGN_PERMISSIONS[0]) < PROTECTION_ONLY_BOT]
-        person = {g["key"]: {z["key"] for z in targets if z is not group and self.may_assign_group(g, z)}
-                  | ({group["key"]} if g["key"] in chosen else set()) for g in server}
+        chosen |= {g["key"] for g in server if self.gives_all(g)}
+        person = {g["key"]: (self.gives(g) - {group["key"]}) | ({group["key"]} if g["key"] in chosen else set()) for g in server}
+        self.plan_assign(person, [group], server, wanted)
+
+    @staticmethod
+    def gives_all(g):
+        """Whether the group gives every group that is not only given on the website (like the default Server Admin). Never
+        Guest: everyone has it."""
+        return permission_value(g, ASSIGN_POWER[0]) >= ADMIN_ADD_POWER and not g["default"]
+
+    @staticmethod
+    def is_only_website(g):
+        return permission_value(g, ASSIGN_PERMISSIONS[0]) >= PROTECTION_ONLY_BOT
+
+    @staticmethod
+    def only_website(group, wanted):
+        """Nobody gives the group in the TS program. Nobody may change its permissions there either, otherwise an admin
+        could simply turn off the protection."""
+        for perm in (*ASSIGN_PERMISSIONS, "i_group_needed_modify_power"):
+            wanted[group["key"]][perm] = PROTECTION_ONLY_BOT
+
+    def gives(self, giver):
+        """
+        Keys of the server and channel groups this group may give right now, without those only given on the website and
+        without Guest (everyone has it, so its number never matters).
+        """
+        return {z["key"] for z in self.assignable() if not self.is_only_website(z) and self.may_assign_group(giver, z)}
+
+    def assignable(self):
+        """The groups whose givers the page computes: not those the bot manages and not Guest."""
+        return [z for z in self.bot.permissions["groups"] if not z["protected"] and not (z["default"] and z["kind"] == "Server")]
+
+    def givable(self, giver, server):
+        """
+        Keys of the server groups that can be picked in the column “give”: not Guest (everyone has it), and a group that
+        can change the server (admin) is only given by groups that can do that anyway.
+        """
+        strong = grants_admin(giver["permissions"])
+        return {g["key"] for g in server if not g["default"] and (strong or not grants_admin(g["permissions"]))}
+
+    def plan_assign(self, person, opened, server, wanted):
+        """
+        Numbers for who may give which group (person: key of a server group -> keys of the groups it gives) into wanted.
+        opened: groups picked right now, they may have been only given on the website so far.
+        """
+        all_items, _, _, admin = self.permissions_parts()
+        keys = {g["key"] for g in opened}
+        targets = [g for g in self.assignable() if g["key"] in keys or not self.is_only_website(g)]
+        for g in opened:
+            if self.is_only_website(g):
+                wanted[g["key"]]["i_group_needed_modify_power"] = admin   # back to as much as the admins have
         power_is = {g["key"]: permission_value(g, ASSIGN_POWER[0]) for g in server}
         needed_is = {z["key"]: permission_value(z, ASSIGN_PERMISSIONS[0]) for z in targets}
         # So far only on the website: compute as if only the admins could give it. With its 100 the cheapest way would be
         # to lift the admins to 100, and that opens all other groups that are only given on the website.
-        needed_is[group["key"]] = min(needed_is[group["key"]], admin)
+        for k in keys:
+            needed_is[k] = min(needed_is[k], admin)
         # While the trap is armed every group has assign power 1 and needs at least 2 (see trap.py).
         least = 1 if self.bot.bait_sgid() else 0
         power_is = {k: max(p, least) for k, p in power_is.items()}
@@ -565,13 +697,114 @@ class GroupsPages:
                                 "works with levels, whoever ranks higher may do everything those below may do.",
                                 a=a, b=b)) from None
         for key, n in power.items():
+            if power_is[key] >= ADMIN_ADD_POWER and not all_items[key]["default"]:
+                n = power[key] = max(n, power_is[key])   # an admin never loses what it gives
             if n != power_is[key]:
                 for perm in ASSIGN_POWER:
                     wanted[key][perm] = n or None
         for key, n in needed.items():
-            if n != needed_is[key] or key == group["key"]:
+            # giving and taking away go together: both numbers, also where only one of them was different
+            if n != needed_is[key] or key in keys or any(permission_value(all_items[key], p) != n for p in ASSIGN_PERMISSIONS):
                 for perm in ASSIGN_PERMISSIONS:
                     wanted[key][perm] = n
+        self.check_assign(server, wanted, keys, least)
+
+    def check_assign(self, server, wanted, opened, least):
+        """
+        After computing who may give what: no group without admin rights may newly give or take away a group that is
+        only for admins, only given on the website or managed by the bot. TeamSpeak only compares numbers, so this can
+        happen as a side effect. Raises ValueError, nothing is saved then.
+        """
+        def value(g, perm, after):
+            if after and perm in wanted.get(g["key"], {}):
+                return wanted[g["key"]][perm] or 0
+            return permission_value(g, perm)
+
+        groups = self.bot.permissions["groups"]
+        # the bait is meant to be given by everyone, the bot sets everything else it manages to PROTECTION_ONLY_BOT
+        special = [z for z in groups if z["protected"] != "bait" and (z.get("channel_admin") or grants_admin(z["permissions"])
+                   or z["key"] not in opened and value(z, ASSIGN_PERMISSIONS[0], True) >= PROTECTION_ONLY_BOT)]
+        for g in server:
+            if grants_admin(g["permissions"]) or grants_admin({p: {"permvalue": str(v)} for p, v in wanted.get(g["key"], {}).items() if v}):
+                continue
+            for power, needed in zip(ASSIGN_POWER, ASSIGN_PERMISSIONS):
+                before, after = max(value(g, power, False), least), value(g, power, True)
+                for z in special:
+                    if z is not g and 0 < after >= value(z, needed, True) and not 0 < before >= value(z, needed, False):
+                        raise ValueError(tr("“{name}” would then be able to give “{group}” too, and only admins or the website "
+                                            "may give that group.", name=g["name"], group=z["name"]))
+
+    def plan_give(self, group, chosen, server, wanted):
+        """
+        Which groups this group may give to people (column “give”): puts the numbers into wanted. Whoever already gives
+        groups and reaches as high gives the new ones too, TeamSpeak only compares numbers. Returns the names of these
+        groups. For a group that gives everything (Server Admin) its power stays: what is above the picked row is then
+        only given on the website.
+        """
+        all_items = {g["key"]: g for g in server}
+        levels = self.levels_from(server, "i_channel_join_power")
+        level_from = {g["key"]: i for i, st in enumerate(levels) for g in st}
+        own = level_from[group["key"]]
+        pickable = {k for k in self.givable(group, server) if level_from[k] >= own}
+        chosen = set(chosen) & pickable
+        if self.gives_all(group):
+            for k in pickable - chosen:
+                z = all_items[k]
+                other = next((g for g in server if not self.gives_all(g) and not self.is_only_website(z)
+                              and self.may_assign_group(g, z)), None)
+                if other:
+                    raise ValueError(tr("“{other}” may give “{group}”, so “{name}” always may too.", other=other["name"],
+                                        group=z["name"], name=group["name"]))
+                self.only_website(z, wanted)
+            admin = self.permissions_parts()[3]
+            for k in chosen:
+                if self.is_only_website(all_items[k]):
+                    for perm in (*ASSIGN_PERMISSIONS, "i_group_needed_modify_power"):
+                        wanted[k][perm] = admin
+            return []
+        person = {g["key"]: self.gives(g) for g in server}
+        # also what doesn't follow the hierarchy (higher groups) is gone once a row is picked
+        person[group["key"]] = {k for k in person[group["key"]] if k not in level_from} | chosen
+        goal, too = person[group["key"]], []
+        for g in server:
+            may = person[g["key"]]
+            if g is group or not chosen or not (self.gives_all(g) or may and not may <= goal and not goal <= may
+                                                and level_from[g["key"]] <= min(level_from[k] for k in chosen)):
+                continue
+            if chosen - may and not self.gives_all(g):
+                too.append(g["name"])
+            person[g["key"]] = may | chosen
+        self.plan_assign(person, [all_items[k] for k in chosen], server, wanted)
+        return too
+
+    def plan_give_hierarchy(self, server, wanted):
+        """
+        Who may give which server group by the hierarchy (see set_numbers): every group gives from the highest level
+        down that it could give so far, never a group above. Groups only given on the website stay that.
+        """
+        levels = self.levels_from(server, "i_channel_join_power")
+        level_from = {g["key"]: i for i, st in enumerate(levels) for g in st}
+        locked = {g["key"] for g in server if self.is_only_website(g)}
+        person = {}
+        for g in server:
+            if g["default"]:
+                person[g["key"]] = set()   # Guest gives nobody
+                continue
+            now, can = self.gives(g), self.givable(g, server) - locked
+            hit = [level_from[k] for k in now & can if level_from[k] >= level_from[g["key"]]]
+            person[g["key"]] = ({k for k in now if k not in level_from} |
+                                {k for k in can if hit and level_from[k] >= min(hit)})
+        for g in server:
+            if self.gives_all(g):
+                person[g["key"]] = set().union(self.gives(g), *person.values())
+        new = collections.defaultdict(dict)
+        try:
+            self.plan_assign(person, [], server, new)
+        except ValueError as err:
+            return str(err)   # stays as it is, the question and the message say so
+        for k, perms in new.items():
+            wanted[k].update(perms)
+        return ""
 
     def permissions_plan(self, group, raw):
         """
@@ -612,9 +845,16 @@ class GroupsPages:
             """Whether a choice was changed (every choice sends along what was chosen before)."""
             return name in raw and raw[name] != raw.get(name + "_previous")
 
-        # Who may give the group to people. “Channel Admin” always admins only.
-        if edited("givers") and not group.get("channel_admin"):
+        # Who may give a channel group to people, “Channel Admin” always admins only. Server groups have a column for it.
+        self.gives_too = []
+        if edited("givers") and not is_server and not group.get("channel_admin"):
             self.plan_givers(group, " ".join(raw["givers"]).split(), server, wanted)
+        if edited("target_give") and is_server and not group["default"]:
+            self.gives_too = self.plan_give(group, " ".join(raw["target_give"]).split(), server, wanted)
+        elif edited("target_give") and group["default"]:
+            least = 1 if self.bot.bait_sgid() else None   # the trap needs 1 everywhere
+            for perm in ASSIGN_POWER:
+                wanted[group["key"]][perm] = least
         # How much may be uploaded (server groups only). Only changed fields, empty means unlimited.
         for perm, *_ in FILE_LIMITS if is_server else []:
             new = (raw.get("limit_" + perm) or [""])[0].strip()
@@ -628,27 +868,46 @@ class GroupsPages:
 
         # move, kick, ban: compute the numbers from whom all groups hit
         targets = [z["key"] for z in server]
-        by_level = level_numbers(self.levels_from(server, "i_channel_join_power"))
+        levels_now = self.levels_from(server, "i_channel_join_power")
+        music = self.music_group()
         room_power = None
         rm = self.bot.s["rooms"]
         room = next((g for g in groups if g["protected"] == "room"), None) if "kick" in (rm.get("owner_may") or []) else None
         for key, _, verb, power, needed, extra in TARGET_PERMISSIONS:
             new = edited("target_" + key) and (is_server or key == "kick_channel")
+            # The music bot's group has a number of its own, so it is not part of the ladder for moving
+            bot = music["key"] if music and power == MOVE_POWER else None
+            by_level = level_numbers(levels_now, bot)
+            targets = [z["key"] for z in server if z["key"] != bot]
             who = {g["key"]: self.affects(g, power, needed, server) for g in groups
                    if not g["protected"] and (g["kind"] == "Server" or permission_value(g, power) or g is group and new)}
+            free = {k for k, m in who.items() if bot in m}
+            who = {k: m - {bot} for k, m in who.items()}
             if new:
                 who[group["key"]] = set(" ".join(raw["target_" + key]).split()) & set(targets)
+            if bot and "move_music_previous" in raw and is_server and group is not music:
+                may = raw.get("move_music") or ["-"]
+                if new or may != raw["move_music_previous"]:
+                    (free.add if may == ["1"] else free.discard)(group["key"])
             # The room owner may kick everyone out of their room who may not kick anyone out of channels themselves.
             rule = {z for z in targets if not who.get(z)} if key == "kick_channel" and room else None
             power_is = {k: permission_value(all_items[k], power) for k in who}
             needed_is = {z: permission_value(all_items[z], needed) for z in targets}
             try:
-                levels, need, owner = compute_targets(who, power_is, needed_is, by_level, rule)
+                if bot:
+                    levels, need = compute_moves(who, free, power_is, needed_is, by_level)
+                    owner, needed_is[bot], need[bot] = None, permission_value(music, needed), MUSIC_NEEDED
+                else:
+                    levels, need, owner = compute_targets(who, power_is, needed_is, by_level, rule)
             except Unsuitable as err:
                 a, b, only_a, only_b = (all_items[k]["name"] if k else "" for k in err.args)
-                raise ValueError(tr("“{a}” may {verb} {only_a}, “{b}” may not. But “{b}” may {verb} {only_b}, “{a}” "
+                clash = Clash(tr("“{a}” may {verb} {only_a}, “{b}” may not. But “{b}” may {verb} {only_b}, “{a}” "
                                     "may not. TeamSpeak can't do that: it works with levels, whoever ranks higher "
-                                    "may do everything those below may do.", a=a, only_a=only_a, verb=tr(verb), b=b, only_b=only_b)) from None
+                                    "may do everything those below may do.", a=a, only_a=only_a, verb=tr(verb), b=b, only_b=only_b))
+                other = next((all_items[k] for k in err.args[:2] if k and k != group["key"]), None)
+                if other and other["kind"] == "Server" and self.ladder_column(other, key, server)["row"] is None:
+                    clash.other, clash.verb, clash.column = other, tr(verb), key
+                raise clash from None
             for k, p in levels.items():
                 if p != power_is[k]:
                     wanted[k][power] = p or None
@@ -663,26 +922,8 @@ class GroupsPages:
                 if owner != permission_value(room, power):
                     wanted[room["key"]][power] = owner or None
 
-        # The ranks are copies of Guest and have to stay that, otherwise a guest loses permissions at the first rank.
-        if guest:
-            for r in (g for g in groups if g["protected"] == "rank"):
-                for _, _, _, power, needed, _ in TARGET_PERMISSIONS:
-                    for perm in (power, needed):
-                        w = wanted[guest["key"]].get(perm, permission_value(guest, perm) or None)
-                        wanted[r["key"]][perm] = w
-                for perm, w in wanted[guest["key"]].items():
-                    if perm not in ASSIGN_PERMISSIONS:
-                        wanted[r["key"]][perm] = w
-
-        changes = []
-        for k, permissions in wanted.items():
-            g = all_items[k]
-            for perm, w in permissions.items():
-                actual = g["permissions"].get(perm)
-                if w is None and actual is not None:
-                    changes.append((g, perm, None))
-                elif w is not None and (actual is None or actual.get("permvalue") != str(w) or actual.get("permnegated") == "1"):
-                    changes.append((g, perm, w))
+        self.ranks_like_guest(wanted, guest)
+        changes = self.as_changes(wanted, all_items)
         return changes, room_power
 
     def change_groups(self, raw):
@@ -713,6 +954,8 @@ class GroupsPages:
         # otherwise a copy would only get part of the changes.
         if op == "ranking":
             return self.save_ranking(raw), "/groups?view=hierarchy"
+        if op == "set_numbers":
+            return self.set_numbers(field("mark", 20)), back
         if self.bot.permissions_job and op not in ("save", "guest_permissions"):
             return tr("The bot is still transferring permissions. Please wait until it is done."), back
         all_items, server, guest, admin = self.permissions_parts()
@@ -737,6 +980,14 @@ class GroupsPages:
             if op == "save":
                 try:
                     changes, room_power = self.permissions_plan(group, raw)
+                except Clash as err:
+                    if err.other is None:
+                        return tr("Not saved: {error}", error=err), back
+                    name = err.other["name"]
+                    return Notice(tr("Not saved"), tr("“{verb}” does not fit yet: {name} has numbers that don't follow your hierarchy.",
+                                                       verb=err.verb, name=name), kind="bad",
+                                  link=(tr("Show {name}", name=name),
+                                        f"/groups?view=permissions&g={err.other['key']}#show-{err.column}")), back
                 except ValueError as err:
                     return tr("Not saved: {error}", error=err), back
                 if room_power is not None:
@@ -749,12 +1000,15 @@ class GroupsPages:
                 if not changes:
                     return ("" if proceed else tr("Nothing changed.")), back
                 self.bot.queue_permissions(changes, group["name"])
-                self.remember_only_website(group)
+                self.remember_only_website(*{g["key"]: g for g in [group] + [g for g, _, _ in changes]}.values())
                 n = len(changes)
                 text = (tr("Permissions of “{name}” saved (1 change). The bot transfers it to the TS server in the "
                            "background, you can keep going.", name=group["name"]) if n == 1 else
                         tr("Permissions of “{name}” saved ({n} changes). The bot transfers them to the TS server in "
                            "the background, you can keep going.", name=group["name"], n=n))
+                if self.gives_too:
+                    text += " " + tr("These groups may give the same ones now, TeamSpeak only compares numbers: {names}.",
+                                     names=", ".join(self.gives_too))
             elif op == "guest_permissions":
                 if guest is None:
                     return tr("I can't find the Guest group. Please reload the permissions."), back
@@ -785,6 +1039,9 @@ class GroupsPages:
                     self.remember_group(new)
                     self.remember_only_website(copy)
                     self.note_group(new, group["id"], name)
+                    if group is self.music_group():   # only the music bot's group itself is that easy to move
+                        numbers = level_numbers(self.levels_from(self.permissions_parts()[1], "i_channel_join_power"), group["key"])
+                        self.bot.queue_permissions([(copy, MOVE_NEEDED, numbers[copy["key"]])], name)
                 back = f"/groups?view=permissions&g={copy['key']}"
             elif op == "rename":
                 self.bot.q.cmd(f"{kind}grouprename", {field_name: group["id"], "name": name})
@@ -795,7 +1052,11 @@ class GroupsPages:
                 if group["default"] or group.get("channel_admin") or group["name"] == self.bot.s["bot_group"]:
                     return tr("The TS server or the bot needs this group, it can't be deleted."), back
                 self.bot.q.cmd(f"{kind}groupdel", {field_name: group["id"], "force": 1})
+                was_music = group is self.music_group()
                 self.bot.permissions["groups"].remove(group)
+                if was_music:
+                    self.bot.s["music_bot"]["group"] = ""
+                    save_settings(self.bot.s)
                 if group["kind"] == "Server":
                     self.note_group(group["id"])
                 self.bot.groups_time = 0
@@ -1167,9 +1428,9 @@ class GroupsPages:
                            for key, title, note, where, r in switch_list if where == card)
 
         if is_server:
-            title = tr("Move, kick and ban")
-            note = tr("Who {name} can do this to. Click the strongest group, everyone below is always included. Groups "
-                      "above {name} are never affected.", name=name)
+            title = tr("Move, kick, ban and give groups")
+            note = tr("What {name} may do with other groups. Click the strongest one, everyone below is always included. "
+                      "Groups above {name} are out of reach.", name=name)
         else:
             title = tr("Kick from the channel")
             note = tr("Who {name} can do this to. Click the strongest group, everyone below is always included.", name=name)
@@ -1185,9 +1446,11 @@ class GroupsPages:
                                                        "all."), files))
         else:
             cards += sect("pen", tr("In the channel"), tr("Only in the channel where someone has this group."), switches("channel"))
-        cards += sect("person", tr("Give the group to people"),
-                      tr("Who may give someone {name} or take it away. Stronger groups are always included.", name=name),
-                      self.givers_entry(g, server))
+            cards += sect("person", tr("Give the group to people"),
+                          tr("Who may give someone {name} or take it away. Stronger groups are always included.", name=name),
+                          self.givers_entry(g, server))
+        if "class=fix>" in cards:
+            outside += self.hierarchy_dialog(g)
 
         warning = ""
         if is_server and guest:
@@ -1238,65 +1501,264 @@ class GroupsPages:
                       f"{tr('+{n} more', n=len(names) - 2)}</span><span class=s>+{len(names) - 1}</span></button></span>")
         return f"<div class=lv-g>{shown}</div>"
 
+    def ladder_column(self, g, key, server):
+        """
+        One column of the ladder: whom a group may move, kick, ban or which groups it may give, read from the real
+        numbers. rows: per level from the own one down the groups that can be picked, hits: keys of those it hits now,
+        row: the picked row (-1 nobody, None if the numbers don't follow the hierarchy), missed and above: why not.
+        """
+        levels = self.levels_from(server, "i_channel_join_power")
+        own = next((i for i, st in enumerate(levels) if g in st), 0)
+        if key == "give":
+            title, verb, power, needed = tr("give"), tr("give"), ASSIGN_POWER[0], ASSIGN_PERMISSIONS[0]
+            # Guest only has “Nobody”: everyone has it, so whatever it gives, everyone gives
+            can = set() if g["default"] else self.givable(g, server)
+            locked = {z["key"] for z in server if self.is_only_website(z)}
+            hits = {z["key"] for z in server if not z["default"] and self.may_assign_group(g, z)} - locked
+        else:
+            title, verb, power, needed = next((tr(t), tr(v), p, n) for k, t, v, p, n, _ in TARGET_PERMISSIONS if k == key)
+            bot = self.music_group() if key == "move" else None
+            can, locked = {z["key"] for z in server if z is not bot}, set()
+            hits = self.affects(g, power, needed, server) & can
+        rows = [[z for z in st if z["key"] in can] for st in levels[own:]]
+        top = next((i for i, st in enumerate(rows) if any(z["key"] in hits for z in st)), None)
+        missed = [z for st in (rows[top:] if top is not None else []) for z in st if z["key"] not in hits | locked]
+        inside = {z["key"] for st in rows for z in st}
+        above = [z for z in server if z["key"] in hits - inside]
+        return {"key": key, "title": title, "verb": verb, "power": permission_value(g, power), "rows": rows, "hits": hits,
+                "row": None if missed or above else -1 if top is None else top, "missed": missed, "above": above,
+                "locked": locked, "needs": {z["key"]: permission_value(z, needed) for z in server}}
+
+    def ladder_numbers(self, g, column, levels, server):
+        """Power per row of a column: what the group gets when that row is picked."""
+        key, rows = column["key"], column["rows"]
+        if key != "give":
+            # The real numbers if they follow the hierarchy, otherwise those the bot sets.
+            real = [[column["needs"][z["key"]] for z in st] for st in rows if st]
+            if any(min(a) <= max(b) for a, b in zip(real, real[1:])):
+                music = self.music_group() if key == "move" else None
+                numbers = level_numbers(levels, music["key"] if music else None)
+            else:
+                numbers = column["needs"]
+            least = MUSIC_NEEDED + 1 if key == "move" and self.music_group() else 1
+            return [max([least] + [numbers[z["key"]] for z in st]) for st in rows]
+        result = []
+        for i, st in enumerate(rows):
+            wanted = collections.defaultdict(dict)
+            number = column["power"]
+            if st and i != column["row"] and not self.gives_all(g):
+                try:
+                    self.plan_give(g, [z["key"] for low in rows[i:] for z in low], server, wanted)
+                    number = wanted[g["key"]].get(ASSIGN_POWER[0], number) or 0
+                except ValueError:
+                    pass   # saving says why
+            result.append(number)
+        return result
+
     def reach(self, g, levels, level, server):
         """
-        The ladder: the levels of the hierarchy from the own one down, a column each for move, kick and ban. The picked
-        row and everything below it counts. Every radio button sends the keys of all groups it includes, “-” means
-        nobody; …_previous says what was picked before (permissions_plan only changes what was edited). If the real
-        numbers fit no row, none is picked and data-odd has the real power and whom it hits. So the page shows no
-        “Nobody” that isn't true, and every row, “Nobody” too, is a change.
+        The ladder: the levels of the hierarchy from the own one down, a column each for move, kick, ban and give. The
+        picked row and everything below it counts. Every radio button sends the keys of all groups it includes, “-”
+        means nobody; …_previous says what was picked before (permissions_plan only changes what was edited). If the
+        real numbers fit no row, none is picked: the cells show the real numbers then (data-odd), and above the ladder
+        is what is in the way, with a button that sets all numbers.
         """
         rows = levels[level:] if level is not None else levels
-        by_level = level_numbers(levels)
-        used = [t for t in TARGET_PERMISSIONS if g["kind"] == "Server" or t[0] == "kick_channel"]
+        is_server = g["kind"] == "Server"
+        keys = [t[0] for t in TARGET_PERMISSIONS if is_server or t[0] == "kick_channel"] + (["give"] if is_server else [])
+        columns = [self.ladder_column(g, key, server) for key in keys]
+        music = self.music_group() if is_server else None
+        odd = [c for c in columns if c["row"] is None]
+        head = ""
+        for c in columns:
+            c["need"] = self.ladder_numbers(g, c, levels, server)
+            power = c["power"] if c["row"] is None or c["key"] == "give" else c["need"][c["row"]] if c["row"] >= 0 else 0
+            if c["key"] == "move" and c["row"] == -1 and music and g is not music and c["power"]:
+                power = MUSIC_NEEDED   # may move only the music bot
+            names = [[z["name"] for z in st] for st in c["rows"]]
+            extra = (f" data-odd='{c['power']}' data-hits='{e(json.dumps([z['name'] for z in server if z['key'] in c['hits']]))}'"
+                     if c["row"] is None else "")
+            head += (f"<th scope=col data-col=target_{c['key']} data-say='{e(c['verb'])}' data-need='{e(json.dumps(c['need']))}' "
+                     f"data-names='{e(json.dumps(names))}'{extra}>{c['title']}<small><span class=pw-w>{tr('power')}</span> "
+                     f"<b data-own=target_{c['key']}>{power}</b></small></th>")
 
-        def needs(perm):
-            values = [[permission_value(z, perm) for z in st] for st in rows]
-            return values if all(min(a) > max(b) for a, b in zip(values, values[1:])) else None
-
-        # The real numbers, if they follow the hierarchy and are the same for all columns, otherwise those the bot sets.
-        real = [needs(needed) for _, _, _, _, needed, _ in used]
-        need = [max(1, *st) for st in (real[0] if real[0] and all(r == real[0] for r in real)
-                                       else [[by_level[z["key"]] for z in st] for st in rows])]
-        head, columns, odd = "", [], []
-        for key, title, verb, power, needed, _ in used:
-            now = self.affects(g, power, needed, server)
-            row = next((i for i in range(len(rows)) if all(z["key"] in now for st in rows[i:] for z in st)), -1)
-            extra, own_power = "", need[row] if row >= 0 else 0
-            if now != {z["key"] for st in (rows[row:] if row >= 0 else []) for z in st}:
-                odd.append(tr(verb))
-                row, own_power = None, permission_value(g, power)
-                hits = {"power": own_power, "names": [z["name"] for st in levels for z in st if z["key"] in now],
-                        "rows": [i for i, st in enumerate(rows) if all(z["key"] in now for z in st)]}
-                extra = f" data-odd='{e(json.dumps(hits))}'"
-            columns.append((key, tr(title), tr(verb), row))
-            head += (f"<th scope=col data-col=target_{key} data-say='{e(tr(verb))}'{extra}>{tr(title)}<small>{tr('power')} "
-                     f"<b data-own=target_{key}>{own_power}</b></small></th>")
-
-        def cell(key, title, row, i, value, text):
-            inside = row is not None and 0 <= row <= i
-            return (f"<td><label class='cell{' none' if i < 0 else ''}{' in' if inside else ''}{' pick' if i == row else ''}' "
-                    f"data-c=target_{key} data-i={i}><input type=radio name=target_{key} value='{value}'"
-                    f"{' checked' if i == row else ''} aria-label='{e(text)}'><span class=mk>{li('tick') if i >= 0 else ''}</span></label></td>")
+        def cell(c, i, names):
+            at, name = c["row"], f"target_{c['key']}"
+            group = c["rows"][i] if i >= 0 else []
+            label = f"{c['title']}: {names}"
+            if i >= 0 and not group:
+                title = (tr("Has its own switch: {title}", title=tr("Move the music bot")) if c["key"] == "move" else
+                         tr("Guest comes by itself, admin groups are only given by admins."))
+                return f"<td><span class=dash title='{title}'>–</span></td>"
+            value = " ".join(z["key"] for st in c["rows"][i:] for z in st) if i >= 0 else "-"
+            web = i >= 0 and all(z["key"] in c["locked"] for z in group)
+            css = " none" if i < 0 else ""
+            number = ""
+            if at is None and i >= 0:
+                off = any(z in c["missed"] for z in group)
+                css += " real" + (" off" if off else " yes" if all(z["key"] in c["hits"] for z in group) else "")
+                number = f"<span class=num>{max(c['needs'][z['key']] for z in group)}</span>"
+            elif at is not None and 0 <= at <= i and not web:
+                css += " in"
+            css += " pick" if i == at else ""
+            extra = f" title='{tr('Only given on the website. Pick it to change that.')}'" if web else ""
+            return (f"<td><label class='cell{css}{' web' if web else ''}' data-c={name} data-i={i}{extra}><input type=radio name={name} value='{value}'"
+                    f"{' checked' if i == at else ''} aria-label='{e(label)}'><span class=mk>{li('tick') if i >= 0 else ''}</span>"
+                    f"{number}</label></td>")
 
         body = ""
+        first = next((c for c in columns if c["key"] != "move" or not music), columns[0])
         for i, st in enumerate(rows):
-            value = " ".join(z["key"] for low in rows[i:] for z in low)
             names = ", ".join(z["name"] for z in st)
-            note = (tr("same level, needs {n}", n=need[i]) if level is not None and i == 0 else tr("needs {n}", n=need[i]))
+            same = level is not None and i == 0
+            note = (tr("same level") if same else "") if odd else (tr("same level, needs {n}", n=first["need"][i]) if same
+                                                                   else tr("needs {n}", n=first["need"][i]))
             body += (f"<tr><th scope=row><div class=lv>{self.level_line(st, g)}<small>{note}</small></div></th>"
-                     + "".join(cell(key, title, row, i, value, f"{title}: {names}") for key, title, _, row in columns) + "</tr>")
+                     + "".join(cell(c, i, names) for c in columns) + "</tr>")
         body += (f"<tr><th scope=row><div class=lv><span class=dim>{tr('Nobody')}</span></div></th>"
-                 + "".join(cell(key, title, row, -1, "-", f"{title}: {tr('Nobody')}") for key, title, _, row in columns) + "</tr>")
-        before = "".join(hidden(**{f"target_{key}_previous": "odd" if row is None else "-" if row < 0 else
-                                   " ".join(z["key"] for st in rows[row:] for z in st)}) for key, _, _, row in columns)
-        data = json.dumps([[z["name"] for z in st] for st in rows])
-        hint = (f"<p class='warn-box reach-hint'>{tr('In TeamSpeak this does not follow the hierarchy yet: {what}. Pick a row to set it cleanly, without a change it stays as it is.', what=e(', '.join(odd)))}</p>"
-                if odd else "")
+                 + "".join(cell(c, -1, tr("Nobody")) for c in columns) + "</tr>")
+        before = "".join(hidden(**{f"target_{c['key']}_previous": "odd" if c["row"] is None else "-" if c["row"] < 0 else
+                                   " ".join(z["key"] for st in c["rows"][c["row"]:] for z in st)}) for c in columns)
         own = " data-own" if level is not None else ""
-        return (f"<table class=reach{own} data-rows='{e(data)}' data-need='{e(json.dumps(need))}'><thead><tr><th scope=col><span class=actor>"
-                f"{tr('{name} may', name=e(g['name']))}</span></th>{head}</tr></thead><tbody>{body}</tbody></table>{before}{hint}"
-                f"<p class=why>{li('info')}<span data-why aria-live=polite></span></p>")
+        return (f"{self.hierarchy_fix(g, odd, server)}<table class='reach{' five' if len(columns) > 4 else ''}'{own}><thead><tr><th scope=col>"
+                f"<span class=actor>{tr('{name} may', name=e(g['name']))}</span></th>{head}</tr></thead><tbody>{body}</tbody></table>"
+                f"{before}<p class=why>{li('info')}<span data-why aria-live=polite></span></p>"
+                + (self.music_switch(g, columns[0], music) if music and g is not music else ""))
+
+    def music_switch(self, g, column, music):
+        """
+        Whether the group may move the music bot (its group needs almost no power, see MUSIC_NEEDED). Whoever can move
+        others always can, then the switch is on and fixed.
+        """
+        others = column["row"] is None or column["row"] >= 0
+        free = not others and music["key"] in self.affects(g, MOVE_POWER, MOVE_NEEDED, [music])
+        title = tr("Move the music bot")
+        return (f"<label class='entry free{' fixed' if others else ''}' id=music-bot><span class=txt><b>{title}</b><small>"
+                f"{tr('Always on when the group can move others.')}</small></span><span class=ctrl><span class=toggle_switch>"
+                f"<input type=checkbox role=switch name=move_music value=1 data-wish={int(free)}{' checked' if others or free else ''}"
+                f"{' disabled' if others else ''} aria-label='{title}'><span class=track></span></span></span></label>"
+                f"{hidden(move_music_previous='1' if free else '-')}")
+
+    def hierarchy_fix(self, g, odd, server):
+        """
+        Yellow note above the ladder if the numbers in TeamSpeak don't follow the hierarchy: what is in the way, each with
+        a button that shows the place, and a button that sets all numbers (dialog, see hierarchy_dialog).
+        """
+        reasons = []
+        for c in odd:
+            by = {}
+            for z in c["missed"]:
+                by.setdefault(c["needs"][z["key"]], []).append(z["name"])
+            if by:
+                parts = ", ".join(tr("{names} needs {n}", names=", ".join(names), n=n) if len(names) == 1 else
+                                  tr("{names} need {n}", names=", ".join(names), n=n) for n, names in by.items())
+                rows = [i for i, st in enumerate(c["rows"]) if any(z in c["missed"] for z in st)]
+                reasons.append((c, tr("{what}. {name} only has {power}.", what=parts, name=g["name"], power=c["power"]), rows))
+            if c["above"]:
+                names, n = ", ".join(z["name"] for z in c["above"]), max(c["needs"][z["key"]] for z in c["above"])
+                reasons.append((c, tr("{names} ranks higher, but needs only {n}.", names=names, n=n) if len(c["above"]) == 1 else
+                                tr("{names} rank higher, but need only {n} or less.", names=names, n=n), []))
+        if not reasons:
+            return ""
+        lines = "".join(
+            f"<li><button type=button class=jump data-jump=target_{c['key']} data-rows='{json.dumps(rows)}'><span class=t><b>{c['verb']}:</b> "
+            f"{e(text)}</span><span class=go>{tr('Show')}{li('right')}</span></button></li>" for c, text, rows in reasons)
+        title = (tr("1 number does not follow your hierarchy") if len(reasons) == 1 else
+                 tr("{n} spots do not follow your hierarchy", n=len(reasons)))
+        return (f"<div class=fix><div class=fix-head>{li('warn')}<div><b>{title}</b><p>"
+                f"{tr('The numbers on the TeamSpeak server say something else than the order of your groups.')}</p></div></div>"
+                f"<ul>{lines}</ul><div class=fix-foot><span>{tr('Sets every group at once. You see first what changes.')}</span>"
+                f"<button type=button class='btn small primary' data-dialog=set-numbers>{tr('Set numbers by hierarchy')}</button></div></div>")
+
+    def hierarchy_changes(self):
+        """
+        The changes that make all numbers for moving, kicking, banning and giving follow the hierarchy as it is now. The
+        order and the channels stay as they are.
+        """
+        all_items, server, guest, _ = self.permissions_parts()
+        levels = self.levels_from(server, "i_channel_join_power")
+        music = self.music_group()
+        bot = music["key"] if music else None
+        room = (next((g["key"] for g in self.bot.permissions["groups"] if g["protected"] == "room"), None)
+                if "kick" in (self.bot.s["rooms"].get("owner_may") or []) else None)
+        wanted = collections.defaultdict(dict, compute_hierarchy([[g["key"] for g in st] for st in levels], all_items,
+                                                                 level_numbers(levels), level_numbers(levels, bot), bot, room))
+        self.give_left = self.plan_give_hierarchy(server, wanted)
+        self.ranks_like_guest(wanted, guest)
+        return self.as_changes(wanted, all_items)
+
+    def hierarchy_rows(self, changes):
+        """What the changes mean: [(group, [(verb, names won, names lost)])], only groups with a difference."""
+        server = self.permissions_parts()[1]
+        music = self.music_group()
+        new = {}
+        for target, perm, value in changes:
+            new.setdefault(target["key"], {})[perm] = value or 0
+
+        def value(x, perm, after):
+            own = new.get(x["key"], {})
+            return own[perm] if after and perm in own else permission_value(x, perm)
+
+        columns = [(tr(v), p, n) for _, _, v, p, n, _ in TARGET_PERMISSIONS] + [(tr("give"), ASSIGN_POWER[0], ASSIGN_PERMISSIONS[0])]
+        rows = []
+        for g in self.bot.permissions["groups"]:
+            parts = []
+            for verb, power, needed in columns if not g["protected"] else []:
+                if power == ASSIGN_POWER[0] and g["kind"] != "Server":
+                    continue
+                names = {}
+                for after in (False, True):
+                    names[after] = [z["name"] for z in server if 0 < value(g, power, after) >= value(z, needed, after)
+                                    and not (power == MOVE_POWER and z is music) and not (power == ASSIGN_POWER[0] and z["default"])]
+                won, lost = ([n for n in names[a] if n not in names[not a]] for a in (True, False))
+                if won or lost:
+                    parts.append((verb, won, lost))
+            if parts:
+                rows.append((g, parts))
+        order = {g["key"]: i for i, g in enumerate(x for st in self.levels_from(server, "i_channel_join_power") for x in st)}
+        return sorted(rows, key=lambda r: order.get(r[0]["key"], len(order)))
+
+    def hierarchy_dialog(self, g):
+        """The question before all numbers are set: what every group gets or loses. The mark says what was shown."""
+        changes = self.hierarchy_changes()
+        rows = self.hierarchy_rows(changes)
+
+        def line(css, sign, text):
+            return f"<span class={css}><i>{sign}</i><span>{text}</span></span>"
+
+        lines = "".join(f"<li><b>{e(x['name'])}</b><div>" + "".join(
+            (line("won", "+", tr("may {verb}: {names}", verb=e(verb), names=e(", ".join(won)))) if won else "")
+            + (line("lost", "−", tr("may no longer {verb}: {names}", verb=e(verb), names=e(", ".join(lost)))) if lost else "")
+            for verb, won, lost in parts) + "</div></li>" for x, parts in rows)
+        text = (tr("Your order stays as it is, only the numbers behind it change. Afterwards:") if rows else
+                tr("Your order stays as it is, only the numbers behind it change. No group gets or loses anything."))
+        if self.give_left:
+            text += (f"</p><p class='warn-box u-m-box'>" + tr("Who may give which group stays as it is: {error}", error=e(self.give_left)))
+        return (f"<dialog class='confirm opens' id=set-numbers aria-labelledby=set-numbers-t><form method=post action=/groups>"
+                f"{hidden(op='set_numbers', g=g['key'], mark=self.changes_mark(changes))}<div class=b-content><h2 id=set-numbers-t>"
+                f"{tr('Set all numbers by the hierarchy?')}</h2><p>{text}</p>{f'<ul class=open-list>{lines}</ul>' if rows else ''}"
+                f"<p>{tr('Who gets into which channel stays the same.')}</p></div><div class=b-footer><button type=button class='btn quiet' "
+                f"data-dialog-close autofocus>{tr('Cancel')}</button><button class='btn primary'>{tr('Set numbers')}</button></div></form></dialog>")
+
+    @staticmethod
+    def changes_mark(changes):
+        """Short mark of the changes the question showed, so nothing else is set than what was confirmed."""
+        return hashlib.sha256(json.dumps(sorted([g["key"], p, v] for g, p, v in changes), default=str).encode()).hexdigest()[:16]
+
+    def set_numbers(self, mark):
+        """Sets all numbers by the hierarchy (button in the yellow note)."""
+        changes = self.hierarchy_changes()
+        left = self.give_left
+        if not changes:
+            return (tr("Nothing changed. Who may give which group can't follow the hierarchy: {error}", error=left) if left
+                    else tr("Nothing changed."))
+        if mark != self.changes_mark(changes):
+            return tr("Not saved: the permissions have changed in the meantime. Please look at it again.")
+        self.queue_ranking(changes, tr("Numbers by the hierarchy"))
+        if left:
+            return tr("Numbers set for moving, kicking and banning, the bot transfers {n} changes in the background. Who may give "
+                      "which group stays as it is: {error}", n=len(changes), error=left)
+        return tr("Numbers set. All groups follow your hierarchy now, the bot transfers {n} changes in the background.", n=len(changes))
 
     @staticmethod
     def limit_entry(g, perm, title, note):
@@ -1400,10 +1862,12 @@ class GroupsPages:
         # the room owner only gets kick power if they may kick (Bot → Features → Own rooms)
         room = (next((g["key"] for g in self.bot.permissions["groups"] if g["protected"] == "room"), None)
                 if "kick" in (self.bot.s["rooms"].get("owner_may") or []) else None)
-        groups = dict(all_items, **{new: like_neighbour(all_items[new], all_items[like])}) if new else all_items
-        values = keep_values(levels, groups, new) if new else None
-        wanted = compute_ranking(levels, groups, channels, fixed, room=room, new=new, values=values)
-        error = check_ranking(levels, wanted, groups, channels, fixed)
+        music = self.music_group()
+        music = music["key"] if music else None
+        groups = dict(all_items, **{new: like_neighbour(all_items[new], all_items[like], music)}) if new else all_items
+        values = keep_values(levels, groups, new, music) if new else None
+        wanted = compute_ranking(levels, groups, channels, fixed, room=room, new=new, values=values, music=music)
+        error = check_ranking(levels, wanted, groups, channels, fixed, music)
         if error:
             log(tr_bot("Hierarchy not saved: {error}", error="; ".join(error[:5])))
             raise ValueError(tr("Not saved: the calculation doesn't add up (details in the console). Please report this."))

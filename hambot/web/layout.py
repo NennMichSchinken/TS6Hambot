@@ -287,6 +287,10 @@ DIVIDERS = {
     "server": "<rect x='4' y='4' width='16' height='7' rx='1.5'/><rect x='4' y='13' width='16' height='7' rx='1.5'/>"
               "<path d='M8 7.5h.01M8 16.5h.01'/>",
     "code": "<path d='m9 7-5 5 5 5M15 7l5 5-5 5'/>",
+    # the four kinds of messages (toast_html): each has a shape of its own, so it is never only the color
+    "ok": "<circle cx='12' cy='12' r='8.5'/><path d='m8.5 12.3 2.4 2.4 4.8-5'/>",
+    "bad": "<path d='M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7z'/><path d='M12 8v4.5M12 15.8v.01'/>",
+    "warn": "<path d='M12 4 3.5 19h17z'/><path d='M12 10v4M12 16.5v.01'/>",
     "pen": "<path d='M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z'/>",
 }
 SPRITE = ("<svg width=0 height=0 class='u-abs' aria-hidden=true><defs>"
@@ -387,13 +391,39 @@ def e(text):
     return html.escape(str(text), quote=True)
 
 
-def toast_html(text):
-    """A message bottom right. The ring around × runs down until it goes; pointer or focus on it stops the time (style.css,
-    script.js sets the time by the length of the text)."""
+class Notice(str):
+    """
+    A message for after saving with more than a text: a title, kind (ok, bad, warn, info) and a button that leads on
+    (link: text and address). It is still a normal text, for everything that only wants to read it.
+    """
+    title = kind = ""
+    text = ""
+    link = None
+
+    def __new__(cls, title, text="", kind="", link=None):
+        notice = super().__new__(cls, f"{title}: {text}" if text else title)
+        notice.title, notice.text, notice.kind, notice.link = title, text, kind, link
+        return notice
+
+
+def toast_html(notice, kind="ok"):
+    """
+    A message bottom right: icon and color by kind (ok, bad, warn, info), the first sentence bold, the rest below. The bar
+    at the bottom runs down until it goes (style.css, script.js sets the time by the length of the text); pointer or focus
+    on it stops the time. Errors (bad) stay until × is pressed.
+    """
     from ..i18n import tr
-    return (f"<div class=toast role=status><p>{e(text)}</p><button type=button class=toast-x aria-label='{e(tr('Close'))}'>"
-            f"<svg class=ring viewBox='0 0 28 28' aria-hidden=true><circle cx=14 cy=14 r=12.5 pathLength=100></circle></svg>"
-            f"{li('x')}</button></div>")
+    kind = getattr(notice, "kind", "") or kind
+    if isinstance(notice, Notice):
+        title, text, link = notice.title, notice.text, notice.link
+    else:
+        parts = re.match(r"(.+?)([.!?:…])\s+(\S.*)$", notice.strip(), re.S)
+        title, text, link = (parts[1] + (parts[2] if parts[2] in "!?…" else ""), parts[3], None) if parts else (notice, "", None)
+    button = f"<a class='btn small' href='{e(link[1])}'>{e(link[0])}</a>" if link else ""
+    time_left = "" if kind == "bad" else "<span class=time aria-hidden=true><i></i></span>"
+    return (f"<div class='toast {kind}' role={'alert' if kind == 'bad' else 'status'}>{li(kind)}<div class=toast-b><b>{e(title)}</b>"
+            f"{f'<p>{e(text)}</p>' if text else ''}{button}</div><button type=button class=toast-x aria-label='{e(tr('Close'))}'>"
+            f"{li('x')}</button>{time_left}</div>")
 
 
 def duration(ms):

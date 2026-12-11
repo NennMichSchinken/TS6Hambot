@@ -185,7 +185,7 @@ def current():
     return getattr(_local, "code", "") or _global["code"]
 
 
-DETAIL_MAX = 90   # {error} and {reason} on the website: a message stays within about 3 lines (console keeps them whole)
+DETAIL_MAX = 400   # {error} and {reason} on the website: long enough for a whole explanation (console keeps them whole)
 
 
 def short_detail(value, limit=DETAIL_MAX):

@@ -3,7 +3,9 @@
 (function(){
 var TEXT='Demo: nothing is saved here.';
 function note(){var old=document.querySelector('.demo-toast');if(old)old.remove();
-var t=document.createElement('div');t.className='toast demo-toast';t.setAttribute('role','status');t.textContent=TEXT;
+var t=document.createElement('div');t.className='toast info demo-toast';t.setAttribute('role','status');
+t.innerHTML='<svg class="i" aria-hidden="true"><use href="#i-info"/></svg><div class="toast-b"><b></b></div><span></span><span class="time" aria-hidden="true"><i></i></span>';
+t.querySelector('b').textContent=TEXT;
 document.body.appendChild(t)}
 window.addEventListener('submit',function(ev){ev.preventDefault();ev.stopImmediatePropagation();note()},true);
 HTMLFormElement.prototype.submit=function(){note()};

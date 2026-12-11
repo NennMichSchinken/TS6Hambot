@@ -307,7 +307,8 @@ class AdminPages:
                         f"<button type=button class=btn data-copy>{tr('Copy')}</button></div><p class=hint>{v[3]}</p></div>"
                         for k, v in guide.items())
         dots = "".join(f"<li>{e(p)}</li>" for p in st["dots"]) or f"<li>{tr('See the release notes on GitHub.')}</li>"
-        content = ("<div class=entries>"
+        content = ((f"<p class='warn-box u-m-box'><b>{tr('Important')}:</b> {e(st['important'])}</p>" if st["important"] else "")
+                  + "<div class=entries>"
                   + nested(tr("What's new"), "", f"<ul class=new-list>{dots}</ul>")
                   + nested(tr("How to update"), tr("The bot detected how it is installed. If that's wrong, "
                                                         "choose below."),
@@ -320,13 +321,19 @@ class AdminPages:
                          close_link="/connection")
 
     def update_band(self):
-        """At the top of the dashboard, admin only: a new version is out (until “Later” for exactly this version)."""
+        """
+        At the top of the dashboard, admin only: a new version is out (until “Later” for exactly this version). An
+        important one is yellow, says why and comes back after a day.
+        """
         u = self.bot.s["update"]
         new = update.STATE["new"]
-        if not self.is_admin() or not u.get("check", True) or not new or u.get("later") == new:
+        if not self.is_admin() or not u.get("check", True) or not new or update.band_hidden(u):
             return ""
-        return (f"<div class=updband role=status>{li('info')}<b>{tr('Version {version} is available.', version=e(new))}</b>"
-                f"<span class=muted>{tr('You have {version}. Updating takes about a minute.', version=e(VERSION))}</span>"
+        why = update.STATE["important"]
+        title = tr("Important update: version {version}", version=e(new)) if why else tr("Version {version} is available.", version=e(new))
+        text = f"{e(why)} " if why else ""
+        return (f"<div class='updband{' important' if why else ''}' role=status>{li('warn' if why else 'info')}<b>{title}</b>"
+                f"<span class=muted>{text}{tr('You have {version}. Updating takes about a minute.', version=e(VERSION))}</span>"
                 f"<a class=btn href='/connection?open=sl-update' data-drawer=sl-update>{tr('What’s new')}</a>"
                 f"<form method=post action=/settings>{hidden(part='update_later')}<button class='btn quiet'>"
                 f"{tr('Later')}</button></form></div>")

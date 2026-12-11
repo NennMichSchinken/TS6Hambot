@@ -1,6 +1,7 @@
 """Groups and Channels pages: ladder, who may give a group, new groups with a place, numbers stay as they are."""
 
 import copy
+import json
 import os
 import re
 import sys
@@ -56,7 +57,7 @@ class Page(Website):
         self.sent = []
         self.bot = mock.Mock()
         self.groups_icon = lambda sgid, name: "member"
-        self.bot.s = {"security": {"only_website": []}, "rooms": {"owner_may": [], "kick_power": 0}, "bot_group": "Bot", "game_servers": [],
+        self.bot.s = {"security": {"only_website": []}, "rooms": {"owner_may": [], "kick_power": 0}, "music_bot": {"group": ""}, "bot_group": "Bot", "game_servers": [],
                       "known_groups": [g["id"] for g in self.groups if g["kind"] == "Server"]}
         self.bot.permissions = {"time": 0, "groups": self.groups}
         self.bot.channel_permissions = {"time": 0, "channels": self.channels, "spacer": []}
@@ -100,7 +101,7 @@ def fields(html):
     for tag in re.findall(r"<input[^>]*>", form):
         name = re.search(r"name='?([\w-]+)", tag)
         value = re.search(r"value='([^']*)'|value=([^\s>]+)", tag)
-        if not name or re.search(r"type='?(checkbox|radio)", tag) and " checked" not in tag:
+        if not name or " disabled" in tag or re.search(r"type='?(checkbox|radio)", tag) and " checked" not in tag:
             continue
         raw.setdefault(name.group(1), []).append((value.group(1) or value.group(2) or "") if value else "on" if "checkbox" in tag else "")
     for select in re.findall(r"<select.*?</select>", form, re.S):
@@ -168,9 +169,12 @@ class Ladder(Base):
     def test_hint_when_the_numbers_do_not_follow_the_hierarchy(self):
         self.page.get("Moderator")["permissions"]["i_client_move_power"]["permvalue"] = "100"
         html = self.page.role(self.page.get("Moderator"), *self.page.permissions_parts())
-        self.assertIn("reach-hint", html)
+        self.assertIn("class=fix", html)
+        self.assertIn("Admin ranks higher, but needs only 75.", html)
+        self.assertIn("id=set-numbers", html)
         self.save("Moderator")   # without a change nothing happens
         self.assertEqual(self.page.sent, [])
+        self.assertNotIn("class=fix", self.page.role(self.page.get("Member"), *self.page.permissions_parts()))
 
     def test_rights_that_fit_no_row_are_shown_and_can_be_taken_away(self):
         kick = ("i_client_kick_from_server_power", "i_client_needed_kick_from_server_power")
@@ -215,77 +219,108 @@ class Ladder(Base):
             self.assertNotRegex(html, r"data-[\w-]+='[^']*onerror[^']*\"")
 
 
-class Givers(Base):
-    def test_stronger_groups_come_along_and_nobody_gets_admin_power(self):
-        self.assertEqual(self.page.givers("DJ"), {"Admin"})
-        self.save("DJ", givers="s2 s3")
-        self.assertEqual(self.page.givers("DJ"), {"Admin", "Moderator"})
-        self.assertEqual(self.page.givers("Member"), {"Admin"})   # the others stay
-        self.assertLess(permission_value(self.page.get("Moderator"), ASSIGN_POWER[0]), 75)
-        self.assertEqual(permission_value(self.page.get("Admin"), ASSIGN_POWER[0]), 75)
-        self.save("Clan", givers="s2 s3 s4")
-        self.assertEqual(self.page.givers("Clan"), {"Admin", "Moderator", "Member"})
-        self.assertEqual(self.page.givers("DJ"), {"Admin", "Moderator"})
-        self.assertEqual(self.page.givers("Guest"), {"Admin"})
+class Give(Base):
+    """Column “give” of the ladder: which groups a group may give to people in the TeamSpeak program."""
 
-    def test_all_groups_at_once_never_reach_admin_power(self):
-        for name in ("Member", "DJ", "Clan", "Moderator", "Guest"):
-            self.save(name, givers="s2 s3")
-        self.assertLess(permission_value(self.page.get("Moderator"), ASSIGN_POWER[0]), 75)
-
-    def test_group_without_protection_is_not_opened_for_the_new_giver(self):
-        for perm in ASSIGN_PERMISSIONS:   # needs no power at all
-            del self.page.get("Member")["permissions"][perm]
-        self.assertEqual(self.page.givers("Member"), {"Admin"})
-        self.save("DJ", givers="s2 s3")
-        self.assertEqual(self.page.givers("Member"), {"Admin"})
-
-    def test_admin_group_can_not_be_handed_to_weaker_groups(self):
-        html = self.page.role(self.page.get("Admin"), *self.page.permissions_parts())
-        self.assertNotIn("s3", re.search(r"<select[^>]*name=givers.*?</select>", html, re.S).group(0))
-        self.save("Admin", givers="s2 s3 s4")
-        self.assertEqual(self.page.givers("Admin"), {"Admin"})
-
-    def test_nobody_means_only_the_website(self):
-        self.save("DJ", givers="-")
-        self.assertEqual(self.page.givers("DJ"), set())
-        self.assertEqual(self.page.bot.s["security"]["only_website"], ["5"])
-        self.assertEqual(permission_value(self.page.get("DJ"), "i_group_needed_modify_power"), 100)
-        self.save("DJ", givers="s2")
-        self.assertEqual(self.page.givers("DJ"), {"Admin"})
-        self.assertEqual(self.page.bot.s["security"]["only_website"], [])
-        self.assertEqual(permission_value(self.page.get("DJ"), "i_group_needed_modify_power"), 75)
-
+    def give(self, name):
+        """The server groups this group may give."""
+        return {g["name"] for g in self.page.groups if g["kind"] == "Server" and not g["protected"] and not g["default"]
+                and self.page.may_assign_group(self.page.get(name), g)}
 
     def protect(self, *names):
-        """Like after “Nobody”: only the website may give these groups."""
         for name in names:
-            self.save(name, givers="-")
-            self.assertEqual(self.page.givers(name), set())
+            for perm in (*ASSIGN_PERMISSIONS, "i_group_needed_modify_power"):
+                self.page.get(name)["permissions"][perm] = {"permsid": perm, "permvalue": "100"}
 
-    def test_opening_one_protected_group_keeps_the_others_protected(self):
+    def test_row_gives_that_group_and_everyone_below(self):
+        self.assertEqual(self.form("Moderator")["target_give"], ["-"])
+        self.save("Moderator", target_give="s5 s6")
+        self.assertEqual(self.give("Moderator"), {"DJ", "Clan"})
+        self.assertEqual(self.give("Admin"), {"Admin", "Moderator", "Member", "DJ", "Clan"})
+        self.assertEqual(self.give("Member"), set())
+        self.assertLess(permission_value(self.page.get("Moderator"), ASSIGN_POWER[0]), 75)
+        self.assertEqual(permission_value(self.page.get("Admin"), ASSIGN_POWER[0]), 75)
+        self.assertEqual(self.form("Moderator")["target_give"], ["s5 s6"])
+        self.save("Moderator", target_give="s3 s4 s5 s6")
+        self.assertEqual(self.give("Moderator"), {"Moderator", "Member", "DJ", "Clan"})
+        self.save("Moderator", target_give="-")
+        self.assertEqual(self.give("Moderator"), set())
+
+    def test_stronger_group_may_give_less_than_a_weaker_one(self):
+        """What did not work before 1.3.1: a group gives DJ but not Member, and Member gives both."""
+        self.save("Member", target_give="s4 s5 s6")
+        text = self.save("Moderator", target_give="s5 s6")
+        self.assertNotIn("Not saved", text)
+        self.assertEqual(self.give("Moderator"), {"DJ", "Clan"})
+        self.assertEqual(self.give("Member"), {"Member", "DJ", "Clan"})
+
+    def test_only_groups_from_the_own_level_down(self):
+        self.save("DJ", target_give="s2 s3 s4 s5 s8 s999 k1")
+        self.assertEqual(self.give("DJ"), {"DJ"})
+        self.assertEqual(permission_value(self.page.get("Guest"), ASSIGN_PERMISSIONS[0]), 75)
+
+    def test_all_groups_at_once_never_reach_admin_power(self):
+        for name, keys in (("Member", "s4 s5 s6"), ("DJ", "s5 s6"), ("Clan", "s5 s6"), ("Moderator", "s3 s4 s5 s6")):
+            self.save(name, target_give=keys)
+        self.assertEqual(self.give("Clan"), {"DJ", "Clan"})
+        self.assertLess(permission_value(self.page.get("Moderator"), ASSIGN_POWER[0]), 75)
+
+    def test_admin_group_can_not_be_given_by_weaker_groups(self):
+        self.page.get("Clan")["permissions"]["i_permission_modify_power"] = {"permsid": "i_permission_modify_power", "permvalue": "75"}
+        html = self.page.role(self.page.get("Member"), *self.page.permissions_parts())
+        self.assertNotIn("s6", " ".join(re.findall(r"name=target_give value='([^']*)'", html)))
+        self.save("Member", target_give="s5 s6")
+        self.assertEqual(self.give("Member"), {"DJ"})
+
+    def test_guest_can_not_be_given(self):
+        self.save("Moderator", target_give="s8")
+        self.assertEqual(self.give("Moderator"), set())
+        self.assertEqual(permission_value(self.page.get("Guest"), ASSIGN_PERMISSIONS[0]), 75)
+        html = self.page.role(self.page.get("Guest"), *self.page.permissions_parts())
+        self.assertEqual(re.findall(r"name=target_give value='([^']*)'", html), ["-"])
+
+    def test_above_the_row_of_the_admins_only_the_website_gives(self):
+        self.save("Admin", target_give="s4 s5 s6")
+        self.assertEqual(self.give("Admin"), {"Member", "DJ", "Clan"})
+        self.assertEqual(self.page.bot.s["security"]["only_website"], ["2", "3"])
+        self.assertEqual(permission_value(self.page.get("Moderator"), "i_group_needed_modify_power"), 100)
+        self.assertEqual(permission_value(self.page.get("Admin"), ASSIGN_POWER[0]), 75)
+        self.assertEqual(self.form("Admin")["target_give"], ["s4 s5 s6"])
+        self.save("Admin", target_give="s2 s3 s4 s5 s6")
+        self.assertEqual(self.give("Admin"), {"Admin", "Moderator", "Member", "DJ", "Clan"})
+        self.assertEqual(self.page.bot.s["security"]["only_website"], [])
+        self.assertEqual(permission_value(self.page.get("Moderator"), "i_group_needed_modify_power"), 75)
+
+    def test_admins_always_give_what_others_give(self):
+        self.save("Moderator", target_give="s4 s5 s6")
+        before = copy.deepcopy(self.page.groups)
+        self.assertIn("“Moderator” may give “Member”", self.save("Admin", target_give="s5 s6"))
+        self.assertEqual(self.page.groups, before)
+
+    def test_protected_group_stays_protected_until_its_row_is_picked(self):
         for name in ("Operator", "Room owner"):   # like on a real server: everything needs 75
             for perm in ASSIGN_PERMISSIONS:
                 self.page.get(name)["permissions"][perm] = {"permsid": perm, "permvalue": "75"}
-        self.protect("Admin", "DJ", "Clan")
-        self.save("DJ", givers="s2")
-        self.assertEqual(self.page.givers("DJ"), {"Admin"})
-        self.assertEqual(self.page.givers("Admin"), set())
-        self.assertEqual(self.page.givers("Clan"), set())
+        self.protect("Admin", "Member", "DJ", "Clan")
+        html = self.page.role(self.page.get("Admin"), *self.page.permissions_parts())
+        self.assertNotIn("class=fix", html)   # on purpose, nothing is wrong with it
+        self.assertIn(" web'", html)
+        self.save("Moderator", target_give="s5 s6")
+        self.assertEqual(self.give("Moderator"), {"DJ", "Clan"})
+        self.assertEqual(self.give("Admin"), {"Moderator", "DJ", "Clan"})
+        self.assertEqual(permission_value(self.page.get("DJ"), "i_group_needed_modify_power"), 75)
+        self.assertEqual(permission_value(self.page.get("Member"), "i_group_needed_modify_power"), 100)
         self.assertEqual(permission_value(self.page.get("Admin"), ASSIGN_POWER[0]), 75)
-        self.assertEqual(self.page.bot.s["security"]["only_website"], ["2", "6"])
-        self.save("Clan", givers="s2 s3")
-        self.assertEqual(self.page.givers("Clan"), {"Admin", "Moderator"})
-        self.assertEqual(self.page.givers("Admin"), set())
 
     def test_trap_keeps_its_power_and_opens_no_group(self):
         self.page.bot.bait_sgid.return_value = "99"
         self.protect("DJ")   # the page still has the numbers from before the trap
         self.page.get("Operator")["permissions"].pop(ASSIGN_PERMISSIONS[0], None)
-        for chosen in ("s2", "s2 s3", "s2 s3 s4", "s2"):
-            self.save("DJ", givers=chosen)
-            self.assertGreaterEqual(permission_value(self.page.get("DJ"), ASSIGN_PERMISSIONS[0]), 2, chosen)
-            self.assertNotIn("Guest", self.page.givers("DJ"))
+        for chosen in ("s5 s6", "s4 s5 s6", "-", "s3 s4 s5 s6"):
+            self.save("Moderator", target_give=chosen)
+            for name in ("Moderator", "Member", "DJ"):
+                self.assertGreaterEqual(permission_value(self.page.get(name), ASSIGN_PERMISSIONS[0]), 2, (chosen, name))
+            self.assertEqual(self.give("Guest"), set())
         self.assertNotIn((ASSIGN_POWER[0], None), [(perm, value) for _, perm, value in self.page.sent])
 
     def test_admins_with_100_do_not_lower_the_protection_of_new_groups(self):
@@ -296,16 +331,283 @@ class Givers(Base):
                     g["permissions"][perm] = {"permsid": perm, "permvalue": "1"}   # the trap
         self.assertEqual(self.page.permissions_parts()[3], 75)
 
-    def test_groups_the_list_can_not_show_are_named(self):
-        html = self.page.role(self.page.get("Member"), *self.page.permissions_parts())
-        self.assertNotIn("may give it too", html)
+    def test_groups_above_are_named(self):
         for perm in ASSIGN_POWER:
             self.page.get("Clan")["permissions"][perm] = {"permsid": perm, "permvalue": "74"}
         for perm in ASSIGN_PERMISSIONS:
             self.page.get("Member")["permissions"][perm] = {"permsid": perm, "permvalue": "50"}
-        self.assertEqual(self.page.givers("Member"), {"Admin", "Clan"})
-        html = self.page.role(self.page.get("Member"), *self.page.permissions_parts())
-        self.assertRegex(html, "may give it too[^<]*: Clan\\.")
+        self.assertEqual(self.give("Clan"), {"Member"})
+        html = self.page.role(self.page.get("Clan"), *self.page.permissions_parts())
+        self.assertIn("Member ranks higher, but needs only 50.", html)
+        self.save("Clan", target_give="-")
+        self.assertEqual(self.give("Clan"), set())
+
+
+class GiveNeverReachesAdmins(Give):
+    """Found in the release check of 1.3.1: side effects of the column give must never reach groups for admins."""
+
+    def put(self, name, **perms):
+        for perm, value in perms.items():
+            self.page.get(name)["permissions"][perm] = {"permsid": perm, "permvalue": str(value)}
+
+    def takers(self, name):
+        return {g["name"] for g in self.page.groups if g["kind"] == "Server"
+                and 0 < permission_value(g, ASSIGN_POWER[1]) >= permission_value(self.page.get(name), ASSIGN_PERMISSIONS[1])}
+
+    def test_a_group_that_can_change_the_server_stays_out_of_reach(self):
+        self.put("Member", b_virtualserver_modify_name=1)   # Member can change the server now
+        self.assertNotIn("Not saved", self.save("Moderator", target_give="s3 s5 s6"))
+        self.save("Member", target_give="s4 s5 s6")
+        self.assertNotIn("Moderator", self.page.givers("Member"))
+        self.assertNotIn("Moderator", self.takers("Member"))
+
+    def test_taking_away_follows_giving(self):
+        self.put("Admin", i_group_needed_member_remove_power=0)
+        self.save("Moderator", target_give="s5 s6")
+        self.assertEqual(self.takers("Admin") & {"Moderator", "Member", "DJ", "Clan"}, set())
+        self.assertEqual(self.takers("DJ"), self.page.givers("DJ"))
+
+    def test_guest_can_be_set_to_give_nobody(self):
+        self.put("Guest", i_group_member_add_power=50, i_group_member_remove_power=50)
+        self.put("DJ", i_group_needed_member_add_power=10)
+        self.assertIn("Guest", self.page.givers("DJ"))
+        self.assertNotIn("Nothing changed", self.save("Guest", target_give="-"))
+        self.assertNotIn("Guest", self.page.givers("DJ"))
+
+    def test_music_group_is_never_an_admin_group(self):
+        self.page.bot.s["music_bot"]["group"] = "2"   # e.g. an ID from another server
+        self.assertIsNone(self.page.music_group())
+        self.save("Moderator", limit_i_ft_max_file_size_mb="5")
+        self.assertGreater(permission_value(self.page.get("Admin"), "i_client_needed_move_power"), 1)
+
+    def test_set_numbers_says_when_giving_stays(self):
+        self.put("Member", b_virtualserver_modify_name=1, i_group_needed_member_add_power=20, i_group_needed_member_remove_power=20)
+        self.put("Moderator", i_group_member_add_power=20, i_group_member_remove_power=20,
+                 i_client_needed_move_power=5)   # Moderator gives Member, which can change the server
+        changes = self.page.hierarchy_changes()
+        self.assertIn(("give", [], ["Member"]), dict((g["name"], p) for g, p in self.page.hierarchy_rows(changes))["Moderator"])
+        self.assertIn("All groups follow", self.page.set_numbers(self.page.changes_mark(changes)))
+        self.assertNotIn("Moderator", self.page.givers("Member"))
+        self.put("DJ", i_client_needed_move_power=25)
+        with mock.patch.object(self.page, "plan_assign", side_effect=ValueError("TeamSpeak can't do that")):
+            changes = self.page.hierarchy_changes()
+            self.assertIn("Who may give which group stays as it is", self.page.hierarchy_dialog(self.page.get("DJ")))
+            text = self.page.set_numbers(self.page.changes_mark(changes))
+        self.assertNotIn("All groups follow", text)
+        self.assertIn("Who may give which group stays as it is: TeamSpeak can't do that", text)
+
+
+class ChannelGroupGivers(Base):
+    """Channel groups keep their card: who may give the group to people."""
+
+    def setUp(self):
+        super().setUp()
+        for perm in ASSIGN_PERMISSIONS:
+            self.page.get("Operator")["permissions"][perm] = {"permsid": perm, "permvalue": "75"}
+
+    def test_stronger_groups_come_along(self):
+        self.assertEqual(self.page.givers("Operator"), {"Admin"})
+        self.save("Operator", givers="s2 s3 s4")
+        self.assertEqual(self.page.givers("Operator"), {"Admin", "Moderator", "Member"})
+        self.assertEqual(self.page.givers("DJ"), {"Admin"})
+        self.save("Operator", givers="-")
+        self.assertEqual(self.page.givers("Operator"), set())
+
+    def test_server_groups_below_do_not_stand_in_the_way(self):
+        """Moderator gives the channel group, Member gives DJ: TeamSpeak then lets Moderator give DJ too."""
+        self.save("Operator", givers="s2 s3")
+        text = self.save("Member", target_give="s5 s6")
+        self.assertIn("Moderator", text)
+        self.assertEqual(self.page.givers("DJ"), {"Admin", "Moderator", "Member"})
+        self.assertEqual(self.page.givers("Operator"), {"Admin", "Moderator"})
+
+    def test_server_group_form_no_longer_takes_givers(self):
+        self.save("DJ", givers="s2 s3")
+        self.assertEqual(self.page.sent, [])
+
+
+class MusicBot(Base):
+    """The music bot's group needs power 1 to be moved, everyone else at least 2: some may move only the music bot."""
+
+    def pick(self, sgid="6"):
+        group = next((g for g in self.page.groups if g["id"] == sgid and g["kind"] == "Server"), None)
+        self.page.queue(self.page.music_plan(group), "")
+        self.page.bot.s["music_bot"]["group"] = sgid if group else ""
+        self.page.sent.clear()
+
+    def state(self):
+        return {g["name"]: self.page.who(g["name"]) for g in self.page.groups if g["kind"] == "Server" and not g["protected"]}
+
+    def needed(self, name):
+        return permission_value(self.page.get(name), "i_client_needed_move_power")
+
+    def test_picking_the_group_keeps_who_moves_whom(self):
+        before = self.state()
+        self.pick()
+        self.assertEqual((self.needed("Clan"), self.needed("Guest"), self.needed("Newcomer")), (1, 2, 2))
+        self.assertEqual(self.state(), before)
+
+    def test_switch_moves_only_the_music_bot(self):
+        self.pick()
+        self.assertNotIn("move_music", self.form("DJ"))
+        self.save("DJ", move_music="1")
+        self.assertEqual(self.page.who("DJ"), {"Clan"})
+        self.assertEqual(self.page.who("Member"), set())
+        self.assertEqual(self.form("DJ")["move_music"], ["1"])
+        raw = self.form("DJ")
+        del raw["move_music"]
+        self.page.change_groups(raw)
+        self.assertEqual(self.page.who("DJ"), set())
+
+    def test_group_that_moves_guests_still_moves_only_what_it_should(self):
+        self.pick()
+        self.save("Member", target_move="s8")
+        self.assertEqual(self.page.who("Member"), {"Clan", "Guest"})
+        self.save("DJ", move_music="1")
+        self.assertEqual((self.page.who("DJ"), self.page.who("Member")), ({"Clan"}, {"Clan", "Guest"}))
+        self.save("Member", target_move="-")
+        self.assertEqual(self.page.who("Member"), set())
+
+    def test_saving_other_things_keeps_the_switch(self):
+        self.pick()
+        self.save("DJ", move_music="1")
+        self.page.sent.clear()
+        for name in ("DJ", "Member", "Moderator", "Admin", "Guest", "Clan", "Operator"):
+            self.assertIn("Nothing changed", self.save(name), name)
+        self.save("Moderator", target_move="s8")
+        self.save("DJ", target_kick_channel="s8")
+        self.assertEqual(self.page.who("DJ"), {"Clan"})
+
+    def test_page_shows_no_switch_without_a_group_and_none_at_the_group_itself(self):
+        def html(name):
+            return self.page.role(self.page.get(name), *self.page.permissions_parts())
+        self.assertNotIn("move_music", html("DJ"))
+        self.pick()
+        self.assertIn("move_music", html("DJ"))
+        self.assertNotIn("move_music", html("Clan"))
+        self.assertNotIn("move_music", html("Operator"))
+        self.assertIn(" disabled", re.search(r"<input[^>]*name=move_music[^>]*>", html("Moderator")).group(0))
+
+    def test_own_level_of_the_music_bot_can_not_be_picked_for_moving(self):
+        self.page.get("DJ")["permissions"]["i_channel_join_power"]["permvalue"] = "11"
+        self.pick()
+        html = self.page.role(self.page.get("Moderator"), *self.page.permissions_parts())
+        self.assertNotIn("class=fix", html)
+        self.assertEqual(re.findall(r"name=target_move value='([^']*)'", html), ["s3 s4 s5 s8", "s4 s5 s8", "s5 s8", "s8", "-"])
+        self.assertIn("class=dash", html)
+
+    def test_hierarchy_keeps_the_switch(self):
+        self.pick()
+        self.save("DJ", move_music="1")
+        before = self.state()
+        order = [["s3"], ["s4"], ["s6"], ["s5"], ["s8"]]
+        text, _ = self.page.change_groups({"op": ["ranking"], "levels": [json.dumps(order)]})
+        self.assertIn("Hierarchy saved", text)
+        self.assertEqual(self.page.who("DJ"), {"Clan"})
+        self.assertEqual(self.page.who("Moderator"), before["Moderator"])
+        self.assertEqual((self.needed("Clan"), self.needed("Guest")), (1, 2))
+        self.assertIn("Nothing changed", self.page.change_groups({"op": ["ranking"], "levels": [json.dumps(order)]})[0])
+
+    def test_new_group_next_to_it_is_not_as_easy_to_move(self):
+        self.pick()
+        self.save("DJ", move_music="1")
+        for spot in ("with:s6", "above:s6", "above:s8"):
+            page_before = copy.deepcopy(self.page.groups)
+            self.page.change_groups({"op": ["new_group"], "name": ["VIP"], "source": ["s8"], "spot": [spot]})
+            self.assertGreater(self.needed("VIP"), 1, spot)
+            self.assertEqual(self.page.who("DJ"), {"Clan"}, spot)
+            self.page.groups[:] = page_before
+
+    def test_new_group_changes_only_its_own_numbers(self):
+        self.page.change_groups({"op": ["ranking"], "levels": [json.dumps([["s3"], ["s4"], ["s5", "s6"], ["s8"]])]})
+        self.pick()
+        self.page.change_groups({"op": ["new_group"], "name": ["VIP"], "source": ["s8"], "spot": ["above:s5"]})
+        self.assertEqual({name for name, perm, _ in self.page.sent if "move" in perm}, {"VIP"})
+
+    def test_copy_is_not_as_easy_to_move(self):
+        self.pick()
+        self.page.change_groups({"op": ["copy"], "source": ["s6"], "g": ["s6"], "name": ["Clan 2"]})
+        self.assertGreater(self.needed("Clan 2"), 1)
+
+    def test_deleted_group_is_no_longer_the_music_bots(self):
+        self.pick()
+        self.page.change_groups({"op": ["delete"], "g": ["s6"]})
+        self.assertEqual(self.page.bot.s["music_bot"]["group"], "")
+
+    def test_other_group_and_none(self):
+        before = self.state()
+        self.pick()
+        self.save("DJ", move_music="1")
+        self.pick("4")
+        self.assertEqual((self.needed("Member"), self.page.who("DJ")), (1, {"Member"}))
+        self.assertEqual(self.page.who("Moderator"), before["Moderator"])
+        self.pick("")
+        self.assertEqual(self.state(), before)
+
+    def test_admin_groups_and_guest_can_not_be_picked(self):
+        self.assertEqual({g["name"] for g in self.page.music_choices()}, {"Moderator", "Member", "DJ", "Clan"})
+
+
+class SetNumbers(Base):
+    """“Set numbers by hierarchy”: all numbers for moving, kicking, banning and giving at once."""
+
+    def tangle(self):
+        def put(name, perm, value):
+            self.page.get(name)["permissions"][perm] = {"permsid": perm, "permvalue": str(value)}
+        put("Guest", "i_client_needed_move_power", 50)
+        put("Newcomer", "i_client_needed_move_power", 50)
+        put("Member", "i_client_move_power", 30)      # moves Moderator too, but not Guest
+        put("Moderator", "i_client_move_power", 60)
+        put("DJ", "i_client_needed_kick_from_channel_power", 70)
+
+    def press(self, name="Moderator"):
+        html = self.page.role(self.page.get(name), *self.page.permissions_parts())
+        mark = re.search(r"name=op value='set_numbers'>.*?name=mark value='(\w+)'", html).group(1)
+        return self.page.change_groups({"op": ["set_numbers"], "g": ["s3"], "mark": [mark]})
+
+    def test_afterwards_everything_follows_the_hierarchy(self):
+        self.tangle()
+        join = {c["name"]: self.page.may_join(c["name"]) for c in self.page.channels}
+        text, back = self.press()
+        self.assertIn("Numbers set", text)
+        self.assertEqual(back, "/groups?view=permissions&g=s3")
+        for g in [g for g in self.page.groups if not g["protected"]]:
+            self.assertNotIn("class=fix", self.page.role(g, *self.page.permissions_parts()), g["name"])
+        self.assertEqual(self.page.who("Member"), {"DJ", "Clan", "Guest"})
+        self.assertEqual(self.page.who("Moderator"), {"Moderator", "Member", "DJ", "Clan", "Guest"})   # it could before
+        self.assertEqual({c["name"]: self.page.may_join(c["name"]) for c in self.page.channels}, join)
+        self.assertEqual(permission_value(self.page.get("Newcomer"), "i_client_needed_move_power"),
+                         permission_value(self.page.get("Guest"), "i_client_needed_move_power"))
+
+    def test_works_without_the_channel_permissions(self):
+        self.tangle()
+        self.page.bot.channel_permissions = None
+        self.assertIn("Numbers set", self.press()[0])
+
+    def test_sets_only_what_was_shown(self):
+        self.tangle()
+        before = copy.deepcopy(self.page.groups)
+        text, _ = self.page.change_groups({"op": ["set_numbers"], "g": ["s3"], "mark": ["0123456789abcdef"]})
+        self.assertIn("Not saved", text)
+        self.assertEqual(self.page.groups, before)
+
+    def test_keeps_the_music_bot_and_the_website_protection(self):
+        self.page.queue(self.page.music_plan(self.page.get("Clan")), "")
+        self.page.bot.s["music_bot"]["group"] = "6"
+        self.save("DJ", move_music="1")
+        for perm in (*ASSIGN_PERMISSIONS, "i_group_needed_modify_power"):
+            self.page.get("Member")["permissions"][perm] = {"permsid": perm, "permvalue": "100"}
+        self.tangle()
+        self.press()
+        self.assertEqual(self.page.who("DJ"), {"Clan"})
+        self.assertEqual(self.page.givers("Member"), set())
+
+    def test_error_leads_to_the_group_in_the_way(self):
+        self.tangle()
+        notice = self.save("DJ", target_move="s5 s6 s8")
+        self.assertEqual((notice.kind, notice.title), ("bad", "Not saved"))
+        self.assertIn("Member", notice.text)
+        self.assertEqual(notice.link, ("Show Member", "/groups?view=permissions&g=s4#show-move"))
 
 
 class NewGroup(Base):
@@ -377,7 +679,9 @@ class NewGroup(Base):
         self.assertEqual(join["Staff"] - {"VIP"}, before[1]["Staff"])
 
     def test_copy_of_a_protected_group_is_protected_too(self):
-        self.page.change_groups(dict(self.form("Member"), givers=["-"]))
+        for perm in ASSIGN_PERMISSIONS:
+            self.page.get("Member")["permissions"][perm] = {"permsid": perm, "permvalue": "100"}
+        self.page.bot.s["security"]["only_website"] = ["4"]
         self.create(source="s4", spot="with:s4")
         self.assertEqual(sorted(self.page.bot.s["security"]["only_website"]), ["4", "50"])
         self.page.bot.q.cmd.side_effect = lambda command, *_: [{"sgid": "51"}]

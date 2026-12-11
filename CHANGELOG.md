@@ -3,6 +3,31 @@
 What changed in each version, newest first. The dashboard shows these entries too: click the version number at the
 bottom of the menu.
 
+## 1.3.1 (Beta) · 2026-12-12
+
+### New
+- The ladder under Groups → Permissions has a fifth column: which groups a group may give to people. It works like on
+  Discord: click the strongest group, everyone below is included, groups above are out of reach. The card “Give the
+  group to people” is gone for server groups, channel groups keep it.
+- Allow single groups to move only the music bot. Pick its group under Bot → Music bot → Settings, then every group has
+  the switch “Move the music bot” below the ladder. Whoever can move others always can.
+- “Set numbers by hierarchy”: if the numbers in TeamSpeak don't follow your hierarchy, the page shows what is in the way
+  and where. One button sets all of them, and you see first what each group gets or loses. If who may give which group
+  can't follow the hierarchy, it says so and leaves that as it is.
+
+### Improved
+- New messages: they slide in from the right, with an icon and a color for done, error, warning and info. A bar shows how
+  long they stay. Errors stay until you close them and are no longer cut off.
+- If a change doesn't fit because of another group, the message has a button that leads to that group.
+- Important updates stand out in the dashboard and say what they are about. If you press “Later”, the notice comes back
+  the next day.
+- “What's new” shows what changed, not the thanks at the top of the release.
+
+### Fixed
+- A group could not give a lower group if a group in between had other numbers (“may each give groups the other may
+  not”). Now the bot sorts that out by itself and says which other groups may give them too. A group without admin
+  rights never gets to give a group for admins or one that is only given on the website that way.
+
 ## 1.3.0 (Beta) · 2026-12-11
 
 ### Thanks

@@ -352,6 +352,7 @@ class Bot(Bait):
         """Another address can be another server: its groups and channels have other IDs, so read them again."""
         self.permissions = self.channel_permissions = None
         self.s["known_groups"] = None
+        self.s["music_bot"]["group"] = ""   # an ID of the old server
 
     def pause(self, seconds):
         self.alarm.wait(seconds)

@@ -304,6 +304,17 @@ class FeaturesPages:
                 f"<h2>{title}</h2><span class=dim>{by}</span></div><p class=panda-text>{text}</p>"
                 f"{steps}<p class='footnote dim'>{foot}</p></section>")
 
+    def music_group_entry(self):
+        """The server group of the music bot, so single groups can be allowed to move it (Groups → Permissions)."""
+        title = tr("Group")
+        if not self.bot.permissions:
+            return entry(title, tr("To pick one, load the permissions on the Groups page once."),
+                         f"<a class=btn href='/groups?view=permissions'>{tr('Groups')}</a>")
+        group = self.music_group()
+        return entry(title, tr("Only the music bot should be in it."),
+                     dd("group", [("", tr("None"))] + [(g["id"], g["name"]) for g in self.music_choices()],
+                        group["id"] if group else "", title))
+
     def music_drawer(self, d, opened):
         m = self.bot.s["music_bot"]
         channels = d["channels"]
@@ -314,6 +325,7 @@ class FeaturesPages:
         content = ("<div class=entries>"
                   + nested(tr("Name of the music bot"), tr("Part of the name is enough."),
                           f"<input type=text name=name maxlength=100 value='{e(m.get('name') or '')}'>")
+                  + self.music_group_entry()
                   + entry(tr("Home"), tr("The bot brings it back here."), dd("home_channel", options, current, tr("Home")))
                   + entry(tr("Back when alone"), tr("Minutes without listeners. 0 means never."),
                           stepper("alone_minutes", minutes(m.get("alone_minutes")), tr("Minutes alone")))

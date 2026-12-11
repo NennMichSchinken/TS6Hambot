@@ -3,6 +3,32 @@
 Was sich in jeder Version geändert hat, das Neueste oben. Das Dashboard zeigt diese Einträge auch: Klick unten im Menü
 auf die Versionsnummer.
 
+## 1.3.1 (Beta) · 2026-12-12
+
+### Neu
+- Die Leiter unter Gruppen → Rechte hat eine fünfte Spalte: welche Gruppen eine Gruppe an Leute vergeben darf. Das geht
+  wie bei Discord: Klick die stärkste Gruppe an, alle darunter sind dabei, an Gruppen darüber kommt sie nie heran. Die
+  Karte „Gruppe an Leute vergeben“ fällt bei Servergruppen weg, bei Channel-Gruppen bleibt sie.
+- Einzelne Gruppen dürfen nur den Musikbot verschieben. Such seine Gruppe unter Bot → Musikbot → Einstellungen aus, dann
+  hat jede Gruppe unter der Leiter den Schalter „Den Musikbot verschieben“. Wer andere verschieben darf, darf es immer.
+- „Zahlen nach Rangfolge setzen“: Passen die Zahlen in TeamSpeak nicht zu deiner Rangfolge, zeigt die Seite, was im Weg
+  ist und wo. Ein Knopf setzt alle, und du siehst vorher, was jede Gruppe bekommt oder verliert. Kann das Vergeben von
+  Gruppen nicht der Rangfolge folgen, sagt sie das und lässt es, wie es ist.
+
+### Verbessert
+- Neue Meldungen: Sie kommen von rechts herein, mit Symbol und Farbe für fertig, Fehler, Warnung und Hinweis. Ein Balken
+  zeigt, wie lange sie bleiben. Fehler bleiben, bis du sie schließt, und werden nicht mehr abgeschnitten.
+- Passt eine Änderung wegen einer anderen Gruppe nicht, hat die Meldung einen Knopf, der zu dieser Gruppe führt.
+- Wichtige Updates fallen im Dashboard auf und sagen, worum es geht. Nach „Später“ kommt der Hinweis am nächsten Tag
+  wieder.
+- „Was ist neu“ zeigt die Änderungen und nicht mehr die Danksagung am Anfang der Veröffentlichung.
+
+### Behoben
+- Eine Gruppe konnte eine niedrigere nicht vergeben, wenn eine Gruppe dazwischen andere Zahlen hatte („dürfen jeweils
+  Gruppen vergeben, die die andere nicht darf“). Das löst der Bot jetzt selbst und sagt, welche Gruppen sie dann auch
+  vergeben dürfen. Eine Gruppe ohne Admin-Rechte darf so nie eine Gruppe für Admins vergeben oder eine, die nur über die
+  Webseite vergeben wird.
+
 ## 1.3.0 (Beta) · 2026-12-11
 
 ### Danke

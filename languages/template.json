@@ -1027,7 +1027,16 @@
     "Rows: who may do something, columns: to whom. Ranks count as Guest. Room owner is listed when they may kick.":
                                                         "",
 
+    "The numbers on your server do not follow the hierarchy yet. Press “Set numbers by hierarchy” under Groups → Permissions first.":
+                                                        "",
+
     "“{a}” and “{b}” may each give groups the other may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
+                                                        "",
+
+    "“{name}” would then be able to give “{group}” too, and only admins or the website may give that group.":
+                                                        "",
+
+    "“{other}” may give “{group}”, so “{name}” always may too.":
                                                         "",
 
     "“{a}” may {verb} {only_a}, “{b}” may not. But “{b}” may {verb} {only_b}, “{a}” may not. TeamSpeak can't do that: it works with levels, whoever ranks higher may do everything those below may do.":
@@ -1045,11 +1054,20 @@
     "Please enter a name.":                             "",
     "A server group “{name}” already exists.":          "",
     "A channel group “{name}” already exists.":         "",
+    "Not saved":                                        "",
+
+    "“{verb}” does not fit yet: {name} has numbers that don't follow your hierarchy.":
+                                                        "",
+
+    "Show {name}":                                      "",
 
     "Permissions of “{name}” saved (1 change). The bot transfers it to the TS server in the background, you can keep going.":
                                                         "",
 
     "Permissions of “{name}” saved ({n} changes). The bot transfers them to the TS server in the background, you can keep going.":
+                                                        "",
+
+    "These groups may give the same ones now, TeamSpeak only compares numbers: {names}.":
                                                         "",
 
     "I can't find the Guest group. Please reload the permissions.":
@@ -1166,9 +1184,9 @@
     "The bot sets up this group itself (ranks or own rooms). It can’t be changed here.":
                                                         "",
 
-    "Move, kick and ban":                               "",
+    "Move, kick, ban and give groups":                  "",
 
-    "Who {name} can do this to. Click the strongest group, everyone below is always included. Groups above {name} are never affected.":
+    "What {name} may do with other groups. Click the strongest one, everyone below is always included. Groups above {name} are out of reach.":
                                                         "",
 
     "Kick from the channel":                            "",
@@ -1211,14 +1229,68 @@
     "Member":                                           "",
     "{n} more groups on this level":                    "",
     "+{n} more":                                        "",
+    "give":                                             "",
     "power":                                            "",
-    "needs {n}":                                        "",
-    "same level, needs {n}":                            "",
+    "Has its own switch: {title}":                      "",
+    "Move the music bot":                               "",
 
-    "In TeamSpeak this does not follow the hierarchy yet: {what}. Pick a row to set it cleanly, without a change it stays as it is.":
+    "Guest comes by itself, admin groups are only given by admins.":
                                                         "",
 
+    "Only given on the website. Pick it to change that.":
+                                                        "",
+
+    "same level":                                       "",
+    "same level, needs {n}":                            "",
+    "needs {n}":                                        "",
     "{name} may":                                       "",
+    "Always on when the group can move others.":        "",
+    "{names} needs {n}":                                "",
+    "{names} need {n}":                                 "",
+    "{what}. {name} only has {power}.":                 "",
+    "{names} ranks higher, but needs only {n}.":        "",
+    "{names} rank higher, but need only {n} or less.":  "",
+    "Show":                                             "",
+    "1 number does not follow your hierarchy":          "",
+    "{n} spots do not follow your hierarchy":           "",
+
+    "The numbers on the TeamSpeak server say something else than the order of your groups.":
+                                                        "",
+
+    "Sets every group at once. You see first what changes.":
+                                                        "",
+
+    "Set numbers by hierarchy":                         "",
+    "may {verb}: {names}":                              "",
+    "may no longer {verb}: {names}":                    "",
+
+    "Your order stays as it is, only the numbers behind it change. Afterwards:":
+                                                        "",
+
+    "Your order stays as it is, only the numbers behind it change. No group gets or loses anything.":
+                                                        "",
+
+    "Who may give which group stays as it is: {error}":
+                                                        "",
+
+    "Set all numbers by the hierarchy?":                "",
+    "Who gets into which channel stays the same.":      "",
+    "Set numbers":                                      "",
+
+    "Nothing changed. Who may give which group can't follow the hierarchy: {error}":
+                                                        "",
+
+    "Not saved: the permissions have changed in the meantime. Please look at it again.":
+                                                        "",
+
+    "Numbers by the hierarchy":                         "",
+
+    "Numbers set for moving, kicking and banning, the bot transfers {n} changes in the background. Who may give which group stays as it is: {error}":
+                                                        "",
+
+    "Numbers set. All groups follow your hierarchy now, the bot transfers {n} changes in the background.":
+                                                        "",
+
     "In the TeamSpeak program":                         "",
 
     "Fixed so that nobody else hands out Channel Admin.":
@@ -1792,6 +1864,12 @@
     "Panda is its own project. TS6Hambot only links to it and never controls it.":
                                                         "",
 
+    "Group":                                            "",
+
+    "To pick one, load the permissions on the Groups page once.":
+                                                        "",
+
+    "Only the music bot should be in it.":              "",
     "Name of the music bot":                            "",
     "Part of the name is enough.":                      "",
     "The bot brings it back here.":                     "",
@@ -2174,7 +2252,14 @@
     "The address of the music bot interface has to start with http:// or https://.":
                                                         "",
 
+    "Not saved: the permissions have to be loaded first (Groups → Permissions).":
+                                                        "",
+
     "Music bot saved.":                                 "",
+
+    "The bot transfers the numbers for moving it in the background.":
+                                                        "",
+
     "Welcome message saved.":                           "",
     "At most 12 levels.":                               "",
     "Two levels have the same hours.":                  "",
@@ -2202,6 +2287,10 @@
     "Try again later.":                                 "",
     "Version {version} is available.":                  "",
     "You have the latest version.":                     "",
+
+    "The notice comes back tomorrow, this update is important.":
+                                                        "",
+
     "The notice comes back with the next version.":     "",
     "Your password is wrong. Nothing was reset.":       "",
 
@@ -2499,6 +2588,7 @@
                                                         "",
 
     "See the release notes on GitHub.":                 "",
+    "Important":                                        "",
     "How to update":                                    "",
 
     "The bot detected how it is installed. If that's wrong, choose below.":
@@ -2506,6 +2596,7 @@
 
     "On GitHub":                                        "",
     "Remind me later":                                  "",
+    "Important update: version {version}":              "",
 
     "You have {version}. Updating takes about a minute.":
                                                         "",
@@ -3338,7 +3429,6 @@
                                                         "",
 
     "Add group":                                        "",
-    "Group":                                            "",
     "Only exists with control":                         "",
     "Under the spacer “{name}” (top level)":            "",
     "Located under":                                    "",
@@ -3427,19 +3517,12 @@
     "Adds {what} and {n} stronger groups.":             "",
     "Adds {what}.":                                     "",
 
-    "<b>{name} may {verb}: {whom}.</b> That takes power {n}.":
+    "<b>{name} has power {n} for “{verb}”.</b> Whoever needs that much or less is included. The number in a cell is what the group needs.":
                                                         "",
 
+    "<b>{name} may {verb}: only the music bot.</b>":    "",
     "{name} may {verb}: nobody.":                       "",
-
-    "{others} need less, so TeamSpeak always includes them.":
-                                                        "",
-
-    "No group is below that.":                          "",
-
-    "{others} needs less, so TeamSpeak always includes them.":
-                                                        "",
-
+    "<b>{name} may {verb}: {whom}.</b>":                "",
     "join":                                             "",
     "upload files":                                     "",
     "Nobody may {verb} right now.":                     "",
@@ -3461,7 +3544,6 @@
     "New level between {a} and {b}":                    "",
     "own level":                                        "",
     "Same level as {a}":                                "",
-    "same level":                                       "",
 
     "<b>{name}</b> shares the level of {other} and joins the same channels.":
                                                         "",
