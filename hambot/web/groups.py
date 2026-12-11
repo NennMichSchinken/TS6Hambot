@@ -1,6 +1,7 @@
 """Groups page: members and permissions of the server groups."""
 
 import collections
+import hashlib
 import json
 import re
 import threading
@@ -1375,8 +1376,8 @@ class GroupsPages:
                    (tr("Move, kick, ban"), tr("Only works on people on lower levels. Groups on the same "
                                                           "level only if you allow it there.")),
                    (tr("Same level"), tr("Same rights for channels, otherwise they stay different.")),
-                   (tr("When saving"), tr("The bot recalculates all numbers. Channels apply from the same level "
-                                             "as before.")),
+                   (tr("When saving"), tr("The bot recalculates all numbers. If that opens channels for more "
+                                             "groups, the page asks first.")),
                    (tr("Fixed at top and bottom"), tr("Groups that may go everywhere are at the top. Guest and the ranks "
                                                   "are at the bottom."))]
         right = (f"<section class='panel flat'><div class=ph><h2>{tr('How the hierarchy works')}</h2></div><div class=entries>"
@@ -1431,28 +1432,73 @@ class GroupsPages:
                 rooms["kick_power"] = value or 0
                 save_settings(self.bot.s)
 
-    def save_ranking(self, raw):
-        """New ranking: check, compute all numbers (permissions.compute_ranking) and transfer in the background."""
+    def ranking_plan(self, raw):
+        """(changes, levels as lists of keys) for the order from the form. Raises ValueError with a message."""
         if not self.bot.channel_permissions:
-            return tr("Please load the channel permissions first.")
+            raise ValueError(tr("Please load the channel permissions first."))
         all_items, server, guest, _ = self.permissions_parts()
         fixed, now = self.ranking_parts()
         expected = {g["key"] for st in now for g in st}
         try:
             levels = [[str(k) for k in st] for st in json.loads((raw.get("levels") or ["[]"])[0]) if st]
         except (ValueError, TypeError):
-            return tr("The hierarchy did not arrive properly. Please reload the page.")
+            raise ValueError(tr("The hierarchy did not arrive properly. Please reload the page."))
         flat = [k for st in levels for k in st]
         if sorted(flat) != sorted(expected) or len(flat) != len(set(flat)):
-            return tr("The groups have changed in the meantime. Please reload the permissions.")
+            raise ValueError(tr("The groups have changed in the meantime. Please reload the permissions."))
         if guest is not None and guest["key"] not in levels[-1]:
-            return tr("“{name}” has to be at the very bottom.", name=guest['name'])
+            raise ValueError(tr("“{name}” has to be at the very bottom.", name=guest['name']))
+        return self.ranking_changes(levels, all_items, fixed, guest), levels
+
+    def ranking_opens(self, changes, levels):
+        """
+        Channels that more groups get into or may upload to with these changes: [{"channel", "join", "upload"}] with the
+        names of the groups, strongest first. A channel stays with the lowest group that may enter. If that group moves
+        down, everyone above its new place gets in too; a group that moves up gets into the channels from there on. Moving
+        them back does not close the channels again. Uploading only counts for groups that get into the channel.
+        """
+        before, after = self.effects(), self.effects(changes)
+        names = {g["key"]: g["name"] for g in self.bot.permissions["groups"]}
+        join_power, upload_power = (power for _, _, power, _, _ in CHANNEL_LADDERS)
+        rows = []
+        for channel in self.bot.channel_permissions["channels"]:
+            join, upload = (join_power, channel["key"]), (upload_power, channel["key"])
+            flat = [k for st in levels for k in st if join in after[k]]
+            row = {"channel": channel["name"], "join": [names[k] for k in flat if join not in before[k]],
+                   "upload": [names[k] for k in flat if upload in after[k] and upload not in before[k]]}
+            if row["join"] or row["upload"]:
+                rows.append(row)
+        return rows
+
+    @staticmethod
+    def opens_mark(rows):
+        """Short mark of what the question before saving showed, so nothing else gets opened than what was confirmed."""
+        return hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:16] if rows else ""
+
+    def ranking_check(self, raw):
+        """Question of the page before saving (script.js): which channels does this order open, and for whom?"""
+        rows = []
+        if self.bot.q is not None and self.bot.permissions and not self.bot.read_job:
+            try:
+                rows = self.ranking_opens(*self.ranking_plan(raw))
+            except ValueError:
+                pass   # saving says what is wrong
+        return {"ok": True, "rows": rows, "mark": self.opens_mark(rows)}
+
+    def save_ranking(self, raw):
+        """
+        New ranking: check, compute all numbers (permissions.compute_ranking) and transfer in the background. If it opens
+        channels, only with the mark of the question (ranking_check).
+        """
         try:
-            changes = self.ranking_changes(levels, all_items, fixed, guest)
+            changes, levels = self.ranking_plan(raw)
         except ValueError as err:
             return str(err)
         if not changes:
             return tr("Nothing changed.")
+        if (raw.get("opens") or [""])[0] != self.opens_mark(self.ranking_opens(changes, levels)):
+            return tr("Not saved: this order opens channels for more groups. Please set it again and save, the page then "
+                      "shows which ones.")
         self.queue_ranking(changes, tr("Order of the groups"))
         n = len(changes)
         return (tr("Hierarchy saved (1 change to groups and channels). The bot transfers it in the background.")

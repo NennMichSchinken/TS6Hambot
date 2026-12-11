@@ -42,6 +42,8 @@ bottom of the menu.
   groups come along, because TeamSpeak works with levels.
 - Saving permissions changes only what you edited, also from an older tab. Numbers set by hand in TeamSpeak stay as
   they are. Only talk power and who sees who is inside are set anew when you save a channel, the page says so before.
+- Moving a group in the hierarchy can open channels for more groups, e.g. the channel of the moderators when they move
+  down. Now the page shows which channels open for whom and asks before saving. Until now they opened without a word.
 - If the numbers in TeamSpeak don't follow the hierarchy, the page shows who can really do what and who else may give a
   group.
 - The menu floats beside the page with a glass look and can be folded to icons with the round arrow on its edge.
@@ -77,6 +79,8 @@ bottom of the menu.
 - Groups that can create API keys or query logins for others, or save and load the whole server, count as admin groups
   now. Accounts without admin rights can't give them to anyone.
 - A copy of a group that only the website may give is protected too.
+- Only the admin account can give people the group of the bots (“Bot”) or take it away. Accounts without admin rights
+  could do that before, and the trap doesn't kick anyone in this group.
 - A broken answer from the TeamSpeak server no longer blocks saving permissions until a restart.
 - After switching to another TeamSpeak server the bot reads its permissions anew instead of using the old ones.
 - Saving the hierarchy no longer takes away that a group may move, kick or ban its own level.

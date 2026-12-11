@@ -45,6 +45,9 @@ auf die Versionsnummer.
 - Beim Speichern der Rechte ändert sich nur, was du bearbeitet hast, auch aus einem älteren Tab. Von Hand gesetzte
   Zahlen in TeamSpeak bleiben. Nur Sprech-Power und wer sieht, wer drin ist, setzt das Speichern eines Channels neu. Das
   sagt die Seite vorher.
+- Verschiebst du eine Gruppe in der Rangfolge, können sich Channels für weitere Gruppen öffnen, z. B. der Channel der
+  Moderatoren, wenn sie nach unten rutschen. Die Seite zeigt jetzt vor dem Speichern, welche Channels für wen aufgehen,
+  und fragt nach. Bisher gingen sie einfach auf.
 - Passen die Zahlen in TeamSpeak nicht zur Rangfolge, zeigt die Seite, wer wirklich was darf und wer eine Gruppe sonst
   noch vergeben kann.
 - Das Menü schwebt neben der Seite mit Glas-Optik und lässt sich mit dem runden Pfeil am Rand auf Icons einklappen.
@@ -83,6 +86,8 @@ auf die Versionsnummer.
 - Gruppen, die API-Keys oder Query-Logins für andere anlegen oder den ganzen Server sichern und laden können, zählen
   jetzt als Admin-Gruppen. Konten ohne Admin-Rechte können sie niemandem geben.
 - Die Kopie einer Gruppe, die nur die Website vergeben darf, ist jetzt auch geschützt.
+- Die Gruppe der Bots („Bot“) kann nur noch das Admin-Konto geben oder wegnehmen. Vorher konnten das auch Konten ohne
+  Admin-Rechte, und wer in dieser Gruppe ist, wird von der Falle nicht gekickt.
 - Eine kaputte Antwort des TeamSpeak-Servers blockiert das Speichern der Rechte nicht mehr bis zum Neustart.
 - Nach dem Wechsel auf einen anderen TeamSpeak-Server liest der Bot dessen Rechte neu, statt die alten zu nehmen.
 - Beim Speichern der Rangfolge bleibt jetzt erhalten, dass eine Gruppe ihre eigene Stufe verschieben, werfen oder bannen

@@ -1251,8 +1251,8 @@
     "Same rights for channels, otherwise they stay different.":
                                                         "Dürfen bei Channels dasselbe, sonst bleiben sie verschieden.",
 
-    "The bot recalculates all numbers. Channels apply from the same level as before.":
-                                                        "Der Bot rechnet alle Zahlen neu. Channels gelten ab derselben Stufe wie vorher.",
+    "The bot recalculates all numbers. If that opens channels for more groups, the page asks first.":
+                                                        "Der Bot rechnet alle Zahlen neu. Öffnet das Channels für weitere Gruppen, fragt die Seite vorher nach.",
 
     "When saving":                                      "Beim Speichern",
     "Fixed at top and bottom":                          "Fest oben und unten",
@@ -1274,6 +1274,10 @@
                                                         "Die Gruppen haben sich inzwischen geändert. Bitte die Rechte neu laden.",
 
     "“{name}” has to be at the very bottom.":           "„{name}“ muss ganz unten stehen.",
+
+    "Not saved: this order opens channels for more groups. Please set it again and save, the page then shows which ones.":
+                                                        "Nicht gespeichert: Diese Reihenfolge öffnet Channels für weitere Gruppen. Bitte noch einmal einstellen und speichern, dann zeigt die Seite, welche.",
+
     "Order of the groups":                              "Rangfolge",
 
     "Hierarchy saved (1 change to groups and channels). The bot transfers it in the background.":
@@ -3475,6 +3479,20 @@
     "The bot works out the power by itself, the other groups keep their rights.":
                                                         "Die Power rechnet der Bot selbst aus, die anderen Gruppen behalten ihre Rechte.",
 
+    "{names} can join and upload too.":                 "Betreten und hochladen dürfen dann auch: {names}.",
+    "{names} can join too.":                            "Betreten dürfen dann auch: {names}.",
+    "{names} can upload too.":                          "Hochladen dürfen dann auch: {names}.",
+    "More groups get access to 1 channel":              "1 Channel öffnet sich für weitere Gruppen",
+    "More groups get access to {n} channels":           "{n} Channels öffnen sich für weitere Gruppen",
+
+    "In TeamSpeak, a group always gets into the channels of the groups below it. After saving:":
+                                                        "In TeamSpeak kommt eine Gruppe immer auch in die Channels der Gruppen unter ihr. Nach dem Speichern:",
+
+    "Moving the groups back later does not close them again. You can do that on the Channels page.":
+                                                        "Wenn du die Gruppen später zurückschiebst, gehen sie nicht wieder zu. Das machst du auf der Channels-Seite.",
+
+    "Keep editing":                                     "Weiter bearbeiten",
+    "Save anyway":                                      "Trotzdem speichern",
     "Not saved.":                                       "Nicht gespeichert.",
     "Discard":                                          "Verwerfen",
     "1 change not saved":                               "1 Änderung nicht gespeichert",

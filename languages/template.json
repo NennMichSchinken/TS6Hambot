@@ -1253,7 +1253,7 @@
     "Same rights for channels, otherwise they stay different.":
                                                         "",
 
-    "The bot recalculates all numbers. Channels apply from the same level as before.":
+    "The bot recalculates all numbers. If that opens channels for more groups, the page asks first.":
                                                         "",
 
     "When saving":                                      "",
@@ -1276,6 +1276,10 @@
                                                         "",
 
     "“{name}” has to be at the very bottom.":           "",
+
+    "Not saved: this order opens channels for more groups. Please set it again and save, the page then shows which ones.":
+                                                        "",
+
     "Order of the groups":                              "",
 
     "Hierarchy saved (1 change to groups and channels). The bot transfers it in the background.":
@@ -3477,6 +3481,20 @@
     "The bot works out the power by itself, the other groups keep their rights.":
                                                         "",
 
+    "{names} can join and upload too.":                 "",
+    "{names} can join too.":                            "",
+    "{names} can upload too.":                          "",
+    "More groups get access to 1 channel":              "",
+    "More groups get access to {n} channels":           "",
+
+    "In TeamSpeak, a group always gets into the channels of the groups below it. After saving:":
+                                                        "",
+
+    "Moving the groups back later does not close them again. You can do that on the Channels page.":
+                                                        "",
+
+    "Keep editing":                                     "",
+    "Save anyway":                                      "",
     "Not saved.":                                       "",
     "Discard":                                          "",
     "1 change not saved":                               "",

@@ -19,7 +19,8 @@ class SecurityPages:
     def group_locked(self, sgid):
         """
         Why the signed-in account may not give or take this server group on the website, otherwise "". Ranks and the
-        bait are assigned only by the bot, protected groups (“Only via this website”) only by the admin account.
+        bait are assigned only by the bot, protected groups (“Only via this website”) only by the admin account. So is the
+        bots' group: the trap never kicks who is in it, and a music bot without it counts as a person.
         """
         sgid = str(sgid)
         if sgid in self.rank_icons():
@@ -28,7 +29,8 @@ class SecurityPages:
             return tr("Nobody assigns the bait group here, it is the trap.")
         if self.is_admin():
             return ""
-        if sgid in map(str, self.bot.s["security"].get("only_website") or []):
+        if (sgid in map(str, self.bot.s["security"].get("only_website") or [])
+                or sgid in self.bot.groups_ids([self.bot.s["bot_group"]])):
             return tr("Only the admin account may assign this group.")
         if not self.bot.may_assign(sgid):
             return tr("Only the admin account may assign this group: it can change the server.")

@@ -485,6 +485,55 @@ class Ranking(Base):
         self.assertGreater(power, 0)
         self.assertEqual(self.page.bot.s["rooms"]["kick_power"], power)
 
+    DOWN = {"levels": ['[["s4"],["s5"],["s6"],["s3"],["s8"]]']}   # Moderator from the top to right above Guest
+
+    def test_channels_that_open_are_shown_before_saving(self):
+        answer = self.page.ranking_check(self.DOWN)
+        self.assertEqual(answer["rows"], [{"channel": "Members", "join": ["DJ", "Clan"], "upload": []},
+                                          {"channel": "Staff", "join": ["Member", "DJ", "Clan"], "upload": []}])
+        self.assertEqual(self.page.sent, [])   # only a question, nothing is changed
+
+    def test_opening_channels_needs_the_mark_of_the_question(self):
+        self.assertIn("Not saved", self.page.save_ranking(self.DOWN))
+        self.assertIn("Not saved", self.page.save_ranking(dict(self.DOWN, opens=["something else"])))
+        self.assertEqual(self.page.sent, [])
+        mark = self.page.ranking_check(self.DOWN)["mark"]
+        self.assertIn("Hierarchy saved", self.page.save_ranking(dict(self.DOWN, opens=[mark])))
+        self.assertEqual(self.page.may_join("Staff"), {"Admin", "Moderator", "Member", "DJ", "Clan"})
+
+    def test_question_says_what_saving_really_does(self):
+        names = [c["name"] for c in self.page.channels]
+        before = {n: self.page.may_join(n) for n in names}
+        answer = self.page.ranking_check(self.DOWN)
+        self.page.save_ranking(dict(self.DOWN, opens=[answer["mark"]]))
+        opened = {n: self.page.may_join(n) - before[n] for n in names if self.page.may_join(n) - before[n]}
+        self.assertEqual({r["channel"]: set(r["join"]) for r in answer["rows"]}, opened)
+
+    def test_moving_back_does_not_close_again(self):
+        """What the question says: the channel stays with the lowest group that may enter by now."""
+        self.page.save_ranking(dict(self.DOWN, opens=[self.page.ranking_check(self.DOWN)["mark"]]))
+        back = {"levels": ['[["s3"],["s4"],["s5"],["s6"],["s8"]]']}
+        self.page.save_ranking(dict(back, opens=[self.page.ranking_check(back)["mark"]]))
+        self.assertIn("Clan", self.page.may_join("Staff"))
+
+    def test_uploading_only_counts_for_who_gets_in(self):
+        staff = next(c for c in self.page.channels if c["name"] == "Staff")
+        staff["permissions"]["i_ft_needed_file_upload_power"]["permvalue"] = "30"
+        lobby = next(c for c in self.page.channels if c["name"] == "Lobby")
+        lobby["permissions"]["i_ft_needed_file_upload_power"] = {"permsid": "i_ft_needed_file_upload_power", "permvalue": "30"}
+        rows = {r["channel"]: r for r in self.page.ranking_check(self.DOWN)["rows"]}
+        self.assertEqual(rows["Staff"]["upload"], ["Member", "DJ", "Clan"])
+        self.assertEqual(rows["Lobby"], {"channel": "Lobby", "join": [], "upload": ["Member", "DJ", "Clan"]})
+
+    def test_no_question_when_nothing_opens(self):
+        same = {"levels": ['[["s3"],["s4"],["s5","s6"],["s8"]]']}
+        self.assertEqual(self.page.ranking_check(same), {"ok": True, "rows": [], "mark": ""})
+        self.assertNotIn("Not saved", self.page.save_ranking(same))
+
+    def test_check_with_a_broken_order_stays_calm(self):
+        for levels in ("", "{", '[["s3"]]', '[["s8"],["s3"],["s4"],["s5"],["s6"]]'):
+            self.assertEqual(self.page.ranking_check({"levels": [levels]})["rows"], [])
+
     def test_insert_level(self):
         levels = [["a"], ["b", "c"], ["g"]]
         self.assertEqual(insert_level(levels, "n", "above:a")[0], [["n"], ["a"], ["b", "c"], ["g"]])

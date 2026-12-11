@@ -713,6 +713,32 @@ document.querySelectorAll('dialog[data-levels]').forEach(function(d){
   // opens at the chosen place
   new MutationObserver(function(){var x=box.querySelector('.on');if(d.open&&x)box.scrollTop=x.offsetTop-box.offsetTop-80}).observe(d,{attributes:true,attributeFilter:['open']});
   draw()});
+
+// Saving the hierarchy: if the new order opens channels for more groups, the page shows which ones and asks first. The
+// bot works that out (ranking_check in groups.py); mark tells it what was shown.
+(function(){var f=document.querySelector('form.ranking');if(!f)return;var busy=false,d=document.createElement('dialog');
+  d.className='confirm opens';d.setAttribute('aria-labelledby','opens-t');document.body.appendChild(d);
+  function send(mark){var i=f.querySelector('input[name=opens]');if(!i){i=document.createElement('input');i.type='hidden';i.name='opens';f.appendChild(i)}
+    i.value=mark||'';f.dataset.sends='1';f.submit()}
+  function who(r){var w=function(n){return {names:esc(some(n,3))}};
+    if(String(r.join)===String(r.upload))return TR('{names} can join and upload too.',w(r.join));
+    return [r.join.length?TR('{names} can join too.',w(r.join)):'',r.upload.length?TR('{names} can upload too.',w(r.upload)):''].join(' ').trim()}
+  function ask(a){var n=a.rows.length;
+    d.innerHTML='<div class="b-content"><h2 id="opens-t">'+(n===1?TR('More groups get access to 1 channel'):TR('More groups get access to {n} channels',{n:n}))
+      +'</h2><p>'+TR('In TeamSpeak, a group always gets into the channels of the groups below it. After saving:')+'</p><ul class="open-list">'
+      +a.rows.map(function(r){return '<li><b>'+esc(r.channel)+'</b><span>'+who(r)+'</span></li>'}).join('')+'</ul><p>'
+      +TR('Moving the groups back later does not close them again. You can do that on the Channels page.')
+      +'</p></div><div class="b-footer"><button type="button" class="btn quiet" data-dialog-close autofocus>'+TR('Keep editing')
+      +'</button><button type="button" class="btn primary" data-save>'+TR('Save anyway')+'</button></div>';
+    d.querySelector('[data-save]').addEventListener('click',function(){this.classList.add('working');send(a.mark)});
+    d.showModal()}
+  f.addEventListener('submit',function(ev){ev.preventDefault();if(busy)return;busy=true;
+    fetch(f.getAttribute('action'),{method:'POST',body:new URLSearchParams({op:'ranking_check',bg:'1',levels:f.querySelector('input[name=levels]').value}),
+      credentials:'same-origin'}).then(function(r){return r.json()}).then(function(a){busy=false;
+        if(a.ok&&!a.rows.length){send('');return}
+        delete f.dataset.sends;   // still here: leaving the page warns again
+        if(a.ok)ask(a);else toast(a.text)},function(){busy=false;send('')})});
+})();
 })();
 
 // Stepper: − and + on a number field, empty means ∞. Takes decimals with a point or a comma (0,5) and keeps the comma;

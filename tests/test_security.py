@@ -449,13 +449,31 @@ class FriendCantAssignAdminGroups(unittest.TestCase):
         page = mock.Mock()
         page.rank_icons.return_value = {}
         page.bot.bait_sgid.return_value = None
-        page.bot.s = {"security": {}}
+        page.bot.s = {"security": {}, "bot_group": "Bot"}
+        page.bot.groups_ids.return_value = set()
         page.bot.may_assign = lambda sgid: sgid == "7"
         page.is_admin.return_value = False
         self.assertTrue(SecurityPages.group_locked(page, 6))
         self.assertEqual(SecurityPages.group_locked(page, 7), "")
         page.is_admin.return_value = True
         self.assertEqual(SecurityPages.group_locked(page, 6), "")
+
+    def test_group_of_the_bots_is_locked_for_friend(self):
+        """Whoever is in the bots' group is never kicked by the trap, so a friend account must not hand it out."""
+        from hambot.bot import Bot
+        from hambot.web.security import SecurityPages
+        page = mock.Mock()
+        page.rank_icons.return_value = {}
+        page.bot.bait_sgid.return_value = None
+        page.bot.s = {"security": {}, "bot_group": "Bot"}
+        page.bot.groups = {"7": "Friends", "9": "bot "}   # as Bot.is_bot compares: case and spaces don't matter
+        page.bot.groups_ids = lambda names: Bot.groups_ids(page.bot, names)
+        page.bot.may_assign = lambda sgid: True
+        page.is_admin.return_value = False
+        self.assertTrue(SecurityPages.group_locked(page, "9"))
+        self.assertEqual(SecurityPages.group_locked(page, "7"), "")
+        page.is_admin.return_value = True
+        self.assertEqual(SecurityPages.group_locked(page, "9"), "")
 
 
 class CountingFailedAttempts(unittest.TestCase):

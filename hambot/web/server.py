@@ -403,8 +403,10 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
         token, data = self.session()
         # The light/dark switch in the head saves in the background (bg=1, script.js): it gets a short JSON answer
         # instead of a page, so the page can tell when it was not saved (signed out, own password first).
-        # The same for the changelog: opening it marks it as read in the background.
-        background = form.get("bg") == "1" and (self.path == "/changelog" or (self.path == "/color" and form.get("op") == "theme"))
+        # The same for the changelog: opening it marks it as read in the background. And for the question before saving the
+        # hierarchy.
+        background = form.get("bg") == "1" and (self.path == "/changelog" or (self.path, form.get("op")) in (
+            ("/color", "theme"), ("/groups", "ranking_check")))
         if not token:
             if background:
                 return self.answer(401, json.dumps({"ok": False, "text": tr("Not saved: you are signed out. Please sign in again.")}),
@@ -441,6 +443,10 @@ class Website(FeaturesPages, TwitchPages, AdminPages, TsLink, SetupPages, GamesD
             return self.redirect(target=target)
         elif self.path == "/accounts" and self.is_admin():
             data["notice"] = self.change_accounts(raw, data)
+        elif self.path == "/groups" and background:
+            if not self.is_admin():
+                return self.answer(403, json.dumps({"ok": False, "text": tr("Admin only.")}), typ="application/json; charset=utf-8")
+            return self.answer(200, json.dumps(self.ranking_check(raw), ensure_ascii=False), typ="application/json; charset=utf-8")
         elif self.path == "/groups" and self.is_admin():
             data["notice"], target = self.change_groups(raw)
             return self.redirect(target=target)

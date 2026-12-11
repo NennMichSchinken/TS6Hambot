@@ -1251,8 +1251,8 @@
     "Same rights for channels, otherwise they stay different.":
                                                         "Kanallarda aynı yetkilere sahiptirler, diğer konularda ayrı kalırlar.",
 
-    "The bot recalculates all numbers. Channels apply from the same level as before.":
-                                                        "Bot tüm değerleri yeniden hesaplar. Kanallar öncekiyle aynı seviyeden itibaren geçerli olur.",
+    "The bot recalculates all numbers. If that opens channels for more groups, the page asks first.":
+                                                        "",
 
     "When saving":                                      "Kaydederken",
     "Fixed at top and bottom":                          "En üstte ve en altta sabit",
@@ -1274,6 +1274,10 @@
                                                         "Gruplar bu arada değişti. Lütfen izinleri yeniden yükle.",
 
     "“{name}” has to be at the very bottom.":           "“{name}” en altta olmalıdır.",
+
+    "Not saved: this order opens channels for more groups. Please set it again and save, the page then shows which ones.":
+                                                        "",
+
     "Order of the groups":                              "Grup sıralaması",
 
     "Hierarchy saved (1 change to groups and channels). The bot transfers it in the background.":
@@ -3475,6 +3479,20 @@
     "The bot works out the power by itself, the other groups keep their rights.":
                                                         "",
 
+    "{names} can join and upload too.":                 "",
+    "{names} can join too.":                            "",
+    "{names} can upload too.":                          "",
+    "More groups get access to 1 channel":              "",
+    "More groups get access to {n} channels":           "",
+
+    "In TeamSpeak, a group always gets into the channels of the groups below it. After saving:":
+                                                        "",
+
+    "Moving the groups back later does not close them again. You can do that on the Channels page.":
+                                                        "",
+
+    "Keep editing":                                     "",
+    "Save anyway":                                      "",
     "Not saved.":                                       "Kaydedilmedi.",
     "Discard":                                          "Vazgeç",
     "1 change not saved":                               "1 kaydedilmemiş değişiklik",

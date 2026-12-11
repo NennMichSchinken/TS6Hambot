@@ -1706,6 +1706,13 @@ dialog.newg .b-content{overflow:auto}dialog.newg .field{display:flex;flex-direct
 @media (hover:hover){.spot:not(.fix):not(.on):hover{background:var(--hover);color:var(--text)}.spot.between:hover .ln{background:var(--line3)}}
 .ng-sum{display:flex;gap:8px;font-size:13px;line-height:1.5}
 
+/* Question before saving the hierarchy: channels that open for more groups */
+dialog.opens{width:min(520px,calc(100vw - 32px))}dialog.opens p{font-size:13px;line-height:1.5}
+.open-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:min(320px,40vh);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.open-list li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}
+.open-list b{font-weight:500;color:var(--text);overflow-wrap:anywhere}.open-list span{color:var(--muted);overflow-wrap:anywhere}
+@media (max-width:480px){.open-list li{grid-template-columns:minmax(0,1fr)}}
+
 @media (max-width:640px){
   .perm .ch,.perm .entry,.perm .rows-head,.why{padding-left:16px;padding-right:16px}.reach{padding:8px 12px 0 16px}
   .reach thead th:first-child{width:32%}.reach thead th:nth-child(2):not(:last-child){width:20.5%}.reach thead th{font-size:11px;padding-inline:0}.lv>small{white-space:normal}.reach thead small b{display:block}.reach tbody td{padding:0 2px}
