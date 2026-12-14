@@ -3,7 +3,7 @@
 Was sich in jeder Version geändert hat, das Neueste oben. Das Dashboard zeigt diese Einträge auch: Klick unten im Menü
 auf die Versionsnummer.
 
-## 1.3.1 (Beta) · 2026-12-12
+## 1.3.1 (Beta) · 2026-12-14
 
 ### Neu
 - Die Leiter unter Gruppen → Rechte hat eine fünfte Spalte: welche Gruppen eine Gruppe an Leute vergeben darf. Das geht

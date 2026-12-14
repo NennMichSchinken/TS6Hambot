@@ -3,7 +3,7 @@
 What changed in each version, newest first. The dashboard shows these entries too: click the version number at the
 bottom of the menu.
 
-## 1.3.1 (Beta) · 2026-12-12
+## 1.3.1 (Beta) · 2026-12-14
 
 ### New
 - The ladder under Groups → Permissions has a fifth column: which groups a group may give to people. It works like on
